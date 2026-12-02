@@ -13,7 +13,7 @@ import {
   type ImageKind,
   type NegotiationStyle,
 } from '../api/items'
-import { PhotoSlots, type Slot } from '../components/PhotoSlots'
+import { PhotoSlots, type PhotoTile } from '../components/PhotoSlots'
 import { AppHeader, BottomAction, SectionBand } from '../components/ui'
 import ui from '../components/ui.module.css'
 import { prepareImage } from '../lib/image'
@@ -27,7 +27,9 @@ const STYLES = Object.keys(texts.styles) as NegotiationStyle[]
 const MAIN_KEYS = ['model', 'damage', 'accessories']
 const COMMON_KEYS = ['damage', 'accessories']
 
-type Photo = { imageId?: string; previewUrl: string; uploading: boolean }
+type Photo = PhotoTile & { imageId?: string }
+/** 1つの商品に付けられる写真の上限（バックエンドと同じ） */
+const MAX_PHOTOS = 20
 
 const unknownAttr = (key: string): Attribute => ({ key, value: null, verification_status: 'unknown', source: null })
 
@@ -35,7 +37,7 @@ const unknownAttr = (key: string): Attribute => ({ key, value: null, verificatio
 export function SellPage() {
   const navigate = useNavigate()
   const [categories, setCategories] = useState<Category[]>([])
-  const [photos, setPhotos] = useState<Partial<Record<ImageKind, Photo>>>({})
+  const [photos, setPhotos] = useState<Photo[]>([])
   const [categoryId, setCategoryId] = useState<number | null>(null)
   const [name, setName] = useState('')
   const [condition, setCondition] = useState<Condition>('good')
@@ -55,13 +57,14 @@ export function SellPage() {
     edited.current.add(key)
     setEditedView(new Set(edited.current))
   }
-  const photosRef = useRef<Partial<Record<ImageKind, Photo>>>({})
-  const updatePhotos = (next: Partial<Record<ImageKind, Photo>>) => {
-    photosRef.current = next
-    setPhotos(next)
+  const photosRef = useRef<Photo[]>([])
+  const updatePhotos = (fn: (prev: Photo[]) => Photo[]) => {
+    photosRef.current = fn(photosRef.current)
+    setPhotos(photosRef.current)
   }
-  const idsOf = (p: Partial<Record<ImageKind, Photo>>) =>
-    KINDS.map((k) => p[k]?.imageId).filter((x): x is string => !!x)
+  // 種類の順（本体→型番ラベル→傷や汚れ→付属品）、同じ種類の中は追加した順
+  const idsOf = (p: Photo[]) =>
+    KINDS.flatMap((k) => p.filter((x) => x.kind === k && x.imageId).map((x) => x.imageId as string))
   const analyzedDescription = useRef('')
   const abort = useRef<AbortController | null>(null)
 
@@ -103,27 +106,34 @@ export function SellPage() {
 
   const descriptionRef = useRef('')
 
-  // 写真を追加・削除したら読み取り直す
-  const pick = async (kind: ImageKind, file: File) => {
+  // 写真を追加・削除したら読み取り直す（まとめて選んだときは、全部送り終えてから1回）
+  const pick = async (kind: ImageKind, files: File[]) => {
     setError('')
-    try {
-      const blob = await prepareImage(file)
-      const previewUrl = URL.createObjectURL(blob)
-      updatePhotos({ ...photosRef.current, [kind]: { previewUrl, uploading: true } })
-      const res = await uploadImage(kind, blob)
-      const next = { ...photosRef.current, [kind]: { imageId: res.image_id, previewUrl, uploading: false } }
-      updatePhotos(next)
-      runAnalyze(idsOf(next), descriptionRef.current)
-    } catch (e) {
-      updatePhotos({ ...photosRef.current, [kind]: undefined })
-      setError(e instanceof ApiError ? e.message : t.photoFailed)
-    }
+    const room = MAX_PHOTOS - photosRef.current.length
+    if (files.length > room) setError(t.photoLimit)
+    const results = await Promise.all(
+      files.slice(0, Math.max(0, room)).map(async (file) => {
+        const localId = crypto.randomUUID()
+        try {
+          const blob = await prepareImage(file)
+          const previewUrl = URL.createObjectURL(blob)
+          updatePhotos((p) => [...p, { localId, kind, previewUrl, uploading: true }])
+          const res = await uploadImage(kind, blob)
+          updatePhotos((p) => p.map((x) => (x.localId === localId ? { ...x, imageId: res.image_id, uploading: false } : x)))
+          return true
+        } catch (e) {
+          updatePhotos((p) => p.filter((x) => x.localId !== localId))
+          setError(e instanceof ApiError ? e.message : t.photoFailed)
+          return false
+        }
+      }),
+    )
+    if (results.some(Boolean)) runAnalyze(idsOf(photosRef.current), descriptionRef.current)
   }
 
-  const remove = (kind: ImageKind) => {
-    const next = { ...photosRef.current, [kind]: undefined }
-    updatePhotos(next)
-    runAnalyze(idsOf(next), descriptionRef.current)
+  const remove = (localId: string) => {
+    updatePhotos((p) => p.filter((x) => x.localId !== localId))
+    runAnalyze(idsOf(photosRef.current), descriptionRef.current)
   }
 
   const setAttrValue = (key: string, value: string) => {
@@ -136,18 +146,19 @@ export function SellPage() {
     }))
   }
 
-  const slots: Slot[] = KINDS.map((kind) => ({ kind, previewUrl: photos[kind]?.previewUrl, uploading: photos[kind]?.uploading }))
-  const uploading = KINDS.some((k) => photos[k]?.uploading)
-  const labelHint = analysis?.photo_hint || (category?.prompt_label_photo && !photos.label ? t.labelPhotoHint : '')
+  const uploading = photos.some((p) => p.uploading)
+  const hasLabel = photos.some((p) => p.kind === 'label')
+  const labelHint = analysis?.photo_hint || (category?.prompt_label_photo && !hasLabel ? t.labelPhotoHint : '')
 
   const submit = async (e: FormEvent) => {
     e.preventDefault()
     setError('')
-    const price = Number(minPrice.replace(/[,，\s]/g, ''))
-    if (!photos.main?.imageId) return setError(t.needPhoto)
+    const priceText = minPrice.replace(/[,，\s]/g, '')
+    const price = priceText === '' ? null : Number(priceText)
+    if (!photos.some((p) => p.kind === 'main' && p.imageId)) return setError(t.needPhoto)
     if (!name.trim()) return setError(t.needName)
     if (!categoryId) return setError(texts.errors.required + `（${t.category}）`)
-    if (!Number.isInteger(price) || price < 300) return setError(t.needPrice)
+    if (price !== null && (!Number.isInteger(price) || price < 300)) return setError(t.needPrice)
     setSubmitting(true)
     try {
       const item = await createItem({
@@ -197,7 +208,7 @@ export function SellPage() {
 
       <SectionBand>{t.photos}</SectionBand>
       <div className={ui.section}>
-        <PhotoSlots slots={slots} onPick={(k, f) => void pick(k, f)} onRemove={remove} />
+        <PhotoSlots photos={photos} max={MAX_PHOTOS} onPick={(k, f) => void pick(k, f)} onRemove={remove} />
         {labelHint && <p className={ui.note}>{labelHint}</p>}
       </div>
 
@@ -293,7 +304,10 @@ export function SellPage() {
       <SectionBand>{t.price}</SectionBand>
       <div className={ui.section}>
         <label className={ui.field}>
-          {t.minPrice}
+          <span className={ui.labelRow}>
+            {t.minPrice}
+            <span className={ui.tag}>{t.minPriceOptional}</span>
+          </span>
           <span className={ui.priceBox}>
             ¥
             <input
