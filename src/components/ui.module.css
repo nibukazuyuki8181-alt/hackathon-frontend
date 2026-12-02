@@ -131,3 +131,159 @@
   color: var(--color-danger);
   font-size: 13px;
 }
+
+.headerLeft {
+  position: absolute;
+  left: 4px;
+  top: 2px;
+}
+
+.iconButton {
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  background: none;
+  color: var(--color-text);
+  font-size: 22px;
+  cursor: pointer;
+}
+
+/* 画面下に固定する主ボタン（1画面1つ）。スマホではタブの上、PCでは本文の下端 */
+.bottomAction {
+  position: sticky;
+  bottom: calc(var(--tabbar-height, 0px) + var(--safe-bottom));
+  z-index: 4;
+  padding: 10px var(--gutter);
+  border-top: 1px solid var(--color-line);
+  background: var(--color-surface);
+}
+
+@media (min-width: 1024px) {
+  .bottomAction {
+    bottom: 0;
+  }
+}
+
+.textarea {
+  composes: input;
+  height: auto;
+  min-height: 96px;
+  padding: 10px 12px;
+  line-height: 1.6;
+  resize: vertical;
+}
+
+.select {
+  composes: input;
+  appearance: none;
+  background-image: linear-gradient(45deg, transparent 50%, var(--color-text-sub) 50%),
+    linear-gradient(135deg, var(--color-text-sub) 50%, transparent 50%);
+  background-position: calc(100% - 18px) 50%, calc(100% - 13px) 50%;
+  background-size: 5px 5px;
+  background-repeat: no-repeat;
+  padding-right: 32px;
+}
+
+.section {
+  padding: 14px var(--gutter);
+  border-bottom: 1px solid var(--color-line);
+  background: var(--color-surface);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.note {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.7;
+  color: var(--color-text-sub);
+}
+
+.warn {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--color-danger);
+}
+
+.tag {
+  margin-left: 8px;
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--color-text-sub);
+}
+
+.tagMissing {
+  composes: tag;
+  color: var(--color-danger);
+}
+
+.labelRow {
+  display: flex;
+  align-items: baseline;
+}
+
+.priceBox {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.priceBox input {
+  flex: 1;
+  text-align: right;
+}
+
+.radioRow {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 10px 0;
+  cursor: pointer;
+}
+
+.radioRow input {
+  margin-top: 4px;
+  width: 18px;
+  height: 18px;
+  accent-color: var(--color-primary);
+}
+
+.radioRow small {
+  display: block;
+  color: var(--color-text-sub);
+  font-size: 12px;
+}
+
+.thumb {
+  width: 56px;
+  height: 56px;
+  flex-shrink: 0;
+  border-radius: var(--radius);
+  object-fit: cover;
+  background: #dcdfe3;
+}
+
+.details summary {
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--color-primary);
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+}
+
+.details[open] summary {
+  margin-bottom: 8px;
+}
+
+.fieldGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
