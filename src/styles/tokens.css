@@ -1,24 +1,29 @@
 /*
- * デザイントークン。色・余白・角丸はここだけで決める（docs/変更が効く構成.md）。
- * ダークモード（発展A3）は、この変数を切り替えるだけで実現する。
+ * デザイントークン。色・余白・書体はここだけで決める（docs/変更が効く構成.md）。
+ * 見た目は UI案の「D4」（05_UI/UIの原則.md）: 白い地、黒の細い線、明朝の見出しと端正なゴシックの本文。
  */
 :root {
-  --color-bg: #f2f2f2;          /* 灰色の帯・画面の地 */
-  --color-surface: #ffffff;     /* 行・カードの面 */
-  --color-text: #222222;        /* 本文 */
-  --color-text-sub: #5e5e5e;    /* 補足 */
-  --color-line: #ebebeb;        /* 1pxの区切り線 */
-  --color-primary: #1a56a8;     /* 操作ボタン・リンク */
-  --color-primary-hover: #123f7d;
+  --color-bg: #ffffff;          /* 画面の地（白で固定） */
+  --color-surface: #ffffff;     /* 面 */
+  --color-text: #000000;        /* 本文 */
+  --color-text-sub: #555555;    /* 補足 */
+  --color-text-faint: #888888;  /* さらに控えめな文字（タブの名前など） */
+  --color-line: #e6e6e6;        /* 細い区切り線 */
+  --color-line-strong: #000000; /* はっきりした線・枠 */
+  --color-primary: #000000;     /* 主な操作ボタン */
+  --color-primary-hover: #333333;
   --color-on-primary: #ffffff;
-  --color-danger: #c62828;      /* 注意・未入力 */
-  --color-success: #2e7d32;     /* 完了 */
+  --color-danger: #b3261e;      /* 注意・未入力 */
+  --color-success: #000000;     /* 完了（色ではなく文で伝える） */
+  --color-eye: #3dbe8b;         /* キャラクターの目（ロゴの緑） */
 
-  --radius: 4px;
-  --row-height: 52px;
-  --button-height: 50px;
-  --gutter: 16px;
+  --radius: 0px;
+  --row-height: 56px;
+  --button-height: 56px;
+  --gutter: 24px;               /* 左右の余白（スマホ） */
   --tap-min: 44px;              /* 押せる場所の最小サイズ（PCでも小さくしない） */
+  --tracking: 0.08em;           /* 本文の字間 */
+  --tracking-wide: 0.2em;       /* ボタン・見出しの字間 */
 
   /*
    * 画面サイズへの対応（05_UI/UIの原則.md「画面サイズへの対応」）
@@ -31,5 +36,12 @@
   --side-nav-width: 220px;      /* PCの左メニューの幅 */
   --safe-bottom: env(safe-area-inset-bottom, 0px); /* iPhone の下端の余白 */
 
-  --font-family: 'Noto Sans JP', 'Hiragino Sans', system-ui, sans-serif;
+  --font-family: 'Zen Kaku Gothic Antique', 'Hiragino Sans', system-ui, sans-serif;
+  --font-serif: 'Noto Serif JP', 'Hiragino Mincho ProN', 'Yu Mincho', serif;
+}
+
+@media (min-width: 600px) {
+  :root {
+    --gutter: 32px;
+  }
 }

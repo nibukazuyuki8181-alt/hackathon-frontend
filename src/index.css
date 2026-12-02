@@ -12,7 +12,19 @@ body {
   color: var(--color-text);
   font-family: var(--font-family);
   font-size: 15px;
-  line-height: 1.6;
+  line-height: 1.7;
+  letter-spacing: var(--tracking);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* キャラクターなどの動きは、端末の「動きを減らす」設定で止める */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
 }
 
 a {
