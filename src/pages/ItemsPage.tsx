@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { listMyItems, type OwnItemSummary } from '../api/items'
+import { AgentLoading, AgentSays } from '../components/agent/Agent'
 import { AppHeader, BottomAction, Empty } from '../components/ui'
 import ui from '../components/ui.module.css'
-import { itemStatusColor, itemStatusKey } from '../lib/itemStatus'
+import { itemStatusKey } from '../lib/itemStatus'
 import { texts } from '../texts/ja'
 import styles from './ItemsPage.module.css'
 
@@ -22,7 +23,7 @@ export function ItemsPage() {
     <>
       <AppHeader title={t.title} />
       {error && <Empty>{error}</Empty>}
-      {!error && items === null && <Empty>{texts.common.loading}</Empty>}
+      {!error && items === null && <AgentLoading label={texts.common.loading} />}
       {items?.length === 0 && <Empty>{t.empty}</Empty>}
       {items?.map((it) => {
         const key = itemStatusKey(it)
@@ -31,9 +32,7 @@ export function ItemsPage() {
             <img className={ui.thumb} src={it.image_url} alt="" />
             <div className={styles.body}>
               <div className={styles.name}>{it.name}</div>
-              <div className={styles.status} style={{ color: itemStatusColor(key) }}>
-                {t.statusShort[key]}
-              </div>
+              <AgentSays busy={key === 'active' || key === 'negotiating'}>{t.statusShort[key]}</AgentSays>
             </div>
             <span className={styles.chev}>›</span>
           </Link>
