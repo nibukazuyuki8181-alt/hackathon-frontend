@@ -1,74 +1,75 @@
-.slots {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 8px;
+.kinds {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
 
-.slot {
+.kindLabel {
+  margin-bottom: 6px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.required {
+  margin-left: 4px;
+  color: var(--color-danger);
+  font-weight: 400;
+}
+
+.row {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+}
+
+.tile {
   position: relative;
-  aspect-ratio: 1;
+  width: 76px;
+  height: 76px;
+  flex-shrink: 0;
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--color-bg);
+}
+
+.tile img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.add {
+  composes: tile;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 4px;
+  gap: 2px;
   border: 1px dashed #bdbdbd;
-  border-radius: var(--radius);
-  background: var(--color-bg);
   color: var(--color-text-sub);
-  font-size: 11px;
+  font-size: 10px;
   cursor: pointer;
-  overflow: hidden;
 }
 
-.slot input {
+.add input {
   position: absolute;
   inset: 0;
   opacity: 0;
   cursor: pointer;
 }
 
-.filled {
-  border-style: solid;
-  border-color: var(--color-line);
-}
-
-.filled img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.caption {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  padding: 2px 4px;
-  background: rgb(0 0 0 / 55%);
-  color: #fff;
-  font-size: 10px;
-  text-align: center;
-}
-
-.required {
-  color: var(--color-danger);
-}
-
 .remove {
   position: absolute;
   top: 2px;
   right: 2px;
-  z-index: 2;
-  width: 28px;
-  height: 28px;
+  width: 26px;
+  height: 26px;
   border: none;
   border-radius: 50%;
   background: rgb(0 0 0 / 55%);
   color: #fff;
-  font-size: 16px;
+  font-size: 15px;
   line-height: 1;
   cursor: pointer;
 }
@@ -80,5 +81,5 @@
   align-items: center;
   justify-content: center;
   background: rgb(255 255 255 / 70%);
-  color: var(--color-text);
+  font-size: 10px;
 }
