@@ -5,15 +5,16 @@
 }
 
 .kindLabel {
-  margin-bottom: 6px;
-  font-size: 12px;
-  font-weight: 700;
+  margin-bottom: 8px;
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  color: var(--color-text);
 }
 
 .required {
-  margin-left: 4px;
+  margin-left: 8px;
   color: var(--color-danger);
-  font-weight: 400;
+  font-size: 10px;
 }
 
 .row {
@@ -28,9 +29,8 @@
   width: 76px;
   height: 76px;
   flex-shrink: 0;
-  border-radius: var(--radius);
   overflow: hidden;
-  background: var(--color-bg);
+  background: #f0f0f0;
 }
 
 .tile img {
@@ -46,7 +46,8 @@
   align-items: center;
   justify-content: center;
   gap: 2px;
-  border: 1px dashed #bdbdbd;
+  border: 1px dashed var(--color-line-strong);
+  background: var(--color-surface);
   color: var(--color-text-sub);
   font-size: 10px;
   cursor: pointer;

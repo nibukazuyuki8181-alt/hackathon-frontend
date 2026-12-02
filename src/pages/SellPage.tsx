@@ -13,6 +13,7 @@ import {
   type ImageKind,
   type NegotiationStyle,
 } from '../api/items'
+import { AgentSearching } from '../components/agent/Agent'
 import { PhotoSlots, type PhotoTile } from '../components/PhotoSlots'
 import { AppHeader, BottomAction, SectionBand } from '../components/ui'
 import ui from '../components/ui.module.css'
@@ -171,7 +172,7 @@ export function SellPage() {
         min_price: price,
         negotiation_style: style,
       })
-      navigate(`/items/${item.id}`, { replace: true })
+      navigate(`/items/${item.id}/listed`, { replace: true })
     } catch (err) {
       setError(err instanceof ApiError ? err.message : texts.errors.unknown)
       setSubmitting(false)
@@ -209,13 +210,18 @@ export function SellPage() {
       <SectionBand>{t.photos}</SectionBand>
       <div className={ui.section}>
         <PhotoSlots photos={photos} max={MAX_PHOTOS} onPick={(k, f) => void pick(k, f)} onRemove={remove} />
+        {analyzing && (
+          <div style={{ display: 'flex', alignItems: 'flex-end', gap: 16 }}>
+            <AgentSearching photoUrl={photos.find((p) => p.kind === 'main')?.previewUrl} label={t.analyzing} />
+            <span className={ui.note} role="status">
+              {t.analyzing}
+            </span>
+          </div>
+        )}
         {labelHint && <p className={ui.note}>{labelHint}</p>}
       </div>
 
-      <SectionBand>
-        {t.item}
-        {analyzing && <span className={ui.tag}>{t.analyzing}</span>}
-      </SectionBand>
+      <SectionBand>{t.item}</SectionBand>
       <div className={ui.section}>
         {notice && <p className={ui.warn}>{notice}</p>}
         {analysis?.prohibited && <p className={ui.warn}>{t.prohibited}</p>}

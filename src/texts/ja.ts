@@ -30,6 +30,21 @@ export const texts = {
     demo: 'デモ用アカウントで試す',
     profileTitle: 'ニックネームの登録',
     profileLead: '最後に、取引の相手に表示するニックネームを決めてください',
+    waiting: 'ログインを待っています',
+  },
+
+  top: {
+    lead: '欲しい人が見つかると、商品と探しものが金額を相談します。あなたは、確かめて決めるだけ。',
+    headline: '出品した商品が、\n自分で買い手を探す。',
+    addIntent: '探しものを登録する',
+    addItem: '出品する',
+    walking: '商品が点線の道を歩いて、買い手を探しに出かけている',
+    howTitle: 'しくみ',
+    steps: [
+      { no: '一', title: '写真を撮って、出品する', body: '値段は空欄のままでもかまいません。' },
+      { no: '二', title: '商品が、買い手を探す', body: '条件が合うと、商品と探しものが金額を相談します。' },
+      { no: '三', title: '確かめて、決める', body: '承認するか、条件を変えて相談し直すかを選びます。' },
+    ],
   },
 
   home: {
@@ -37,6 +52,17 @@ export const texts = {
     addIntent: '探しものを追加',
     addItem: '商品を出品する',
     empty: 'まだ取引はありません',
+    myItems: '出品した商品',
+    notifications: 'お知らせ',
+  },
+
+  listed: {
+    title: '出品しました',
+    headline: (name: string) => `${name}が、\n買い手を探しに出かけました。`,
+    walking: '商品が点線の道を歩いて、探しものの家へ向かっている',
+    body: '条件の合う探しものが見つかると、商品が金額を相談します。まとまったら、お知らせします。',
+    toHome: 'ホームへ',
+    toItem: '商品を見る',
   },
 
   intents: { title: '探しもの', empty: 'まだ探しものはありません' },
@@ -54,8 +80,8 @@ export const texts = {
     },
     statusShort: {
       active: '買い手を探しています',
-      paused: '停止中',
-      negotiating: '金額を相談しています',
+      paused: '止めています',
+      negotiating: '買い手と金額を相談しています',
       sold: '売れました',
     },
   },
@@ -72,7 +98,7 @@ export const texts = {
     photoFailed: '写真を送れませんでした',
     labelPhotoHint: '型番ラベルの写真があると、型番や出力が読み取れて買い手が見つかりやすくなります。シリアル番号（S/N）が写っている場合は隠してください',
     item: '商品',
-    analyzing: '写真を読み取っています…',
+    analyzing: '写真を読み取っています',
     analyzeFailed: '写真を読み取れませんでした。項目は手で入力できます',
     name: '商品名',
     category: 'カテゴリ',
@@ -161,7 +187,7 @@ export const texts = {
   },
 
   common: {
-    loading: '読み込んでいます…',
+    loading: '読み込んでいます',
     notFound: 'ページが見つかりません',
     backHome: 'ホームへ戻る',
     comingSoon: 'この画面は準備中です',

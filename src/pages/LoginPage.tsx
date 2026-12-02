@@ -1,6 +1,8 @@
 import { useState, type FormEvent } from 'react'
+import { useSearchParams } from 'react-router'
 import { useAuth } from '../auth/AuthContext'
 import { authErrorMessage } from '../auth/errors'
+import { Agent } from '../components/agent/Agent'
 import { Logo } from '../components/Logo'
 import { AppHeader } from '../components/ui'
 import ui from '../components/ui.module.css'
@@ -16,7 +18,8 @@ type Mode = 'login' | 'signup'
 /** ログイン・会員登録。Firebase への登録が済んでニックネームが未登録なら、その入力だけを出す */
 export function LoginPage() {
   const a = useAuth()
-  const [mode, setMode] = useState<Mode>('login')
+  const [params] = useSearchParams()
+  const [mode, setMode] = useState<Mode>(params.get('mode') === 'signup' ? 'signup' : 'login')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [name, setName] = useState('')
@@ -79,7 +82,10 @@ export function LoginPage() {
       <AppHeader title={isSignup ? t.signupTitle : t.title} />
       <div className={styles.body}>
         <div className={styles.brand}>
-          <Logo height={36} />
+          <Logo height={28} />
+          <span role="img" aria-label={t.waiting}>
+            <Agent size={48} blink />
+          </span>
         </div>
         <p className={styles.tagline}>{texts.tagline}</p>
 

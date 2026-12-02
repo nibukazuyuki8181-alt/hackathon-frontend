@@ -5,7 +5,8 @@ import { deleteItem, getItem, updateItem, type NegotiationStyle, type OwnItem } 
 import { AppHeader, Empty, Row, SectionBand } from '../components/ui'
 import ui from '../components/ui.module.css'
 import { yen } from '../lib/format'
-import { itemStatusColor, itemStatusKey } from '../lib/itemStatus'
+import { AgentLoading, AgentStatus } from '../components/agent/Agent'
+import { itemStatusKey } from '../lib/itemStatus'
 import { texts } from '../texts/ja'
 import styles from './ItemDetailPage.module.css'
 
@@ -43,7 +44,7 @@ export function ItemDetailPage() {
     return (
       <>
         <AppHeader title={texts.items.title} back />
-        <Empty>{texts.common.loading}</Empty>
+        <AgentLoading label={texts.common.loading} />
       </>
     )
 
@@ -96,7 +97,11 @@ export function ItemDetailPage() {
             ))}
           </div>
           <SectionBand>{t.situation}</SectionBand>
-          <div className={styles.situation} style={{ color: itemStatusColor(key) }}>
+          <div className={styles.situation}>
+            <AgentStatus
+              state={key === 'active' ? 'searching' : key === 'negotiating' ? 'negotiating' : key === 'sold' ? 'sold' : 'paused'}
+              label={texts.items.status[key]}
+            />
             {texts.items.status[key]}
           </div>
           <SectionBand>{t.details}</SectionBand>
