@@ -18,6 +18,18 @@
   --row-height: 52px;
   --button-height: 50px;
   --gutter: 16px;
+  --tap-min: 44px;              /* 押せる場所の最小サイズ（PCでも小さくしない） */
+
+  /*
+   * 画面サイズへの対応（05_UI/UIの原則.md「画面サイズへの対応」）
+   * ブレークポイントは 600px（タブレット）と 1024px（PC）の2つだけ。
+   * CSS の @media では変数が使えないので、数字は min-width: 600px / 1024px と直接書く。
+   */
+  --content-max: 640px;         /* タブレット以上での本文の最大幅 */
+  --content-max-wide: 720px;    /* PCでの本文の最大幅 */
+  --form-max: 560px;            /* 入力フォームの最大幅（PCでも1列） */
+  --side-nav-width: 220px;      /* PCの左メニューの幅 */
+  --safe-bottom: env(safe-area-inset-bottom, 0px); /* iPhone の下端の余白 */
 
   --font-family: 'Noto Sans JP', 'Hiragino Sans', system-ui, sans-serif;
 }
