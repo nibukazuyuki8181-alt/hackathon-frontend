@@ -1,15 +1,29 @@
 import type { ReactNode } from 'react'
-import { Link } from 'react-router'
+import { Link, useNavigate } from 'react-router'
+import { texts } from '../texts/ja'
 import styles from './ui.module.css'
 
-/** 画面上部の見出し。中央にタイトル、右に任意の操作 */
-export function AppHeader({ title, right }: { title: string; right?: ReactNode }) {
+/** 画面上部の見出し。中央にタイトル、左に戻る、右に任意の操作 */
+export function AppHeader({ title, right, back }: { title: string; right?: ReactNode; back?: boolean }) {
+  const navigate = useNavigate()
   return (
     <header className={styles.header}>
+      {back && (
+        <div className={styles.headerLeft}>
+          <button type="button" className={styles.iconButton} aria-label={texts.common.back} onClick={() => navigate(-1)}>
+            ‹
+          </button>
+        </div>
+      )}
       <h1 className={styles.headerTitle}>{title}</h1>
       {right && <div className={styles.headerRight}>{right}</div>}
     </header>
   )
+}
+
+/** 画面下に固定する主ボタンの台（1画面1つ） */
+export function BottomAction({ children }: { children: ReactNode }) {
+  return <div className={styles.bottomAction}>{children}</div>
 }
 
 /** 灰色の帯の見出し */
