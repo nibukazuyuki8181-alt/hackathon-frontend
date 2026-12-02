@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { getHealth } from './api/client'
+import { Logo } from './components/Logo'
 import { texts } from './texts/ja'
 
 type Status = 'checking' | 'ok' | 'ng'
@@ -26,7 +27,9 @@ export default function App() {
 
   return (
     <main style={{ maxWidth: 480, margin: '0 auto', padding: '64px var(--gutter)', textAlign: 'center' }}>
-      <h1 style={{ margin: 0, fontSize: 22 }}>{texts.serviceName}</h1>
+      <h1 style={{ margin: 0, display: 'flex', justifyContent: 'center' }}>
+        <Logo height={40} />
+      </h1>
       <p style={{ margin: '8px 0 32px', color: 'var(--color-text-sub)', fontSize: 13 }}>{texts.tagline}</p>
       <p role="status" style={{ color, fontWeight: 700 }}>
         {texts.health[status]}
