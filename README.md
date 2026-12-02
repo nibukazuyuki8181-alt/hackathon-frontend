@@ -22,4 +22,21 @@ UTTCハッカソン（Webコース）で開発している、**交渉型のフ�
 
 ## 起動方法
 
-準備中です。
+Node.js 24 以上が必要です。
+
+```
+cp .env.example .env.local   # バックエンドのURLを設定
+npm install
+npm run dev                  # http://localhost:5173
+npm run build                # 本番用のビルド
+```
+
+## ディレクトリ構成
+
+```
+src/styles/tokens.css  色・余白・角丸（デザイントークン）
+src/texts/ja.ts        画面の文言
+src/api/               バックエンドの呼び出し
+src/components/        共通部品
+src/pages/             画面
+```

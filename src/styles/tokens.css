@@ -1,0 +1,23 @@
+/*
+ * デザイントークン。色・余白・角丸はここだけで決める（docs/変更が効く構成.md）。
+ * ダークモード（発展A3）は、この変数を切り替えるだけで実現する。
+ */
+:root {
+  --color-bg: #f2f2f2;          /* 灰色の帯・画面の地 */
+  --color-surface: #ffffff;     /* 行・カードの面 */
+  --color-text: #222222;        /* 本文 */
+  --color-text-sub: #5e5e5e;    /* 補足 */
+  --color-line: #ebebeb;        /* 1pxの区切り線 */
+  --color-primary: #1a56a8;     /* 操作ボタン・リンク */
+  --color-primary-hover: #123f7d;
+  --color-on-primary: #ffffff;
+  --color-danger: #c62828;      /* 注意・未入力 */
+  --color-success: #2e7d32;     /* 完了 */
+
+  --radius: 4px;
+  --row-height: 52px;
+  --button-height: 50px;
+  --gutter: 16px;
+
+  --font-family: 'Noto Sans JP', 'Hiragino Sans', system-ui, sans-serif;
+}
