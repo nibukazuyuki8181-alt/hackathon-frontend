@@ -3,56 +3,72 @@ import { texts } from '../texts/ja'
 import { CameraIcon } from './icons'
 import styles from './PhotoSlots.module.css'
 
-export type Slot = { kind: ImageKind; previewUrl?: string; uploading?: boolean }
+export type PhotoTile = { localId: string; kind: ImageKind; previewUrl: string; uploading: boolean }
 
 const t = texts.sell
+const KINDS: ImageKind[] = ['main', 'label', 'damage', 'accessory']
 
-/** 写真の枠（本体・型番ラベル・傷や汚れ・付属品）。タップでカメラか写真を選ぶ */
+/** 写真の欄。本体・型番ラベル・傷や汚れ・付属品ごとに、何枚でも足せる（合計の上限は max） */
 export function PhotoSlots({
-  slots,
+  photos,
+  max,
   onPick,
   onRemove,
 }: {
-  slots: Slot[]
-  onPick: (kind: ImageKind, file: File) => void
-  onRemove: (kind: ImageKind) => void
+  photos: PhotoTile[]
+  max: number
+  onPick: (kind: ImageKind, files: File[]) => void
+  onRemove: (localId: string) => void
 }) {
+  const full = photos.length >= max
   return (
-    <div className={styles.slots}>
-      {slots.map((s) => {
-        const label = t.photoKinds[s.kind]
-        if (s.previewUrl)
-          return (
-            <div key={s.kind} className={`${styles.slot} ${styles.filled}`}>
-              <img src={s.previewUrl} alt={label} />
-              <span className={styles.caption}>{label}</span>
-              {s.uploading ? (
-                <span className={styles.busy}>{t.photoUploading}</span>
-              ) : (
-                <button type="button" className={styles.remove} aria-label={`${label}の${t.photoRemove}`} onClick={() => onRemove(s.kind)}>
-                  ×
-                </button>
+    <div className={styles.kinds}>
+      {KINDS.map((kind) => {
+        const label = t.photoKinds[kind]
+        const mine = photos.filter((p) => p.kind === kind)
+        return (
+          <div key={kind}>
+            <div className={styles.kindLabel}>
+              {label}
+              {kind === 'main' && <span className={styles.required}>{t.photoRequired}</span>}
+            </div>
+            <div className={styles.row}>
+              {mine.map((p) => (
+                <div key={p.localId} className={styles.tile}>
+                  <img src={p.previewUrl} alt={label} />
+                  {p.uploading ? (
+                    <span className={styles.busy}>{t.photoUploading}</span>
+                  ) : (
+                    <button
+                      type="button"
+                      className={styles.remove}
+                      aria-label={`${label}の${t.photoRemove}`}
+                      onClick={() => onRemove(p.localId)}
+                    >
+                      ×
+                    </button>
+                  )}
+                </div>
+              ))}
+              {!full && (
+                <label className={styles.add}>
+                  <CameraIcon size={20} />
+                  {t.photoAdd}
+                  <input
+                    type="file"
+                    accept="image/*"
+                    multiple
+                    aria-label={`${label}${t.photoAdd}`}
+                    onChange={(e) => {
+                      const files = Array.from(e.target.files ?? [])
+                      e.target.value = ''
+                      if (files.length) onPick(kind, files)
+                    }}
+                  />
+                </label>
               )}
             </div>
-          )
-        return (
-          <label key={s.kind} className={styles.slot}>
-            <CameraIcon size={22} />
-            <span>
-              {label}
-              {s.kind === 'main' && <span className={styles.required}>（{t.photoRequired}）</span>}
-            </span>
-            <input
-              type="file"
-              accept="image/*"
-              aria-label={label}
-              onChange={(e) => {
-                const f = e.target.files?.[0]
-                e.target.value = ''
-                if (f) onPick(s.kind, f)
-              }}
-            />
-          </label>
+          </div>
         )
       })}
     </div>

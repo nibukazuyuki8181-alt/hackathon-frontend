@@ -26,7 +26,7 @@ export function ItemDetailPage() {
     getItem(Number(id)).then(
       (it) => {
         setItem(it)
-        setPrice(String(it.min_price))
+        setPrice(it.min_price === null ? '' : String(it.min_price))
       },
       (e: unknown) => setError(e instanceof Error ? e.message : String(e)),
     )
@@ -52,13 +52,14 @@ export function ItemDetailPage() {
 
   const save = async (body: Parameters<typeof updateItem>[1]) => {
     const before = item
-    setItem({ ...item, ...body }) // 押した瞬間に表示を変え、失敗したら戻す
+    // 押した瞬間に表示を変え、失敗したら戻す（min_price の 0 は空欄）
+    setItem({ ...item, ...body, min_price: body.min_price === undefined ? item.min_price : body.min_price || null })
     setBusy(true)
     setMessage('')
     try {
       const it = await updateItem(item.id, body)
       setItem(it)
-      setPrice(String(it.min_price))
+      setPrice(it.min_price === null ? '' : String(it.min_price))
       setMessage(t.saved)
     } catch (e) {
       setItem(before)
@@ -80,7 +81,9 @@ export function ItemDetailPage() {
     }
   }
 
-  const priceNum = Number(price.replace(/[,，\s]/g, ''))
+  const priceText = price.replace(/[,，\s]/g, '')
+  /** 入力中の金額。空欄なら null */
+  const priceNum = priceText === '' ? null : Number(priceText)
 
   return (
     <>
@@ -121,13 +124,17 @@ export function ItemDetailPage() {
           <div className={ui.section}>
             {locked && item.status === 'negotiating' && <p className={ui.note}>{t.negotiatingLocked}</p>}
             <label className={ui.field}>
-              {texts.sell.minPrice}
+              <span className={ui.labelRow}>
+                {texts.sell.minPrice}
+                <span className={ui.tag}>{texts.sell.minPriceOptional}</span>
+              </span>
               <span className={ui.priceBox}>
                 ¥
                 <input
                   className={ui.input}
                   inputMode="numeric"
                   value={price}
+                  placeholder={t.priceNotSet}
                   disabled={locked}
                   onChange={(e) => setPrice(e.target.value.replace(/[^\d,]/g, ''))}
                 />
@@ -138,9 +145,9 @@ export function ItemDetailPage() {
                 type="button"
                 className={ui.buttonOutline}
                 disabled={busy}
-                onClick={() => void save({ min_price: priceNum })}
+                onClick={() => void save({ min_price: priceNum ?? 0 })}
               >
-                {t.save}（{yen(priceNum || 0)}）
+                {t.save}（{priceNum === null ? t.priceNotSet : yen(priceNum)}）
               </button>
             )}
             <label className={ui.field}>

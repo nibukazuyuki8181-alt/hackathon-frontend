@@ -48,7 +48,8 @@ export type OwnItem = OwnItemSummary & {
   description: string
   images: { kind: ImageKind; url: string }[]
   attributes: Attribute[]
-  min_price: number
+  /** null は空欄（最後に出品者が金額を確認して決める） */
+  min_price: number | null
   negotiation_style: NegotiationStyle
   negotiation_id: number | null
 }
@@ -60,11 +61,16 @@ export type ItemCreate = {
   condition: Condition
   description: string
   attributes: Attribute[]
-  min_price: number
+  /** null は空欄 */
+  min_price: number | null
   negotiation_style: NegotiationStyle
 }
 
-export type ItemUpdate = Partial<Omit<ItemCreate, 'image_ids' | 'category_id'>> & { accept_offers?: boolean }
+/** min_price に 0 を送ると空欄に戻す */
+export type ItemUpdate = Partial<Omit<ItemCreate, 'image_ids' | 'category_id' | 'min_price'>> & {
+  min_price?: number
+  accept_offers?: boolean
+}
 
 export const getCategories = () => request<Category[]>('/categories')
 
