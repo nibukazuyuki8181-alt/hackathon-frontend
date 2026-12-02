@@ -1,0 +1,133 @@
+/* 共通部品の見た目（白地・1px線・灰色帯・角丸4px・影なし） */
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-bottom: 1px solid var(--color-line);
+  background: var(--color-surface);
+}
+
+.headerTitle {
+  margin: 0;
+  font-size: 16px;
+}
+
+.headerRight {
+  position: absolute;
+  right: 4px;
+  top: 2px;
+}
+
+.band {
+  padding: 10px var(--gutter) 6px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--color-text-sub);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: var(--row-height);
+  padding: 0 var(--gutter);
+  border: none;
+  border-bottom: 1px solid var(--color-line);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-size: 15px;
+  text-align: left;
+  text-decoration: none;
+  width: 100%;
+  cursor: pointer;
+}
+
+.rowSub {
+  color: var(--color-text-sub);
+}
+
+.empty {
+  padding: 48px var(--gutter);
+  text-align: center;
+  color: var(--color-text-sub);
+  font-size: 14px;
+}
+
+.button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: var(--button-height);
+  border: 1px solid var(--color-primary);
+  border-radius: var(--radius);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.button:hover {
+  background: var(--color-primary-hover);
+}
+
+.button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.buttonOutline {
+  composes: button;
+  background: var(--color-surface);
+  color: var(--color-primary);
+}
+
+.buttonOutline:hover {
+  background: var(--color-bg);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.fieldHint {
+  font-weight: 400;
+  color: var(--color-text-sub);
+  font-size: 12px;
+}
+
+.input {
+  height: 46px;
+  padding: 0 12px;
+  border: 1px solid #bdbdbd;
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-weight: 400;
+  font-size: 16px; /* 16px 未満だと iPhone が拡大してしまう */
+}
+
+.input:focus {
+  outline: 2px solid var(--color-primary);
+  outline-offset: -1px;
+}
+
+.error {
+  margin: 0;
+  color: var(--color-danger);
+  font-size: 13px;
+}
