@@ -1,0 +1,85 @@
+/** 出品（M2）と読み取り（M5）の API。型は docs/openapi.yaml に合わせる */
+import { request } from './client'
+
+export type ImageKind = 'main' | 'label' | 'damage' | 'accessory'
+export type Condition = 'new' | 'like_new' | 'good' | 'fair' | 'poor' | 'bad'
+export type VerificationStatus = 'unknown' | 'inferred' | 'observed' | 'user_confirmed'
+export type AttributeSource = 'photo' | 'description' | 'user'
+export type NegotiationStyle = 'quick' | 'balanced' | 'firm'
+export type ItemStatus = 'active' | 'negotiating' | 'sold'
+
+export type Attribute = {
+  key: string
+  value: string | null
+  verification_status: VerificationStatus
+  source: AttributeSource | null
+}
+
+export type Category = {
+  id: number
+  name: string
+  attribute_keys: string[]
+  prompt_label_photo: boolean
+}
+
+export type AnalyzeResult = {
+  category_id: number
+  name: string
+  condition: Condition
+  attributes: Attribute[]
+  multiple_items: boolean
+  prohibited: boolean
+  missing_keys: string[]
+  photo_hint: string
+}
+
+export type OwnItemSummary = {
+  id: number
+  name: string
+  image_url: string
+  status: ItemStatus
+  accept_offers: boolean
+  has_request: boolean
+}
+
+export type OwnItem = OwnItemSummary & {
+  category_id: number
+  condition: Condition
+  description: string
+  images: { kind: ImageKind; url: string }[]
+  attributes: Attribute[]
+  min_price: number
+  negotiation_style: NegotiationStyle
+  negotiation_id: number | null
+}
+
+export type ItemCreate = {
+  image_ids: string[]
+  category_id: number
+  name: string
+  condition: Condition
+  description: string
+  attributes: Attribute[]
+  min_price: number
+  negotiation_style: NegotiationStyle
+}
+
+export type ItemUpdate = Partial<Omit<ItemCreate, 'image_ids' | 'category_id'>> & { accept_offers?: boolean }
+
+export const getCategories = () => request<Category[]>('/categories')
+
+export function uploadImage(kind: ImageKind, file: Blob) {
+  const form = new FormData()
+  form.append('kind', kind)
+  form.append('file', file, 'photo.jpg')
+  return request<{ image_id: string; url: string }>('/items/images', { method: 'POST', body: form })
+}
+
+export const analyzeItem = (imageIds: string[], description: string, signal?: AbortSignal) =>
+  request<AnalyzeResult>('/items/analyze', { method: 'POST', body: { image_ids: imageIds, description }, signal })
+
+export const createItem = (body: ItemCreate) => request<OwnItem>('/items', { method: 'POST', body })
+export const listMyItems = () => request<OwnItemSummary[]>('/me/items')
+export const getItem = (id: number) => request<OwnItem>(`/items/${id}`)
+export const updateItem = (id: number, body: ItemUpdate) => request<OwnItem>(`/items/${id}`, { method: 'PATCH', body })
+export const deleteItem = (id: number) => request<void>(`/items/${id}`, { method: 'DELETE' })
