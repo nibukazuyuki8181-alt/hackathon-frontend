@@ -18,3 +18,14 @@ body {
 a {
   color: var(--color-primary);
 }
+
+img {
+  max-width: 100%;
+  display: block;
+}
+
+/* 横スクロールを出さない */
+html,
+body {
+  overflow-x: hidden;
+}
