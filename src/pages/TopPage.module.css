@@ -1,0 +1,128 @@
+.page {
+  min-height: 100dvh;
+  background: var(--color-bg);
+}
+
+.header {
+  max-width: 1040px;
+  margin: 0 auto;
+  height: 64px;
+  padding: 0 calc(var(--gutter) - 12px) 0 var(--gutter);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.login {
+  min-height: 44px;
+  padding: 0 12px;
+  display: flex;
+  align-items: center;
+  font-size: 11px;
+  letter-spacing: 0.24em;
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.hero {
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 96px var(--gutter) 64px;
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+.headline {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-weight: 300;
+  font-size: 28px;
+  line-height: 1.9;
+  letter-spacing: 0.12em;
+  white-space: pre-line;
+}
+
+.lead {
+  margin: 0;
+  font-size: 13px;
+  line-height: 2.2;
+  letter-spacing: 0.06em;
+  color: var(--color-text-sub);
+  text-wrap: pretty;
+}
+
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding-top: 16px;
+}
+
+.steps {
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 64px var(--gutter) 96px;
+  display: flex;
+  flex-direction: column;
+  gap: 48px;
+}
+
+.stepsTitle {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: 13px;
+  letter-spacing: 0.4em;
+  color: var(--color-text-sub);
+}
+
+.step {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.stepNo {
+  font-family: var(--font-serif);
+  font-size: 11px;
+  letter-spacing: 0.24em;
+  color: var(--color-text-sub);
+}
+
+.stepTitle {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: 16px;
+  letter-spacing: 0.12em;
+}
+
+.stepBody {
+  margin: 0;
+  font-size: 12px;
+  line-height: 2.2;
+  letter-spacing: 0.06em;
+  color: var(--color-text-sub);
+}
+
+@media (min-width: 1024px) {
+  .headline {
+    font-size: 36px;
+  }
+
+  .hero {
+    max-width: 640px;
+    padding-top: 128px;
+  }
+
+  .steps {
+    max-width: 960px;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .stepsTitle {
+    grid-column: 1 / -1;
+  }
+}
