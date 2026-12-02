@@ -1,39 +1,50 @@
-import { useEffect, useState } from 'react'
-import { getHealth } from './api/client'
-import { Logo } from './components/Logo'
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
+import { useAuth } from './auth/AuthContext'
+import { AuthProvider } from './auth/AuthProvider'
+import { AppShell } from './components/AppShell'
+import { Empty } from './components/ui'
+import { HomePage } from './pages/HomePage'
+import { LoginPage } from './pages/LoginPage'
+import { MyPage } from './pages/MyPage'
+import { NotFound, Placeholder } from './pages/Placeholder'
 import { texts } from './texts/ja'
 
-type Status = 'checking' | 'ok' | 'ng'
+function Screens() {
+  const a = useAuth()
 
-/** 早期デプロイ用の画面。FE → BE の疎通を確認する。 */
-export default function App() {
-  const [status, setStatus] = useState<Status>('checking')
-
-  useEffect(() => {
-    const controller = new AbortController()
-    getHealth(controller.signal)
-      .then((h) => setStatus(h.status === 'ok' ? 'ok' : 'ng'))
-      .catch((e) => {
-        if (!controller.signal.aborted) {
-          console.error(e)
-          setStatus('ng')
-        }
-      })
-    return () => controller.abort()
-  }, [])
-
-  const color =
-    status === 'ok' ? 'var(--color-success)' : status === 'ng' ? 'var(--color-danger)' : 'var(--color-text-sub)'
+  if (a.status === 'loading') return <Empty>{texts.common.loading}</Empty>
+  if (a.status === 'error') return <Empty>{a.message}</Empty>
+  if (a.status !== 'ready') {
+    return (
+      <Routes>
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="*" element={<Navigate to="/login" replace />} />
+      </Routes>
+    )
+  }
 
   return (
-    <main style={{ maxWidth: 480, margin: '0 auto', padding: '64px var(--gutter)', textAlign: 'center' }}>
-      <h1 style={{ margin: 0, display: 'flex', justifyContent: 'center' }}>
-        <Logo height={40} />
-      </h1>
-      <p style={{ margin: '8px 0 32px', color: 'var(--color-text-sub)', fontSize: 13 }}>{texts.tagline}</p>
-      <p role="status" style={{ color, fontWeight: 700 }}>
-        {texts.health[status]}
-      </p>
-    </main>
+    <Routes>
+      <Route path="/login" element={<Navigate to="/" replace />} />
+      <Route element={<AppShell />}>
+        <Route index element={<HomePage />} />
+        <Route path="intents" element={<Placeholder title={texts.intents.title} message={texts.intents.empty} />} />
+        <Route path="intents/new" element={<Placeholder title={texts.home.addIntent} />} />
+        <Route path="items" element={<Placeholder title={texts.items.title} message={texts.items.empty} />} />
+        <Route path="items/new" element={<Placeholder title={texts.home.addItem} />} />
+        <Route path="mypage" element={<MyPage />} />
+        <Route path="*" element={<NotFound />} />
+      </Route>
+    </Routes>
+  )
+}
+
+export default function App() {
+  return (
+    <BrowserRouter>
+      <AuthProvider>
+        <Screens />
+      </AuthProvider>
+    </BrowserRouter>
   )
 }
