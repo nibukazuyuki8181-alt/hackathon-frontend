@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { listMyItems, type OwnItemSummary } from '../api/items'
 import { listMyNegotiations, runJobs, type Negotiation } from '../api/negotiations'
+import { unreadCount } from '../api/notifications'
 import { usePolling } from '../lib/usePolling'
 import { yen } from '../lib/format'
 import { AgentLoading, AgentSays } from '../components/agent/Agent'
@@ -21,10 +22,12 @@ export function HomePage() {
   const [negs, setNegs] = useState<Negotiation[]>([])
   const [error, setError] = useState('')
 
-  const fetchAll = () => Promise.all([listMyItems(), listMyNegotiations()])
-  const apply = ([it, ng]: [OwnItemSummary[], Negotiation[]]) => {
+  const [unread, setUnread] = useState(0)
+  const fetchAll = () => Promise.all([listMyItems(), listMyNegotiations(), unreadCount()])
+  const apply = ([it, ng, un]: [OwnItemSummary[], Negotiation[], { count: number }]) => {
     setItems(it)
     setNegs(ng)
+    setUnread(un.count)
   }
 
   useEffect(() => {
@@ -61,8 +64,11 @@ export function HomePage() {
         <span className={styles.logo}>
           <Logo height={18} />
         </span>
-        <Link to="/notifications" className={styles.bell} aria-label={t.notifications}>
+        <Link to="/notifications" className={styles.bell} aria-label={unread > 0 ? texts.notifications.unread : t.notifications}>
           <BellIcon size={20} />
+          {unread > 0 && (
+            <span aria-hidden="true" style={{ position: 'absolute', top: 11, right: 11, width: 6, height: 6, borderRadius: '50%', background: 'var(--color-text)' }} />
+          )}
         </Link>
       </header>
       <div className={styles.actions}>

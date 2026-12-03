@@ -14,6 +14,7 @@ import { NegotiationPage } from './pages/NegotiationPage'
 import { OrdersPage } from './pages/OrdersPage'
 import { RedoPage } from './pages/RedoPage'
 import { MessagesPage } from './pages/MessagesPage'
+import { NotificationsPage } from './pages/NotificationsPage'
 import { ChatPage } from './pages/ChatPage'
 import { ProfileEditPage } from './pages/ProfileEditPage'
 import { ReviewPage } from './pages/ReviewPage'
@@ -59,6 +60,7 @@ function Screens() {
         <Route path="orders" element={<OrdersPage />} />
         <Route path="negotiations/:id/redo" element={<RedoPage />} />
         <Route path="messages" element={<MessagesPage />} />
+        <Route path="notifications" element={<NotificationsPage />} />
         <Route path="messages/:id" element={<ChatPage />} />
         <Route path="mypage/profile" element={<ProfileEditPage />} />
         <Route path="mypage" element={<MyPage />} />
