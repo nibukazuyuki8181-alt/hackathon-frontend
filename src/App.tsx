@@ -7,7 +7,7 @@ import { Empty } from './components/ui'
 import { HomePage } from './pages/HomePage'
 import { IntentDetailPage } from './pages/IntentDetailPage'
 import { IntentListedPage } from './pages/IntentListedPage'
-import { IntentNewPage } from './pages/IntentNewPage'
+import { IntentEditPage, IntentNewPage } from './pages/IntentNewPage'
 import { IntentsPage } from './pages/IntentsPage'
 import { ItemDetailPage } from './pages/ItemDetailPage'
 import { NegotiationPage } from './pages/NegotiationPage'
@@ -56,6 +56,7 @@ function Screens() {
         <Route path="intents" element={<IntentsPage />} />
         <Route path="intents/new" element={<IntentNewPage />} />
         <Route path="intents/:id" element={<IntentDetailPage />} />
+        <Route path="intents/:id/edit" element={<IntentEditPage />} />
         <Route path="intents/:id/listed" element={<IntentListedPage />} />
         <Route path="items" element={<ItemsPage />} />
         <Route path="items/new" element={<SellPage />} />

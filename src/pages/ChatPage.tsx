@@ -67,7 +67,7 @@ export function ChatPage() {
       <AppHeader title={conv?.partner_name ?? t.title} back />
       {conv && (
         <p className={ui.note} style={{ padding: '16px var(--gutter) 0', textAlign: 'center' }}>
-          {conv.item.name}
+          {conv.item.name}　{t.stage[conv.stage]}
         </p>
       )}
       <ol style={{ listStyle: 'none', margin: 0, padding: '16px var(--gutter) 24px', display: 'flex', flexDirection: 'column', gap: 12, minHeight: '50vh' }}>
@@ -102,6 +102,11 @@ export function ChatPage() {
             {error}
           </p>
         )}
+        {conv?.stage === 'closed' ? (
+          <p className={ui.note} style={{ textAlign: 'center' }} role="status">
+            {t.closed}
+          </p>
+        ) : (
         <div style={{ display: 'flex', gap: 8, alignItems: 'flex-end' }}>
           <textarea
             className={ui.textarea}
@@ -117,6 +122,7 @@ export function ChatPage() {
             {t.send}
           </button>
         </div>
+        )}
       </BottomAction>
     </form>
   )

@@ -2,10 +2,11 @@ import { useCallback, useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { getNegotiation, runJobs, type Negotiation } from '../api/negotiations'
 import { AgentApproach, AgentLoading, AgentPath } from '../components/agent/Agent'
-import { AppHeader, BottomAction, Empty } from '../components/ui'
+import { AppHeader, BottomAction, Empty, Row } from '../components/ui'
 import ui from '../components/ui.module.css'
 import { yen } from '../lib/format'
 import { usePolling } from '../lib/usePolling'
+import { useConversationFor } from '../lib/useConversationFor'
 import { texts } from '../texts/ja'
 
 const t = texts.negotiation
@@ -14,6 +15,8 @@ const t = texts.negotiation
 export function NegotiationPage() {
   const { id } = useParams()
   const [n, setN] = useState<Negotiation | null>(null)
+  // 金額がまとまったら、相手とのメッセージを開ける
+  const conv = useConversationFor(n && (n.status === 'agreed' || n.status === 'completed') ? n.id : undefined)
   const [error, setError] = useState('')
 
   const load = useCallback(
@@ -116,6 +119,7 @@ export function NegotiationPage() {
           </li>
         ))}
       </ol>
+      {conv && <Row label={texts.messages.toPartner} to={`/messages/${conv.id}`} />}
       {n.status === 'agreed' && (
         <BottomAction>
           <Link to={`/negotiations/${n.id}/review`} className={ui.button}>
