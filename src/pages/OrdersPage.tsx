@@ -45,7 +45,9 @@ export function OrdersPage() {
               {o.role === 'buyer' ? t.bought : t.sold}　{t.partner(o.role)}：{o.partner.display_name}
             </span>
             <span style={{ fontSize: 14, letterSpacing: '0.06em' }}>{o.item.name}</span>
-            <span style={{ fontSize: 11, letterSpacing: '0.08em', color: 'var(--color-text-sub)' }}>{t.status[o.status]}</span>
+            <span style={{ fontSize: 11, letterSpacing: '0.08em', color: 'var(--color-text-sub)' }}>
+              {t.status[o.status]}　<Link to={`/messages/${o.conversation_id}`}>{texts.messages.open}</Link>
+            </span>
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 8 }}>
             <span style={{ fontFamily: 'var(--font-serif)', fontSize: 15 }}>{yen(o.price)}</span>
