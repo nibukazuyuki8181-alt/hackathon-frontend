@@ -5,11 +5,15 @@ import { AgentLoading } from './components/agent/Agent'
 import { AppShell } from './components/AppShell'
 import { Empty } from './components/ui'
 import { HomePage } from './pages/HomePage'
+import { IntentDetailPage } from './pages/IntentDetailPage'
+import { IntentListedPage } from './pages/IntentListedPage'
+import { IntentNewPage } from './pages/IntentNewPage'
+import { IntentsPage } from './pages/IntentsPage'
 import { ItemDetailPage } from './pages/ItemDetailPage'
 import { ItemsPage } from './pages/ItemsPage'
 import { LoginPage } from './pages/LoginPage'
 import { MyPage } from './pages/MyPage'
-import { NotFound, Placeholder } from './pages/Placeholder'
+import { NotFound } from './pages/Placeholder'
 import { SellPage } from './pages/SellPage'
 import { TopPage } from './pages/TopPage'
 import { ListedPage } from './pages/ListedPage'
@@ -35,8 +39,10 @@ function Screens() {
       <Route path="/login" element={<Navigate to="/" replace />} />
       <Route element={<AppShell />}>
         <Route index element={<HomePage />} />
-        <Route path="intents" element={<Placeholder title={texts.intents.title} message={texts.intents.empty} />} />
-        <Route path="intents/new" element={<Placeholder title={texts.home.addIntent} />} />
+        <Route path="intents" element={<IntentsPage />} />
+        <Route path="intents/new" element={<IntentNewPage />} />
+        <Route path="intents/:id" element={<IntentDetailPage />} />
+        <Route path="intents/:id/listed" element={<IntentListedPage />} />
         <Route path="items" element={<ItemsPage />} />
         <Route path="items/new" element={<SellPage />} />
         <Route path="items/:id" element={<ItemDetailPage />} />
