@@ -27,6 +27,8 @@ export type Negotiation = {
   messages: NegotiationMessage[]
   /** まとまったあと（agreed / completed）だけ入る */
   review?: NegotiationReview
+  /** 見ている人がまだ「交渉し直す」を使えるか */
+  redo_available: boolean
 }
 
 export type PublicProfile = { display_name: string; bio: string; avatar_url: string; completed_trades: number }
@@ -65,3 +67,6 @@ export const approveNegotiation = (id: number) =>
 export const declineNegotiation = (id: number) => request<void>(`/negotiations/${id}/decline`, { method: 'POST' })
 export const listMyOrders = () => request<Order[]>('/me/orders')
 export const shipOrder = (id: number) => request<void>(`/orders/${id}/ship`, { method: 'POST' })
+
+export const redoNegotiation = (id: number, body: { target_price?: number; note?: string }) =>
+  request<void>(`/negotiations/${id}/redo`, { method: 'POST', body })
