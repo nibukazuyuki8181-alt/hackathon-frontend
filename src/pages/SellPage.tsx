@@ -16,6 +16,7 @@ import {
 import { AgentSearching } from '../components/agent/Agent'
 import { PhotoSlots, type PhotoTile } from '../components/PhotoSlots'
 import { AppHeader, BottomAction, SectionBand } from '../components/ui'
+import { CategorySelect } from '../components/CategorySelect'
 import ui from '../components/ui.module.css'
 import { prepareImage } from '../lib/image'
 import { texts } from '../texts/ja'
@@ -159,6 +160,7 @@ export function SellPage() {
     if (!photos.some((p) => p.kind === 'main' && p.imageId)) return setError(t.needPhoto)
     if (!name.trim()) return setError(t.needName)
     if (!categoryId) return setError(texts.errors.required + `（${t.category}）`)
+    if (!category?.leaf) return setError(texts.category.needLeaf)
     if (price !== null && (!Number.isInteger(price) || price < 300)) return setError(t.needPrice)
     setSubmitting(true)
     try {
@@ -241,24 +243,17 @@ export function SellPage() {
             }}
           />
         </label>
-        <label className={ui.field}>
+        <div className={ui.field}>
           {t.category}
-          <select
-            className={ui.select}
-            value={categoryId ?? ''}
-            onChange={(e) => {
+          <CategorySelect
+            categories={categories}
+            value={categoryId}
+            onChange={(id) => {
               markEdited('category')
-              setCategoryId(Number(e.target.value) || null)
+              setCategoryId(id)
             }}
-          >
-            <option value="">—</option>
-            {categories.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.name}
-              </option>
-            ))}
-          </select>
-        </label>
+          />
+        </div>
         <label className={ui.field}>
           <span className={ui.labelRow}>
             {t.condition}

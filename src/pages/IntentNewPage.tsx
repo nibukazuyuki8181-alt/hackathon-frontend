@@ -5,6 +5,7 @@ import { createIntent, parseIntent, type Criterion, type IntentConditions } from
 import { getCategories, type Category, type Condition, type NegotiationStyle } from '../api/items'
 import { AgentPath } from '../components/agent/Agent'
 import { AppHeader, BottomAction, SectionBand } from '../components/ui'
+import { CategorySelect } from '../components/CategorySelect'
 import ui from '../components/ui.module.css'
 import { criterionText } from '../lib/intent'
 import { texts } from '../texts/ja'
@@ -117,20 +118,15 @@ export function IntentNewPage() {
             {conds.summary && (
               <p style={{ margin: 0, fontFamily: 'var(--font-serif)', fontSize: 16, letterSpacing: '0.1em', lineHeight: 1.8 }}>{conds.summary}</p>
             )}
-            <label className={ui.field}>
+            <div className={ui.field}>
               {texts.sell.category}
-              <select
-                className={ui.select}
+              <CategorySelect
+                categories={categories}
                 value={conds.category_id}
-                onChange={(e) => setConds({ ...conds, category_id: Number(e.target.value), required: [], preferred: [] })}
-              >
-                {categories.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.name}
-                  </option>
-                ))}
-              </select>
-            </label>
+                allowParent
+                onChange={(id) => id != null && setConds({ ...conds, category_id: id, required: [], preferred: [] })}
+              />
+            </div>
             {conds.required.length + conds.preferred.length === 0 && <p className={ui.note}>{t.noConditions}</p>}
             {conds.required.length > 0 && (
               <div className={ui.field}>

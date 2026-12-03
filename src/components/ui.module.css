@@ -206,6 +206,12 @@
   padding-right: 32px;
 }
 
+.categorySelect {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
 .section {
   padding: 8px var(--gutter) 24px;
   display: flex;
