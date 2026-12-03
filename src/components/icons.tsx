@@ -46,8 +46,10 @@ export const BellIcon = ({ size = 22 }: Props) => (
 )
 
 /** やることリスト（チェックマーク） */
+/** やることリスト: 黒い枠の中（白）にチェック */
 export const ChecklistIcon = ({ size = 24 }: Props) => (
   <svg {...base(size)}>
-    <path d="M4.5 12.5l5 5L19.5 6.5" />
+    <rect x="3.5" y="3.5" width="17" height="17" rx="1.5" fill="#fff" />
+    <path d="M7.5 12.5l3 3 6-7" />
   </svg>
 )
