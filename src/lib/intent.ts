@@ -5,5 +5,5 @@ import { texts } from '../texts'
 export function criterionText(c: Criterion): string {
   if (c.key === 'custom' && c.label === texts.intents.freeLabel) return c.value
   const name = c.key === 'custom' ? c.label : texts.attributes[c.key]
-  return `${name ?? c.key}：${c.value}${texts.intents.ops[c.op]}`
+  return `${name ?? c.key}${texts.common.colon}${c.value}${texts.intents.ops[c.op]}`
 }

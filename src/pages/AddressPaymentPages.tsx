@@ -5,6 +5,7 @@ import { AgentLoading } from '../components/agent/Agent'
 import { AppHeader } from '../components/ui'
 import ui from '../components/ui.module.css'
 import { texts } from '../texts'
+import { tr } from '../lib/tr'
 
 const PREFS = ['北海道', '青森県', '岩手県', '宮城県', '秋田県', '山形県', '福島県', '茨城県', '栃木県', '群馬県', '埼玉県', '千葉県', '東京都', '神奈川県', '新潟県', '富山県',
   '石川県', '福井県', '山梨県', '長野県', '岐阜県', '静岡県', '愛知県', '三重県', '滋賀県', '京都府', '大阪府', '兵庫県', '奈良県', '和歌山県', '鳥取県', '島根県', '岡山県',
@@ -65,7 +66,7 @@ export function AddressPage() {
             <option value="">{t.choose}</option>
             {PREFS.map((p) => (
               <option key={p} value={p}>
-                {p}
+                {tr(p)}
               </option>
             ))}
           </select>
@@ -99,7 +100,7 @@ export function PaymentPage() {
   useEffect(() => {
     getPayment().then(
       (r) => {
-        setCurrent(r.label)
+        setCurrent(tr(r.label))
         if (r.method) setMethod(r.method)
       },
       () => setCurrent(''),
@@ -111,7 +112,7 @@ export function PaymentPage() {
     setMessage('')
     try {
       const r = await putPayment(method, brand, last4)
-      setCurrent(r.label)
+      setCurrent(tr(r.label))
       setLast4('')
       setMessage(t.saved)
     } catch (err) {

@@ -16,6 +16,7 @@ import { Logo } from '../components/Logo'
 import { Empty } from '../components/ui'
 import { texts } from '../texts'
 import styles from './HomePage.module.css'
+import { tr } from '../lib/tr'
 
 const t = texts.home
 /** 1つの欄に出す数。残りは「すべて見る」（または「ほか n件」） */
@@ -196,14 +197,14 @@ export function HomePage() {
       {features && features.features.length > 0 && (
         <section className={styles.features} aria-label={texts.features.section}>
           <div className={styles.featuresLabel}>{texts.features.section}</div>
-          <h2 className={styles.featuresTitle}>{features.season}</h2>
+          <h2 className={styles.featuresTitle}>{tr(features.season)}</h2>
           <p className={styles.featuresLead}>{texts.features.lead}</p>
           <div className={styles.shelf}>
             {features.features.map((f) => (
               <Link key={f.id} to={`/features/${f.id}`} className={styles.card}>
                 <span className={styles.cardNo}>{texts.features.no(f.no)}</span>
-                <span className={styles.cardTitle}>{f.title}</span>
-                <span className={styles.cardSub}>{f.sub}</span>
+                <span className={styles.cardTitle}>{tr(f.title)}</span>
+                <span className={styles.cardSub}>{tr(f.sub)}</span>
                 <span className={styles.cardFoot}>
                   <span className={styles.cardCount}>
                     {texts.features.demandLabel}

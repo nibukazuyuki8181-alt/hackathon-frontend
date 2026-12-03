@@ -5,6 +5,7 @@ import { Agent, AgentLoading } from '../components/agent/Agent'
 import { AppHeader, Empty } from '../components/ui'
 import { texts } from '../texts'
 import styles from './FeaturePage.module.css'
+import { tr, trPath } from '../lib/tr'
 
 const t = texts.features
 
@@ -36,14 +37,14 @@ export function FeaturePage() {
       <AppHeader title={t.title} back />
       <div className={styles.hero}>
         <span className={styles.no}>
-          {t.no(f.no)}　{data.season}
+          {t.no(f.no)}{texts.common.gap}{tr(data.season)}
         </span>
-        <h2 className={styles.ttl}>{f.title}</h2>
-        <p className={styles.lead}>{f.lead}</p>
+        <h2 className={styles.ttl}>{tr(f.title)}</h2>
+        <p className={styles.lead}>{tr(f.lead)}</p>
         <div className={styles.total}>
           <Agent size={30} />
           <span>
-            {t.totalLabel}　<b>{f.demand}</b> {t.people}
+            {t.totalLabel}{texts.common.gap}<b>{f.demand}</b> {t.people}
           </span>
         </div>
       </div>
@@ -52,8 +53,8 @@ export function FeaturePage() {
           <li key={c.category_id} className={styles.item}>
             <div className={styles.itemHead}>
               <span className={styles.name}>
-                <b>{c.label}</b>
-                <span>{c.path.split(' > ').slice(1).join(' ／ ')}</span>
+                <b>{tr(c.label)}</b>
+                <span>{trPath(c.path.split(' > ').slice(1).join(' ／ '))}</span>
               </span>
               <span className={styles.count}>
                 {t.demandLabel}
@@ -77,7 +78,7 @@ export function FeaturePage() {
             .filter((x) => x.id !== f.id)
             .map((x) => (
               <Link key={x.id} to={`/features/${x.id}`} className={styles.other}>
-                {x.title}
+                {tr(x.title)}
               </Link>
             ))}
         </div>

@@ -6,6 +6,7 @@ import { AppHeader, BottomAction, Empty } from '../components/ui'
 import ui from '../components/ui.module.css'
 import { usePolling } from '../lib/usePolling'
 import { locale, texts } from '../texts'
+import { tr } from '../lib/tr'
 
 const t = texts.messages
 
@@ -64,10 +65,10 @@ export function ChatPage() {
 
   return (
     <form onSubmit={send}>
-      <AppHeader title={conv?.partner_name ?? t.title} back />
+      <AppHeader title={conv ? tr(conv.partner_name) : t.title} back />
       {conv && (
         <p className={ui.note} style={{ padding: '16px var(--gutter) 0', textAlign: 'center' }}>
-          {conv.item.name}　{t.stage[conv.stage]}
+          {conv.item.name}{texts.common.gap}{t.stage[conv.stage]}
         </p>
       )}
       <ol style={{ listStyle: 'none', margin: 0, padding: '16px var(--gutter) 24px', display: 'flex', flexDirection: 'column', gap: 12, minHeight: '50vh' }}>

@@ -114,7 +114,7 @@ function IntentForm({ existing }: { existing?: OwnIntent }) {
     conds?.[list].map((c) => (
       <li key={`${c.key}/${c.label ?? ''}/${c.op}`} className={ui.row} style={{ padding: 0, minHeight: 48 }}>
         <span>{criterionText(c)}</span>
-        <button type="button" className={ui.iconButton} aria-label={`${criterionText(c)}　${t.removeCondition}`} onClick={() => removeCriterion(list, c)}>
+        <button type="button" className={ui.iconButton} aria-label={`${criterionText(c)}${texts.common.gap}${t.removeCondition}`} onClick={() => removeCriterion(list, c)}>
           ×
         </button>
       </li>
