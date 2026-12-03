@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { AgentPath } from '../components/agent/Agent'
+import { HowDiagram, StepIcon } from '../components/HowTo'
 import { Logo } from '../components/Logo'
 import ui from '../components/ui.module.css'
 import { texts } from '../texts/ja'
@@ -9,6 +10,10 @@ import styles from './TopPage.module.css'
 const t = texts.top
 
 type Role = 'sell' | 'buy'
+const ICONS: Record<Role, string[]> = {
+  sell: ['camera', 'yen', 'walk', 'check', 'box'],
+  buy: ['pen', 'yen', 'search', 'check', 'box'],
+}
 
 /** ログインしていなくても見られるトップ。説明 →「探しものを登録する」「出品する」→ 使い方（売りたい人・買いたい人） */
 export function TopPage() {
@@ -41,6 +46,7 @@ export function TopPage() {
           {t.howTitle}
         </h2>
         <p className={styles.howLead}>{t.howLead}</p>
+        <HowDiagram />
         <div role="tablist" aria-label={t.howTitle} className={styles.roleTabs}>
           {(['sell', 'buy'] as const).map((r) => (
             <button
@@ -58,10 +64,13 @@ export function TopPage() {
           ))}
         </div>
         <ol id="howto-panel" role="tabpanel" aria-labelledby={`howto-tab-${role}`} className={styles.stepList}>
-          {t.howTo[role].map((s) => (
+          {t.howTo[role].map((s, i) => (
             <li key={s.no} className={styles.step}>
-              <span className={styles.stepNo}>{s.no}</span>
+              <span className={styles.stepIcon}>
+                <StepIcon name={ICONS[role][i]} />
+              </span>
               <div className={styles.stepText}>
+                <span className={styles.stepNo}>{s.no}</span>
                 <h3 className={styles.stepTitle}>{s.title}</h3>
                 <p className={styles.stepBody}>{s.body}</p>
               </div>
