@@ -29,12 +29,15 @@ export function MyPage() {
       </div>
       <Row label={texts.profile.edit} to="/mypage/profile" />
       <SectionBand>{t.trades}</SectionBand>
-      <Row label={texts.orders.title} to="/orders" />
-      <Row label={t.sold} to="/items" />
+      <Row label={t.bought} to="/orders?tab=bought" />
+      <Row label={t.sold} to="/orders?tab=sold" />
+      <Row label={t.listings} to="/items" />
       <Row label={texts.intents.title} to="/intents" />
       <Row label={t.messages} to="/messages" />
       <SectionBand>{s.section}</SectionBand>
       <Row label={s.account} to="/mypage/settings/account" />
+      <Row label={t.addressRow} to="/mypage/address" />
+      <Row label={t.paymentRow} to="/mypage/payment" />
       <Row label={s.notifications} to="/mypage/settings/notifications" />
       <Row label={s.features} to="/mypage/settings/features" />
       <Row label={s.display} to="/mypage/settings/display" />

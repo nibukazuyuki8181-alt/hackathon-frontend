@@ -1,5 +1,6 @@
 /** 出品（M2）と読み取り（M5）の API。型は docs/openapi.yaml に合わせる */
 import { request } from './client'
+import type { ShippingMethod, ShippingPayer } from './trade'
 
 export type ImageKind = 'main' | 'label' | 'damage' | 'accessory'
 export type Condition = 'new' | 'like_new' | 'good' | 'fair' | 'poor' | 'bad'
@@ -59,6 +60,8 @@ export type OwnItem = OwnItemSummary & {
   /** null は空欄（最後に出品者が金額を確認して決める） */
   min_price: number | null
   negotiation_style: NegotiationStyle
+  shipping_method: ShippingMethod
+  shipping_payer: ShippingPayer
   negotiation_id: number | null
   /** 下調べ（その商品の公開情報の要約）。空なら、まだ調べていないか特定できなかった */
   knowledge: string
@@ -74,6 +77,8 @@ export type ItemCreate = {
   /** null は空欄 */
   min_price: number | null
   negotiation_style: NegotiationStyle
+  shipping_method?: ShippingMethod
+  shipping_payer?: ShippingPayer
 }
 
 /** min_price に 0 を送ると空欄に戻す */

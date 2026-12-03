@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from 'react'
+import { useState, type CSSProperties, type MouseEvent, type ReactNode } from 'react'
 import styles from './agent.module.css'
 
 type Tone = 'light' | 'dark'
@@ -26,17 +26,26 @@ export function Agent({
   const body = tone === 'dark' ? '#000' : '#fff'
   const screen = tone === 'dark' ? '#fff' : '#000'
   const cls = [styles.agent, blink ? styles.blink : '', flip ? styles.flip : '', className].filter(Boolean).join(' ')
+  // 押すと、その場で一回だけぴょんと跳ねる（行やリンクの中でも、押したのがキャラなら移動しない）
+  const [hop, setHop] = useState(0)
+  const onHop = (e: MouseEvent) => {
+    e.preventDefault()
+    e.stopPropagation()
+    setHop((n) => n + 1)
+  }
   return (
-    <svg className={cls} style={style} width={size} height={(size * 72) / 60} viewBox="0 0 60 72" aria-hidden="true">
-      <line x1="30" y1="12" x2="30" y2="6" stroke="#000" strokeWidth="1.5" />
-      <circle cx="30" cy="5" r="3.2" fill={body} stroke="#000" strokeWidth="1.5" />
-      <path d="M8 34 a22 22 0 0 1 44 0 V56 H38 V52 a22 22 0 0 1 -30 -18 Z" fill={body} stroke="#000" strokeWidth="1.5" />
-      <rect x="16" y="26" width="28" height="16" rx="8" fill={screen} />
-      <rect className={styles.eye} x="23" y="29" width="4" height="10" rx="2" fill="var(--color-eye)" />
-      <rect className={styles.eye} x="33" y="29" width="4" height="10" rx="2" fill="var(--color-eye)" />
-      <line x1="24" y1="56" x2="23" y2="68" stroke="#000" strokeWidth="1.5" strokeLinecap="round" />
-      <line x1="36" y1="56" x2="37" y2="68" stroke="#000" strokeWidth="1.5" strokeLinecap="round" />
-    </svg>
+    <span key={hop} className={styles.hopper} data-hop={hop > 0 || undefined} onClick={onHop} aria-hidden="true">
+      <svg className={cls} style={style} width={size} height={(size * 72) / 60} viewBox="0 0 60 72" aria-hidden="true">
+        <line x1="30" y1="12" x2="30" y2="6" stroke="#000" strokeWidth="1.5" />
+        <circle cx="30" cy="5" r="3.2" fill={body} stroke="#000" strokeWidth="1.5" />
+        <path d="M8 34 a22 22 0 0 1 44 0 V56 H38 V52 a22 22 0 0 1 -30 -18 Z" fill={body} stroke="#000" strokeWidth="1.5" />
+        <rect x="16" y="26" width="28" height="16" rx="8" fill={screen} />
+        <rect className={styles.eye} x="23" y="29" width="4" height="10" rx="2" fill="var(--color-eye)" />
+        <rect className={styles.eye} x="33" y="29" width="4" height="10" rx="2" fill="var(--color-eye)" />
+        <line x1="24" y1="56" x2="23" y2="68" stroke="#000" strokeWidth="1.5" strokeLinecap="round" />
+        <line x1="36" y1="56" x2="37" y2="68" stroke="#000" strokeWidth="1.5" strokeLinecap="round" />
+      </svg>
+    </span>
   )
 }
 
@@ -66,8 +75,7 @@ export function AgentPath({
   /** 読み上げ用の説明 */
   label: string
 }) {
-  const walker =
-    mode === 'back' ? styles.walkerBack : mode === 'run' ? styles.runner : mode === 'want' ? styles.walkerBack : styles.walker
+  const walker = mode === 'back' ? styles.walkerBack : mode === 'run' ? styles.runner : mode === 'want' ? styles.walkerBack : styles.walker
   return (
     <div className={styles.path} role="img" aria-label={label}>
       <div className={styles.line} />

@@ -6,6 +6,7 @@ import { auth } from '../lib/firebase'
 import { authErrorMessage } from '../auth/errors'
 import type { Registration } from '../api/me'
 import { Agent } from '../components/agent/Agent'
+import { PasswordInput } from '../components/PasswordInput'
 import { RegistrationFields } from '../components/RegistrationFields'
 import { emptyRegistration, registrationError } from '../lib/registration'
 import { Logo } from '../components/Logo'
@@ -147,9 +148,7 @@ export function LoginPage() {
           </label>
           <label className={ui.field}>
             {t.password}
-            <input
-              className={ui.input}
-              type="password"
+            <PasswordInput
               autoComplete={isSignup ? 'new-password' : 'current-password'}
               value={password}
               onChange={(e) => setPassword(e.target.value)}

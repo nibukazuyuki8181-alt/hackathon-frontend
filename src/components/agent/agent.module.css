@@ -165,3 +165,33 @@
   0%, 100% { opacity: 0.2; }
   50% { opacity: 1; }
 }
+
+/* 押すと一回だけ跳ねる。key を変えて描き直すので、押すたびに最初から跳ねる */
+.hopper {
+  display: inline-flex;
+  flex-shrink: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+@keyframes hop {
+  0% {
+    transform: translateY(0);
+  }
+  35% {
+    transform: translateY(-35%);
+  }
+  60% {
+    transform: translateY(0);
+  }
+  78% {
+    transform: translateY(-8%);
+  }
+  100% {
+    transform: translateY(0);
+  }
+}
+
+.hopper[data-hop] {
+  animation: hop 0.5s ease-out;
+}

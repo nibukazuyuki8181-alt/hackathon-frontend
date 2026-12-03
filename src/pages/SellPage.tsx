@@ -13,6 +13,8 @@ import {
   type ImageKind,
   type NegotiationStyle,
 } from '../api/items'
+import type { ShippingMethod, ShippingPayer } from '../api/trade'
+import { ShippingFields } from '../components/ShippingFields'
 import { createDraft, deleteDraft, getDraft, updateDraft, type DraftData } from '../api/drafts'
 import { AgentSearching } from '../components/agent/Agent'
 import { PhotoSlots, type PhotoTile } from '../components/PhotoSlots'
@@ -44,6 +46,8 @@ export function SellPage() {
   const [draftId, setDraftId] = useState<number | null>(() => Number(params.get('draft')) || null)
   const [draftBusy, setDraftBusy] = useState(false)
   const [draftMsg, setDraftMsg] = useState('')
+  const [shipMethod, setShipMethod] = useState<ShippingMethod>('undecided')
+  const [shipPayer, setShipPayer] = useState<ShippingPayer>('seller')
   const [categories, setCategories] = useState<Category[]>([])
   const [photos, setPhotos] = useState<Photo[]>([])
   // 特集の「出品する」から来たときは、その分類を選んだ状態で始める（読み取りで上書きしない）
@@ -237,6 +241,8 @@ export function SellPage() {
         attributes: keys.map((k) => attrs[k] ?? unknownAttr(k)),
         min_price: price,
         negotiation_style: style,
+        shipping_method: shipMethod,
+        shipping_payer: shipPayer,
       })
       if (draftId) await deleteDraft(draftId).catch(() => {})
       navigate(`/items/${item.id}/listed`, { replace: true })
@@ -393,6 +399,18 @@ export function SellPage() {
           </span>
           <span className={ui.fieldHint}>{t.minPriceHint}</span>
         </label>
+      </div>
+
+      <SectionBand>{texts.shipping.method}</SectionBand>
+      <div className={ui.section}>
+        <ShippingFields
+          method={shipMethod}
+          payer={shipPayer}
+          onChange={(m, p) => {
+            setShipMethod(m)
+            setShipPayer(p)
+          }}
+        />
       </div>
 
       <SectionBand>{t.style}</SectionBand>
