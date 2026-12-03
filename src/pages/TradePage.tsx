@@ -12,6 +12,7 @@ import { yen } from '../lib/format'
 import { usePolling } from '../lib/usePolling'
 import { locale, texts } from '../texts'
 import styles from './TradePage.module.css'
+import { tr } from '../lib/tr'
 
 const t = texts.trade
 const when = (s: string | null) =>
@@ -167,7 +168,7 @@ export function TradePage() {
       : []),
     [t.shippingMethod, texts.shipping.methods[trade.shipping_method]],
     [t.shippingPayer, texts.shipping.payers[trade.shipping_payer]],
-    ...(!seller ? ([[t.payment, trade.payment_label || t.paymentNone]] as [string, ReactNode][]) : []),
+    ...(!seller ? ([[t.payment, tr(trade.payment_label) || t.paymentNone]] as [string, ReactNode][]) : []),
     [t.orderedAt, when(trade.ordered_at)],
     [t.itemId, String(trade.item_id)],
     [t.tradeId, String(trade.id)],
@@ -208,7 +209,7 @@ export function TradePage() {
         <address className={styles.address}>
           〒{a.postal_code}
           <br />
-          {a.prefecture}
+          {tr(a.prefecture)}
           {a.city}
           {a.street}
           {a.building && (
@@ -218,14 +219,14 @@ export function TradePage() {
             </>
           )}
           <br />
-          {a.recipient_name}　{a.phone}
+          {a.recipient_name}{texts.common.gap}{a.phone}
         </address>
       ) : (
         <p className={ui.note} style={{ padding: '16px var(--gutter)' }}>
           {seller ? t.noAddressSeller : t.noAddressBuyer}
           {!seller && (
             <>
-              　<Link to="/mypage/address">{t.registerAddress}</Link>
+              {texts.common.gap}<Link to="/mypage/address">{t.registerAddress}</Link>
             </>
           )}
         </p>

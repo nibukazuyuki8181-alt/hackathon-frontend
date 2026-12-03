@@ -5,6 +5,7 @@ import { AgentLoading } from '../components/agent/Agent'
 import { AppHeader, Empty } from '../components/ui'
 import ui from '../components/ui.module.css'
 import { texts } from '../texts'
+import { tr } from '../lib/tr'
 
 const t = texts.messages
 
@@ -26,11 +27,11 @@ export function MessagesPage() {
           {c.item.image_url ? <img className={ui.thumb} src={c.item.image_url} alt="" /> : <span className={ui.thumb} />}
           <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 6 }}>
             <span style={{ fontSize: 14, letterSpacing: '0.06em', display: 'flex', justifyContent: 'space-between', gap: 8 }}>
-              {c.partner_name}
+              {tr(c.partner_name)}
               <span style={{ fontSize: 10, color: 'var(--color-text-sub)', flexShrink: 0 }}>{t.stage[c.stage]}</span>
             </span>
             <span style={{ fontSize: 11, color: 'var(--color-text-sub)', overflow: 'hidden', whiteSpace: 'nowrap', textOverflow: 'ellipsis' }}>
-              {c.last ? c.last.body : `${c.item.name}　${t.none}`}
+              {c.last ? c.last.body : `${c.item.name}${texts.common.gap}${t.none}`}
             </span>
           </span>
         </Link>

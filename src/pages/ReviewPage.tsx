@@ -184,7 +184,7 @@ export function ReviewPage() {
         )}
         {r.my_approved ? (
           <p className={ui.note} style={{ textAlign: 'center' }} role="status">
-            {t.approved}　{t.waitingPartner}
+            {t.approved}{texts.common.gap}{t.waitingPartner}
           </p>
         ) : (
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 2fr', gap: 8 }}>
