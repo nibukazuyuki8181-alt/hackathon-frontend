@@ -48,8 +48,8 @@ img {
   display: block;
 }
 
-/* 横スクロールを出さない */
+/* 横スクロールを出さない（hidden だとスクロールの箱になり、ヘッダーなどの固定表示が効かなくなるので clip） */
 html,
 body {
-  overflow-x: hidden;
+  overflow-x: clip;
 }
