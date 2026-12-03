@@ -4,6 +4,7 @@ import { ApiError } from '../api/client'
 import type { NegotiationStyle } from '../api/items'
 import { updateMe, type Personal } from '../api/me'
 import { useAuth, useMe } from '../auth/AuthContext'
+import { PasswordInput } from '../components/PasswordInput'
 import { AppHeader, Row, SectionBand } from '../components/ui'
 import ui from '../components/ui.module.css'
 import { auth } from '../lib/firebase'
@@ -71,11 +72,11 @@ export function AccountSettingsPage() {
         <form className={ui.section} onSubmit={change} noValidate>
           <label className={ui.field}>
             {t.currentPassword}
-            <input className={ui.input} type="password" autoComplete="current-password" value={current} onChange={(e) => setCurrent(e.target.value)} />
+            <PasswordInput autoComplete="current-password" value={current} onChange={(e) => setCurrent(e.target.value)} />
           </label>
           <label className={ui.field}>
             {t.newPassword}
-            <input className={ui.input} type="password" autoComplete="new-password" value={next} onChange={(e) => setNext(e.target.value)} />
+            <PasswordInput autoComplete="new-password" value={next} onChange={(e) => setNext(e.target.value)} />
           </label>
           {message && (
             <p className={ui.note} role="status">

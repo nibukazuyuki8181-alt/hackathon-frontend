@@ -30,6 +30,8 @@ import { HelpPage, LegalPage, PrivacyPage, PublicFrame, SellGuidePage, TermsPage
 import { TodosPage } from './pages/TodosPage'
 import { ProfilePage } from './pages/ProfilePage'
 import { VerifyEmailPage } from './pages/VerifyEmailPage'
+import { TradePage } from './pages/TradePage'
+import { AddressPage, PaymentPage } from './pages/AddressPaymentPages'
 import { FeaturePage } from './pages/FeaturePage'
 import { texts } from './texts/ja'
 
@@ -80,6 +82,9 @@ function Screens() {
         <Route path="negotiations/:id" element={<NegotiationPage />} />
         <Route path="negotiations/:id/review" element={<ReviewPage />} />
         <Route path="orders" element={<OrdersPage />} />
+        <Route path="orders/:id" element={<TradePage />} />
+        <Route path="mypage/address" element={<AddressPage />} />
+        <Route path="mypage/payment" element={<PaymentPage />} />
         <Route path="negotiations/:id/redo" element={<RedoPage />} />
         <Route path="messages" element={<MessagesPage />} />
         <Route path="notifications" element={<NotificationsPage />} />

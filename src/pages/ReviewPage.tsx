@@ -149,7 +149,8 @@ export function ReviewPage() {
         .map((a) => (
           <Row key={a.key} label={texts.attributes[a.key] ?? a.key} value={a.value} />
         ))}
-      <Row label={t.shipping} value={t.shippingValue} />
+      <Row label={texts.shipping.method} value={texts.shipping.methods[r.shipping_method] ?? ''} />
+      <Row label={texts.trade.shippingPayer} value={texts.shipping.payers[r.shipping_payer] ?? ''} />
 
       {r.unconfirmed.length > 0 && (
         <>

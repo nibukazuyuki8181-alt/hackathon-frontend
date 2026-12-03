@@ -353,3 +353,33 @@
   font-size: 11px;
   color: var(--color-text-sub);
 }
+
+/* パスワードの欄と、目のボタン */
+.passwordBox {
+  position: relative;
+  display: block;
+}
+
+.passwordBox input {
+  width: 100%;
+  padding-right: 48px;
+}
+
+.eyeButton {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 44px;
+  height: 44px;
+  border: none;
+  background: none;
+  color: var(--color-text-sub);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.eyeButton[aria-pressed='true'] {
+  color: var(--color-text);
+}

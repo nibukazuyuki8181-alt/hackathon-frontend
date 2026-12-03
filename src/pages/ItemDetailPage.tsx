@@ -7,6 +7,7 @@ import ui from '../components/ui.module.css'
 import { yen } from '../lib/format'
 import { AgentLoading, AgentStatus } from '../components/agent/Agent'
 import { itemStatusKey } from '../lib/itemStatus'
+import { ShippingFields } from '../components/ShippingFields'
 import { texts } from '../texts/ja'
 import styles from './ItemDetailPage.module.css'
 
@@ -183,6 +184,12 @@ export function ItemDetailPage() {
                 ))}
               </select>
             </label>
+            <ShippingFields
+              method={item.shipping_method}
+              payer={item.shipping_payer}
+              disabled={locked || busy}
+              onChange={(m, p) => void save({ shipping_method: m, shipping_payer: p })}
+            />
           </div>
           {item.status !== 'sold' && (
             <label className={ui.row}>
