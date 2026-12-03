@@ -40,6 +40,6 @@ export const listMyIntents = () => request<OwnIntent[]>('/me/intents')
 export const getIntent = (id: number) => request<OwnIntent>(`/intents/${id}`)
 export const updateIntent = (
   id: number,
-  body: Partial<{ conditions: IntentConditions; max_price: number; negotiation_style: NegotiationStyle; paused: boolean }>,
+  body: Partial<{ text: string; conditions: IntentConditions; max_price: number; negotiation_style: NegotiationStyle; paused: boolean }>,
 ) => request<OwnIntent>(`/intents/${id}`, { method: 'PATCH', body })
 export const deleteIntent = (id: number) => request<void>(`/intents/${id}`, { method: 'DELETE' })

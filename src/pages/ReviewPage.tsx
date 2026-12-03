@@ -8,6 +8,7 @@ import { AppHeader, BottomAction, Empty, Row, SectionBand } from '../components/
 import ui from '../components/ui.module.css'
 import { yen } from '../lib/format'
 import { usePolling } from '../lib/usePolling'
+import { useConversationFor } from '../lib/useConversationFor'
 import { texts } from '../texts/ja'
 
 const t = texts.review
@@ -17,6 +18,8 @@ export function ReviewPage() {
   const { id } = useParams()
   const navigate = useNavigate()
   const [n, setN] = useState<Negotiation | null>(null)
+  // 金額がまとまったら、相手とのメッセージを開ける
+  const conv = useConversationFor(n && (n.status === 'agreed' || n.status === 'completed') ? n.id : undefined)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
 
@@ -114,6 +117,14 @@ export function ReviewPage() {
 
       <SectionBand>{t.partner(n.role)}</SectionBand>
       <ProfileCard profile={r.partner} caption={t.partner(n.role)} />
+      {conv && conv.stage !== 'closed' && (
+        <>
+          <Row label={texts.messages.toPartner} to={`/messages/${conv.id}`} />
+          <p className={ui.note} style={{ padding: '8px var(--gutter) 0' }}>
+            {texts.messages.reviewingNote}
+          </p>
+        </>
+      )}
       <div style={{ height: 24 }} />
 
       <BottomAction>
