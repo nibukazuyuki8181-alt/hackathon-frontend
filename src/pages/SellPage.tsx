@@ -46,7 +46,8 @@ export function SellPage() {
   const [draftMsg, setDraftMsg] = useState('')
   const [categories, setCategories] = useState<Category[]>([])
   const [photos, setPhotos] = useState<Photo[]>([])
-  const [categoryId, setCategoryId] = useState<number | null>(null)
+  // 特集の「出品する」から来たときは、その分類を選んだ状態で始める（読み取りで上書きしない）
+  const [categoryId, setCategoryId] = useState<number | null>(() => Number(params.get('category')) || null)
   const [name, setName] = useState('')
   const [condition, setCondition] = useState<Condition>('good')
   const [attrs, setAttrs] = useState<Record<string, Attribute>>({})
@@ -59,8 +60,8 @@ export function SellPage() {
   const [error, setError] = useState('')
   const [submitting, setSubmitting] = useState(false)
   // 出品者が手で直した項目（読み取りで上書きしない）。非同期の処理からは ref、描画には state を使う
-  const edited = useRef(new Set<string>())
-  const [editedView, setEditedView] = useState<ReadonlySet<string>>(new Set())
+  const edited = useRef(new Set<string>(params.get('category') ? ['category'] : []))
+  const [editedView, setEditedView] = useState<ReadonlySet<string>>(() => new Set(params.get('category') ? ['category'] : []))
   const markEdited = (key: string) => {
     edited.current.add(key)
     setEditedView(new Set(edited.current))
