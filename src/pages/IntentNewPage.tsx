@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router'
 import { ApiError } from '../api/client'
-import { createIntent, parseIntent, type Criterion, type IntentConditions } from '../api/intents'
+import { createIntent, parseIntent, type Criterion, type CriterionOp, type IntentConditions } from '../api/intents'
 import { getCategories, type Category, type Condition, type NegotiationStyle } from '../api/items'
 import { AgentPath } from '../components/agent/Agent'
 import { AppHeader, BottomAction, SectionBand } from '../components/ui'
@@ -23,6 +23,7 @@ export function IntentNewPage() {
   const [style, setStyle] = useState<NegotiationStyle>('balanced')
   const [busy, setBusy] = useState<'' | 'parse' | 'submit'>('')
   const [error, setError] = useState('')
+  const [draft, setDraft] = useState({ label: '', value: '', op: 'contains' as CriterionOp, list: 'required' as 'required' | 'preferred' })
 
   useEffect(() => {
     getCategories().then(setCategories, () => {})
@@ -46,6 +47,16 @@ export function IntentNewPage() {
   const removeCriterion = (list: 'required' | 'preferred', c: Criterion) =>
     setConds((p) => (p ? { ...p, [list]: p[list].filter((x) => x !== c) } : p))
 
+  // カテゴリの項目にない条件を、自由項目として足す
+  const addCriterion = () => {
+    const label = draft.label.trim().slice(0, 20)
+    const value = draft.value.trim().slice(0, 50)
+    if (!label || !value) return
+    const c: Criterion = { key: 'custom', label, op: draft.op, value }
+    setConds((p) => (p ? { ...p, [draft.list]: [...p[draft.list], c] } : p))
+    setDraft({ ...draft, label: '', value: '' })
+  }
+
   const submit = async (e: FormEvent) => {
     e.preventDefault()
     if (!conds) return
@@ -64,7 +75,7 @@ export function IntentNewPage() {
 
   const criteria = (list: 'required' | 'preferred') =>
     conds?.[list].map((c) => (
-      <li key={`${c.key}/${c.op}`} className={ui.row} style={{ padding: 0, minHeight: 48 }}>
+      <li key={`${c.key}/${c.label ?? ''}/${c.op}`} className={ui.row} style={{ padding: 0, minHeight: 48 }}>
         <span>{criterionText(c)}</span>
         <button type="button" className={ui.iconButton} aria-label={`${criterionText(c)}　${t.removeCondition}`} onClick={() => removeCriterion(list, c)}>
           ×
@@ -134,6 +145,46 @@ export function IntentNewPage() {
                 <ul style={{ margin: 0, padding: 0, listStyle: 'none' }}>{criteria('preferred')}</ul>
               </div>
             )}
+            <details className={ui.details}>
+              <summary>{t.addCondition}</summary>
+              <div className={ui.fieldGroup}>
+                <p className={ui.note}>{t.addConditionHint}</p>
+                <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', gap: 16 }}>
+                  <label className={ui.field}>
+                    {t.addLabel}
+                    <input className={ui.input} value={draft.label} maxLength={20} onChange={(e) => setDraft({ ...draft, label: e.target.value })} />
+                  </label>
+                  <label className={ui.field}>
+                    {t.addValue}
+                    <input className={ui.input} value={draft.value} maxLength={50} onChange={(e) => setDraft({ ...draft, value: e.target.value })} />
+                  </label>
+                  <label className={ui.field}>
+                    {t.addOp}
+                    <select className={ui.select} value={draft.op} onChange={(e) => setDraft({ ...draft, op: e.target.value as CriterionOp })}>
+                      {(Object.keys(t.opLabels) as CriterionOp[]).map((op) => (
+                        <option key={op} value={op}>
+                          {t.opLabels[op]}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <label className={ui.field}>
+                    {t.conditions}
+                    <select
+                      className={ui.select}
+                      value={draft.list}
+                      onChange={(e) => setDraft({ ...draft, list: e.target.value as 'required' | 'preferred' })}
+                    >
+                      <option value="required">{t.addAsRequired}</option>
+                      <option value="preferred">{t.addAsPreferred}</option>
+                    </select>
+                  </label>
+                </div>
+                <button type="button" className={ui.buttonOutline} disabled={!draft.label.trim() || !draft.value.trim()} onClick={addCriterion}>
+                  {t.addSubmit}
+                </button>
+              </div>
+            </details>
             <label className={ui.field}>
               {t.desiredCondition}
               <select

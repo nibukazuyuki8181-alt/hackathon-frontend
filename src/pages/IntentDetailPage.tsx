@@ -77,10 +77,10 @@ export function IntentDetailPage() {
       <SectionBand>{t.conditions}</SectionBand>
       {c.summary && <Row label={<span style={{ fontFamily: 'var(--font-serif)' }}>{c.summary}</span>} />}
       {c.required.map((x) => (
-        <Row key={`r${x.key}${x.op}`} label={criterionText(x)} value={t.required} />
+        <Row key={`r${x.key}${x.label ?? ''}${x.op}`} label={criterionText(x)} value={t.required} />
       ))}
       {c.preferred.map((x) => (
-        <Row key={`p${x.key}${x.op}`} label={criterionText(x)} value={t.preferred} />
+        <Row key={`p${x.key}${x.label ?? ''}${x.op}`} label={criterionText(x)} value={t.preferred} />
       ))}
       <Row label={t.desiredCondition} value={texts.conditions[c.desired_condition]} />
       <Row label={t.maxPrice} value={<span style={{ fontFamily: 'var(--font-serif)', color: 'var(--color-text)' }}>{yen(it.max_price)}</span>} />
