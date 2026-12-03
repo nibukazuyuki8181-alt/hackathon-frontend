@@ -820,6 +820,7 @@ export const texts = {
   },
 
   common: {
+    toc: '目次',
     loading: '読み込んでいます',
     notFound: 'ページが見つかりません',
     backHome: 'ホームへ戻る',
