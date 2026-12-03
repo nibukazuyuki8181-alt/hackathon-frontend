@@ -8,7 +8,7 @@ import { yen } from '../lib/format'
 import { AgentLoading, AgentStatus } from '../components/agent/Agent'
 import { itemStatusKey } from '../lib/itemStatus'
 import { ShippingFields } from '../components/ShippingFields'
-import { texts } from '../texts/ja'
+import { texts } from '../texts'
 import styles from './ItemDetailPage.module.css'
 
 const t = texts.itemDetail

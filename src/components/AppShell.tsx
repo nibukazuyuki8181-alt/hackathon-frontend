@@ -1,5 +1,5 @@
 import { NavLink, Outlet } from 'react-router'
-import { texts } from '../texts/ja'
+import { texts } from '../texts'
 import { CameraIcon, HomeIcon, PersonIcon, SearchPlusIcon } from './icons'
 import { Logo } from './Logo'
 import styles from './AppShell.module.css'
@@ -15,7 +15,7 @@ const tabs = [
 export function AppShell() {
   return (
     <div className={styles.shell}>
-      <nav className={styles.nav} aria-label="メインメニュー">
+      <nav className={styles.nav} aria-label={texts.common.mainMenu}>
         <div className={styles.brand}>
           <Logo height={26} />
         </div>

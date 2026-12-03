@@ -11,6 +11,8 @@ export type Me = {
   is_demo: boolean
   /** お知らせをメールでも送るか */
   email_notify: boolean
+  /** お知らせのメールの言語 */
+  notify_lang: 'ja' | 'en'
   completed_trades: number
   rating_avg: number
   rating_count: number
@@ -35,7 +37,7 @@ export const getMe = (signal?: AbortSignal) => request<Me>('/me', { signal })
 /** 初回ログイン時に会員の情報を作る（あれば何もしない） */
 export const registerMe = (reg: Registration) => request<Me>('/me', { method: 'POST', body: reg })
 
-export const updateMe = (body: { display_name?: string; bio?: string; email_notify?: boolean; personal?: Personal }) =>
+export const updateMe = (body: { display_name?: string; bio?: string; email_notify?: boolean; notify_lang?: 'ja' | 'en'; personal?: Personal }) =>
   request<Me>('/me', { method: 'PATCH', body })
 
 export function uploadAvatar(file: Blob) {

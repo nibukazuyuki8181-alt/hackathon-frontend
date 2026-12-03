@@ -7,7 +7,7 @@ import { AppHeader, Empty, Row, SectionBand } from '../components/ui'
 import ui from '../components/ui.module.css'
 import { yen } from '../lib/format'
 import { criterionText } from '../lib/intent'
-import { texts } from '../texts/ja'
+import { texts } from '../texts'
 
 const t = texts.intents
 

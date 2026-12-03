@@ -24,14 +24,16 @@
 
 .who {
   font-family: var(--font-serif);
-  white-space: nowrap;
+  /* 日本語は1行のまま、英語は単語の切れ目で折り返す */
+  word-break: keep-all;
   font-size: 13px;
   letter-spacing: 0.08em;
 }
 
 .whoSub {
   font-size: 11px;
-  white-space: nowrap;
+  /* 日本語は1行のまま、英語は単語の切れ目で折り返す */
+  word-break: keep-all;
   line-height: 1.6;
   color: var(--color-text-sub);
 }

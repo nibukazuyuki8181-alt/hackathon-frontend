@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { StreetEvent } from '../api/home'
 import { ashiatoText } from '../lib/ashiato'
-import { texts } from '../texts/ja'
+import { texts } from '../texts'
 import { Agent } from './agent/Agent'
 import styles from './Ashiato.module.css'
 

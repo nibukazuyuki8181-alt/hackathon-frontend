@@ -6,7 +6,7 @@ import { AgentLoading, AgentSays } from '../components/agent/Agent'
 import { AppHeader, BottomAction, Empty, SectionBand } from '../components/ui'
 import ui from '../components/ui.module.css'
 import { itemStatusKey } from '../lib/itemStatus'
-import { texts } from '../texts/ja'
+import { locale, texts } from '../texts'
 import styles from './ItemsPage.module.css'
 
 const t = texts.items
@@ -43,7 +43,7 @@ export function ItemsPage() {
                 <div className={styles.body}>
                   <div className={styles.name}>{d.name || texts.drafts.untitled}</div>
                   <span className={ui.note} style={{ margin: 0 }}>
-                    {new Date(d.updated_at).toLocaleString('ja-JP', { month: 'numeric', day: 'numeric', hour: 'numeric', minute: '2-digit' })}
+                    {new Date(d.updated_at).toLocaleString(locale, { month: 'numeric', day: 'numeric', hour: 'numeric', minute: '2-digit' })}
                   </span>
                 </div>
               </Link>

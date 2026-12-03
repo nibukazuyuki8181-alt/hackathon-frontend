@@ -1,5 +1,5 @@
 import type { Category } from '../api/items'
-import { texts } from '../texts/ja'
+import { texts } from '../texts'
 import ui from './ui.module.css'
 
 const t = texts.category

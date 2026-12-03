@@ -3,7 +3,7 @@ import { Link } from 'react-router'
 import { listTodos, type Todo } from '../api/drafts'
 import { AgentLoading } from '../components/agent/Agent'
 import { AppHeader, Empty } from '../components/ui'
-import { texts } from '../texts/ja'
+import { locale, texts } from '../texts'
 import styles from './TodosPage.module.css'
 
 const t = texts.todos
@@ -15,7 +15,7 @@ export function TodosPage() {
   useEffect(() => {
     listTodos().then(setList, (e: unknown) => setError(e instanceof Error ? e.message : String(e)))
   }, [])
-  const date = (s: string) => new Date(s).toLocaleString('ja-JP', { month: 'numeric', day: 'numeric', hour: 'numeric', minute: '2-digit' })
+  const date = (s: string) => new Date(s).toLocaleString(locale, { month: 'numeric', day: 'numeric', hour: 'numeric', minute: '2-digit' })
   return (
     <>
       <AppHeader title={t.title} back />

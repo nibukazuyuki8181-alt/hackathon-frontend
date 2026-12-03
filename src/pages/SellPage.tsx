@@ -23,7 +23,7 @@ import { CategorySelect } from '../components/CategorySelect'
 import ui from '../components/ui.module.css'
 import { prepareImage } from '../lib/image'
 import { getPrefs } from '../lib/prefs'
-import { texts } from '../texts/ja'
+import { texts } from '../texts'
 
 const t = texts.sell
 const KINDS: ImageKind[] = ['main', 'label', 'damage', 'accessory']

@@ -1,5 +1,5 @@
 import type { OwnItemSummary } from '../api/items'
-import { texts } from '../texts/ja'
+import { texts } from '../texts'
 
 type Key = keyof typeof texts.items.status
 

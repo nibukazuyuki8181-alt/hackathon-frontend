@@ -1,4 +1,4 @@
-import { texts } from '../texts/ja'
+import { texts } from '../texts'
 
 type Props = {
   /** 表示する高さ（px）。幅は縦横比から決まる */

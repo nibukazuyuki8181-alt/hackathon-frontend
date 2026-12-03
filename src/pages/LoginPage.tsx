@@ -12,7 +12,7 @@ import { emptyRegistration, registrationError } from '../lib/registration'
 import { Logo } from '../components/Logo'
 import { AppHeader } from '../components/ui'
 import ui from '../components/ui.module.css'
-import { texts } from '../texts/ja'
+import { texts } from '../texts'
 import styles from './LoginPage.module.css'
 
 const t = texts.login

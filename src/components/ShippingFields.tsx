@@ -1,5 +1,5 @@
 import type { ShippingMethod, ShippingPayer } from '../api/trade'
-import { texts } from '../texts/ja'
+import { texts } from '../texts'
 import ui from './ui.module.css'
 
 const s = texts.shipping

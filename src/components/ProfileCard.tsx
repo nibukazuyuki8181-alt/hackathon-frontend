@@ -1,5 +1,5 @@
 import type { PublicProfile } from '../api/negotiations'
-import { texts } from '../texts/ja'
+import { texts } from '../texts'
 import { Avatar } from './Avatar'
 import { RatingSummary } from './Stars'
 

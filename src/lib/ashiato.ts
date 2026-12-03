@@ -1,5 +1,5 @@
 import type { StreetEvent } from '../api/home'
-import { texts } from '../texts/ja'
+import { texts } from '../texts'
 
 /** 足あとの1行の文（商品が主語） */
 export function ashiatoText(e: StreetEvent): string {

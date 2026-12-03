@@ -10,12 +10,12 @@ import { AppHeader, Empty, Row, SectionBand } from '../components/ui'
 import ui from '../components/ui.module.css'
 import { yen } from '../lib/format'
 import { usePolling } from '../lib/usePolling'
-import { texts } from '../texts/ja'
+import { locale, texts } from '../texts'
 import styles from './TradePage.module.css'
 
 const t = texts.trade
 const when = (s: string | null) =>
-  s ? new Date(s).toLocaleString('ja-JP', { year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : ''
+  s ? new Date(s).toLocaleString(locale, { year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : ''
 
 /** 配送の状況（発送済み → 発送中 → 配達中 → 配達済み）。進んだ段階は黒、今の段階は太く */
 function Stepper({ trade }: { trade: Trade }) {

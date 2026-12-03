@@ -14,10 +14,12 @@ export type Prefs = {
   motion: 'auto' | 'reduce'
   /** 文字の大きさ */
   textSize: 'normal' | 'large'
+  /** 画面の言語。変えたら画面を読み直す（texts/index.ts が起動時に読む） */
+  lang: 'ja' | 'en'
 }
 
 const KEY = 'wanted.prefs'
-const DEFAULTS: Prefs = { defaultStyle: 'balanced', labelHint: true, motion: 'auto', textSize: 'normal' }
+const DEFAULTS: Prefs = { defaultStyle: 'balanced', labelHint: true, motion: 'auto', textSize: 'normal', lang: 'ja' }
 
 function load(): Prefs {
   try {
@@ -36,6 +38,7 @@ export function applyPrefs(p: Prefs = current) {
   const root = document.documentElement
   root.dataset.motion = p.motion
   root.dataset.text = p.textSize
+  root.lang = p.lang
 }
 
 export function setPrefs(change: Partial<Prefs>) {
