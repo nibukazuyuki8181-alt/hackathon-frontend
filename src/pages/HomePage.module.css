@@ -24,7 +24,6 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
-  padding: 16px var(--gutter) 0;
 }
 
 .row {
@@ -67,4 +66,103 @@
   height: 6px;
   border-radius: 50%;
   background: var(--color-text);
+}
+
+/* 特集（今の季節に探されているもの） */
+.features {
+  margin-top: 32px;
+  padding: 32px 0 24px;
+  border-top: 1px solid var(--color-line-strong);
+}
+
+.featuresLabel {
+  padding: 0 var(--gutter) 4px;
+  font-size: 10px;
+  letter-spacing: 0.32em;
+  color: var(--color-text-sub);
+}
+
+.featuresTitle {
+  margin: 0;
+  padding: 0 var(--gutter) 8px;
+  font-family: var(--font-serif);
+  font-weight: 300;
+  font-size: 20px;
+  letter-spacing: 0.14em;
+}
+
+.featuresLead {
+  margin: 0;
+  padding: 0 var(--gutter) 20px;
+  font-size: 11px;
+  line-height: 1.9;
+  color: var(--color-text-sub);
+}
+
+.shelf {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  padding: 0 var(--gutter) 8px;
+  scrollbar-width: none;
+}
+
+.shelf::-webkit-scrollbar {
+  display: none;
+}
+
+.card {
+  flex-shrink: 0;
+  width: 220px;
+  height: 280px;
+  box-sizing: border-box;
+  border: 1px solid var(--color-line-strong);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  color: var(--color-text);
+  text-decoration: none;
+  background: var(--color-bg);
+}
+
+.cardNo {
+  font-size: 10px;
+  letter-spacing: 0.24em;
+  color: var(--color-text-sub);
+}
+
+.cardTitle {
+  margin-top: 12px;
+  font-family: var(--font-serif);
+  font-weight: 300;
+  font-size: 26px;
+  letter-spacing: 0.12em;
+  line-height: 1.4;
+}
+
+.cardSub {
+  margin-top: 8px;
+  font-size: 11px;
+  line-height: 1.9;
+  color: var(--color-text-sub);
+}
+
+.cardFoot {
+  margin-top: auto;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+}
+
+.cardCount {
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  color: var(--color-text-sub);
+}
+
+.cardCount b {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: 18px;
+  color: var(--color-text);
 }

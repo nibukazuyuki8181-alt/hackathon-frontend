@@ -57,6 +57,39 @@ export const texts = {
     notifications: 'お知らせ',
   },
 
+  ashiato: {
+    title: '足あと',
+    all: 'すべて見る',
+    lead: '商品と探しものが、あなたの代わりに出かけて、出会って、相談しています。だれの取引か、商品名や金額は出しません。',
+    roadLabel: 'キャラクターたちが点線の道を行き来している',
+    empty: '商品と探しものが、出かける準備をしています。',
+    something: '商品',
+    filterLabel: '出来事の種類',
+    filters: { all: 'すべて', out: '出かけた', met: '出会った', done: 'まとまった' } as Record<string, string>,
+    groups: { now: 'いま', hour: '1時間以内', today: 'きょう', before: 'それより前' },
+    say: {
+      item_listed: (c: string) => `${c}が、買い手を探しに出かけました。`,
+      intent_listed: (c: string) => `${c}を、探しに出かけました。`,
+      met: (c: string) => `${c}が、相手と出会いました。相談を始めています。`,
+      agreed: (c: string) => `${c}の相談が、まとまりました。`,
+      completed: (c: string) => `${c}が、新しい持ち主のもとへ向かいます。`,
+      failed: (c: string) => `${c}の相談は、今回はまとまりませんでした。また出かけます。`,
+    } as Record<string, (c: string) => string>,
+  },
+
+  features: {
+    title: '特集',
+    section: '特集',
+    lead: 'いま買い手が探しているものを、季節ごとにまとめました。出品すると、探している人のほうへ商品が向かいます。',
+    no: (n: number) => `特集 ${String(n).padStart(2, '0')}`,
+    demandLabel: '探している人',
+    totalLabel: 'この特集で探している人',
+    people: '人',
+    sell: '出品する',
+    privacy: 'だれが探しているか、いくらで探しているかは出しません。出品すると、条件に合う探しものと自動で相談を始めます。',
+    others: 'ほかの特集',
+  },
+
   listed: {
     title: '出品しました',
     headline: (name: string) => `${name}が、\n買い手を探しに出かけました。`,
