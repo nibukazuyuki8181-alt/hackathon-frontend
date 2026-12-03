@@ -65,9 +65,14 @@ export const texts = {
     title: 'ホーム',
     addIntent: '探しものを追加',
     addItem: '商品を出品する',
-    empty: 'まだ取引はありません',
+    empty: 'まだ取引はありません。下のボタンから、出品か探しものの登録をしてみましょう。',
     myItems: '出品した商品',
     notifications: 'お知らせ',
+    mine: 'あなたの出品と探しもの',
+    agreedShort: '金額がまとまりました',
+    seeAll: 'すべて見る',
+    count: (n: number) => `${n}件`,
+    more: (n: number) => `ほか ${n}件`,
   },
 
   ashiato: {
