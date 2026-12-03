@@ -170,3 +170,23 @@ export function AgentLoading({ label }: { label: string }) {
     </div>
   )
 }
+
+/**
+ * 交渉の経過: 黒（自分）と白（相手）の2体が、提示のたびに一歩ずつ近づき、まとまると並ぶ。
+ * progress は 0（始まり）〜 1（まとまった）。
+ */
+export function AgentApproach({ progress, agreed, label }: { progress: number; agreed: boolean; label: string }) {
+  const p = Math.max(0, Math.min(1, progress))
+  const shift = `calc(${p} * (50% - 44px))`
+  return (
+    <div className={styles.path} role="img" aria-label={label} style={{ height: 80 }}>
+      <div className={styles.line} />
+      <div style={{ position: 'absolute', bottom: 12, left: shift, transition: 'left 0.8s ease' }}>
+        <Agent size={36} tone="dark" className={agreed ? styles.jump : styles.bob} />
+      </div>
+      <div style={{ position: 'absolute', bottom: 12, right: shift, transition: 'right 0.8s ease' }}>
+        <Agent size={36} flip className={agreed ? styles.jumpLate : styles.bob} />
+      </div>
+    </div>
+  )
+}
