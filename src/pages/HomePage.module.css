@@ -20,11 +20,6 @@
   color: var(--color-text);
 }
 
-.actions {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-}
 
 .section {
   padding-top: 40px;
@@ -103,30 +98,8 @@
   color: var(--color-text-sub);
 }
 
-.entries {
-  margin: 0 var(--gutter);
-  border-top: 1px solid var(--color-line);
-}
 
-.entry {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  min-height: 56px;
-  border-bottom: 1px solid var(--color-line);
-  color: var(--color-text);
-  text-decoration: none;
-  font-size: 14px;
-  letter-spacing: 0.06em;
-}
 
-.entryValue {
-  display: flex;
-  gap: 12px;
-  align-items: center;
-  font-size: 12px;
-  color: var(--color-text-sub);
-}
 
 .rowBody {
   flex: 1;
@@ -258,4 +231,33 @@
   font-weight: 400;
   font-size: 18px;
   color: var(--color-text);
+}
+
+.headerIcons {
+  display: flex;
+  align-items: center;
+}
+
+/* 確認することがないとき */
+.nothing {
+  padding: 56px var(--gutter) 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  text-align: center;
+}
+
+.nothingTitle {
+  margin: 8px 0 0;
+  font-family: var(--font-serif);
+  font-size: 15px;
+  letter-spacing: 0.12em;
+}
+
+.nothingLead {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.9;
+  color: var(--color-text-sub);
 }

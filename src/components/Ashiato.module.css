@@ -17,15 +17,6 @@
   color: var(--color-text-sub);
 }
 
-.all {
-  font-size: 11px;
-  letter-spacing: 0.12em;
-  color: var(--color-text-sub);
-  min-height: 32px;
-  display: inline-flex;
-  align-items: center;
-}
-
 .road {
   position: relative;
   height: 96px;
