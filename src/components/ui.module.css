@@ -329,3 +329,27 @@
   flex-direction: column;
   gap: 24px;
 }
+
+/* チェックボックスと文の行（同意・お知らせの希望など） */
+.checkRow {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  font-size: 13px;
+  line-height: 1.8;
+  cursor: pointer;
+}
+
+.checkRow input {
+  width: 20px;
+  height: 20px;
+  margin: 3px 0 0;
+  flex-shrink: 0;
+  accent-color: var(--color-primary);
+}
+
+.checkRow small {
+  display: block;
+  font-size: 11px;
+  color: var(--color-text-sub);
+}

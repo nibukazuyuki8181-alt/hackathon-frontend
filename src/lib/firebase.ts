@@ -13,3 +13,5 @@ const app = initializeApp({
 })
 
 export const auth = getAuth(app)
+// 確認メールなど、Firebase から送るメールを日本語にする
+auth.languageCode = 'ja'

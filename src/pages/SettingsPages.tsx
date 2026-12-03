@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { EmailAuthProvider, reauthenticateWithCredential, updatePassword } from 'firebase/auth'
 import { ApiError } from '../api/client'
 import type { NegotiationStyle } from '../api/items'
-import { updateMe } from '../api/me'
+import { updateMe, type Personal } from '../api/me'
 import { useAuth, useMe } from '../auth/AuthContext'
 import { AppHeader, Row, SectionBand } from '../components/ui'
 import ui from '../components/ui.module.css'
@@ -61,6 +61,7 @@ export function AccountSettingsPage() {
         <span style={{ overflowWrap: 'anywhere' }}>{me.email}</span>
       </div>
       <Row label={t.profile} to="/mypage/profile" />
+      <PersonalSection />
       <SectionBand>{t.password}</SectionBand>
       {shared ? (
         <p className={ui.note} style={{ padding: '16px var(--gutter)' }}>
@@ -88,6 +89,76 @@ export function AccountSettingsPage() {
       )}
       <SectionBand>{texts.mypage.account}</SectionBand>
       <Row label={texts.mypage.logout} onClick={() => window.confirm(texts.mypage.logoutConfirm) && void logout()} />
+    </>
+  )
+}
+
+/** 本人の情報（氏名・フリガナ・生年月日）。取引の相手には見えない */
+function PersonalSection() {
+  const me = useMe()
+  const { refresh } = useAuth()
+  const [p, setP] = useState<Personal>({
+    family_name: me.family_name,
+    given_name: me.given_name,
+    family_kana: me.family_kana,
+    given_kana: me.given_kana,
+    birth_date: me.birth_date,
+  })
+  const [message, setMessage] = useState('')
+  const [busy, setBusy] = useState(false)
+  const set = (k: keyof Personal) => (e: { target: HTMLInputElement }) => setP({ ...p, [k]: e.target.value })
+  const save = async (e: FormEvent) => {
+    e.preventDefault()
+    setBusy(true)
+    setMessage('')
+    try {
+      refresh(await updateMe({ personal: p }))
+      setMessage(t.saved)
+    } catch (err) {
+      setMessage(err instanceof ApiError ? err.message : texts.errors.unknown)
+    } finally {
+      setBusy(false)
+    }
+  }
+  const r = texts.register
+  return (
+    <>
+      <SectionBand>{t.personal}</SectionBand>
+      <form className={ui.section} onSubmit={save} noValidate>
+        <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', gap: 16 }}>
+          <label className={ui.field}>
+            {r.family}
+            <input className={ui.input} value={p.family_name} onChange={set('family_name')} maxLength={30} autoComplete="family-name" />
+          </label>
+          <label className={ui.field}>
+            {r.given}
+            <input className={ui.input} value={p.given_name} onChange={set('given_name')} maxLength={30} autoComplete="given-name" />
+          </label>
+          <label className={ui.field}>
+            {r.familyKana}
+            <input className={ui.input} value={p.family_kana} onChange={set('family_kana')} maxLength={30} />
+          </label>
+          <label className={ui.field}>
+            {r.givenKana}
+            <input className={ui.input} value={p.given_kana} onChange={set('given_kana')} maxLength={30} />
+          </label>
+        </div>
+        <label className={ui.field}>
+          {r.birth}
+          <input className={ui.input} type="date" value={p.birth_date} onChange={set('birth_date')} min="1900-01-01" autoComplete="bday" />
+        </label>
+        <p className={ui.note} style={{ margin: 0 }}>
+          {r.nameHint}
+        </p>
+        {message && (
+          <p className={ui.note} role="status" style={{ margin: 0 }}>
+            {message}
+          </p>
+        )}
+        <button type="submit" className={ui.buttonOutline} disabled={busy}>
+          {t.savePersonal}
+        </button>
+      </form>
     </>
   )
 }
