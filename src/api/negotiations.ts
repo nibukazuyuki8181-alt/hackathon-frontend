@@ -46,6 +46,8 @@ export type PublicProfile = {
 export type NegotiationReview = {
   my_approved: boolean
   partner_approved: boolean
+  /** まとまったあと、出品者が金額を変えた */
+  price_changed: boolean
   unconfirmed: string[]
   partner: PublicProfile
   condition: Condition
@@ -77,6 +79,8 @@ export const runJobs = () => request<{ jobs: number }>('/jobs/run', { method: 'P
 export const approveNegotiation = (id: number) =>
   request<{ completed: boolean; order_id: number }>(`/negotiations/${id}/approve`, { method: 'POST' })
 export const declineNegotiation = (id: number) => request<void>(`/negotiations/${id}/decline`, { method: 'POST' })
+/** まとまった金額を出品者が変える */
+export const changeAgreedPrice = (id: number, price: number) => request<void>(`/negotiations/${id}/price`, { method: 'POST', body: { price } })
 export const listMyOrders = () => request<Order[]>('/me/orders')
 export const shipOrder = (id: number) => request<void>(`/orders/${id}/ship`, { method: 'POST' })
 export const rateOrder = (id: number, stars: number, comment: string) =>
