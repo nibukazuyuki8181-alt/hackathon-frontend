@@ -8,7 +8,7 @@ import {
 } from 'firebase/auth'
 import { auth } from '../lib/firebase'
 import { ApiError } from '../api/client'
-import { getMe, registerMe } from '../api/me'
+import { getMe, registerMe, type Me } from '../api/me'
 import { AuthContext, type AuthState } from './AuthContext'
 
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -78,9 +78,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await signOut(auth)
   }, [])
 
+  const refresh = useCallback((me: Me) => {
+    setState((s) => (s.status === 'ready' ? { ...s, me } : s))
+  }, [])
+
   const value = useMemo(
-    () => ({ ...state, login, signup, completeProfile, logout }),
-    [state, login, signup, completeProfile, logout],
+    () => ({ ...state, login, signup, completeProfile, logout, refresh }),
+    [state, login, signup, completeProfile, logout, refresh],
   )
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }

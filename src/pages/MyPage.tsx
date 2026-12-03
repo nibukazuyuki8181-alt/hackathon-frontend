@@ -1,4 +1,5 @@
 import { useAuth, useMe } from '../auth/AuthContext'
+import { Avatar } from '../components/Avatar'
 import { AppHeader, Row, SectionBand } from '../components/ui'
 import { texts } from '../texts/ja'
 
@@ -10,11 +11,21 @@ export function MyPage() {
   return (
     <>
       <AppHeader title={t.title} />
-      <Row label={<b>{me.display_name}</b>} value={me.is_demo ? t.demoBadge : undefined} />
+      <div style={{ display: 'flex', gap: 16, alignItems: 'center', padding: '32px var(--gutter) 16px' }}>
+        <Avatar url={me.avatar_url} size={64} label={me.display_name} />
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 6, minWidth: 0 }}>
+          <span style={{ fontFamily: 'var(--font-serif)', fontSize: 18, letterSpacing: '0.08em' }}>
+            {me.display_name}
+            {me.is_demo && <span style={{ marginLeft: 12, fontSize: 10, color: 'var(--color-text-sub)' }}>{t.demoBadge}</span>}
+          </span>
+          <span style={{ fontSize: 12, lineHeight: 1.8, color: 'var(--color-text-sub)' }}>{me.bio || texts.profile.noBio}</span>
+        </div>
+      </div>
+      <Row label={texts.profile.edit} to="/mypage/profile" />
       <SectionBand>{t.trades}</SectionBand>
-      <Row label={t.needsReview} to="/reviews" />
-      <Row label={t.bought} to="/orders" />
+      <Row label={texts.orders.title} to="/orders" />
       <Row label={t.sold} to="/items" />
+      <Row label={texts.intents.title} to="/intents" />
       <SectionBand>{t.account}</SectionBand>
       <Row label={t.messages} to="/messages" />
       <Row label={t.logout} onClick={() => void logout()} />
