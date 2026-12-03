@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { getNegotiation, runJobs, type Negotiation } from '../api/negotiations'
 import { AgentApproach, AgentLoading, AgentPath } from '../components/agent/Agent'
-import { AppHeader, Empty } from '../components/ui'
+import { AppHeader, BottomAction, Empty } from '../components/ui'
 import ui from '../components/ui.module.css'
 import { yen } from '../lib/format'
 import { usePolling } from '../lib/usePolling'
@@ -75,7 +75,9 @@ export function NegotiationPage() {
         {ended ? <AgentPath mode="back" label={t.status[n.status]} /> : <AgentApproach progress={progress} agreed={agreed} label={t.approach} />}
         {agreed && n.agreed_price !== null ? (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-            <span style={{ fontSize: 10, letterSpacing: '0.4em', color: 'var(--color-text-sub)' }}>{t.agreedLead}</span>
+            <span style={{ fontSize: 10, letterSpacing: '0.4em', color: 'var(--color-text-sub)' }}>
+              {n.status === 'completed' ? texts.review.completedLead : t.agreedLead}
+            </span>
             <span style={{ fontFamily: 'var(--font-serif)', fontSize: 28, letterSpacing: '0.06em' }}>{yen(n.agreed_price)}</span>
             {n.expires_at && n.status === 'agreed' && (
               <span className={ui.note}>{t.deadline(new Date(n.expires_at).toLocaleString('ja-JP', { month: 'numeric', day: 'numeric', hour: 'numeric', minute: '2-digit' }))}</span>
@@ -114,7 +116,20 @@ export function NegotiationPage() {
           </li>
         ))}
       </ol>
-      {n.status === 'agreed' && <p className={ui.note} style={{ padding: '0 var(--gutter) 32px', textAlign: 'center' }}>{t.reviewSoon}</p>}
+      {n.status === 'agreed' && (
+        <BottomAction>
+          <Link to={`/negotiations/${n.id}/review`} className={ui.button}>
+            {n.review?.my_approved ? texts.review.waitingPartner : texts.review.open}
+          </Link>
+        </BottomAction>
+      )}
+      {n.status === 'completed' && (
+        <BottomAction>
+          <Link to="/orders" className={ui.buttonOutline}>
+            {texts.review.toOrders}
+          </Link>
+        </BottomAction>
+      )}
     </>
   )
 }

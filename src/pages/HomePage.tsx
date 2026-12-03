@@ -43,7 +43,7 @@ export function HomePage() {
   const review = negs.filter((n) => n.status === 'agreed')
   const running = negs.filter((n) => n.status === 'running')
   const negRow = (n: Negotiation) => (
-    <Link key={n.id} to={`/negotiations/${n.id}`} className={styles.row}>
+    <Link key={n.id} to={n.status === 'agreed' ? `/negotiations/${n.id}/review` : `/negotiations/${n.id}`} className={styles.row}>
       {n.item.image_url && <img className={ui.thumb} src={n.item.image_url} alt="" />}
       <span className={styles.rowBody}>
         <span className={styles.name}>{n.item.name}</span>

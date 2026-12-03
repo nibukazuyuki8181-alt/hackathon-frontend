@@ -11,6 +11,9 @@ import { IntentNewPage } from './pages/IntentNewPage'
 import { IntentsPage } from './pages/IntentsPage'
 import { ItemDetailPage } from './pages/ItemDetailPage'
 import { NegotiationPage } from './pages/NegotiationPage'
+import { OrdersPage } from './pages/OrdersPage'
+import { ProfileEditPage } from './pages/ProfileEditPage'
+import { ReviewPage } from './pages/ReviewPage'
 import { ItemsPage } from './pages/ItemsPage'
 import { LoginPage } from './pages/LoginPage'
 import { MyPage } from './pages/MyPage'
@@ -49,6 +52,9 @@ function Screens() {
         <Route path="items/:id" element={<ItemDetailPage />} />
         <Route path="items/:id/listed" element={<ListedPage />} />
         <Route path="negotiations/:id" element={<NegotiationPage />} />
+        <Route path="negotiations/:id/review" element={<ReviewPage />} />
+        <Route path="orders" element={<OrdersPage />} />
+        <Route path="mypage/profile" element={<ProfileEditPage />} />
         <Route path="mypage" element={<MyPage />} />
         <Route path="*" element={<NotFound />} />
       </Route>
