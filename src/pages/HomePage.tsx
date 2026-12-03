@@ -1,36 +1,34 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
-import { listMyItems, type OwnItemSummary } from '../api/items'
-import { listMyIntents, type OwnIntent } from '../api/intents'
-import { listMyNegotiations, runJobs, type Negotiation } from '../api/negotiations'
+import { listMyNegotiations, listMyOrders, runJobs, type Negotiation, type Order } from '../api/negotiations'
 import { unreadCount } from '../api/notifications'
 import { listTodos, type Todo } from '../api/drafts'
 import { getFeatures, getStreet, type Feature, type StreetEvent } from '../api/home'
+import { useMe } from '../auth/AuthContext'
 import { Ashiato } from '../components/Ashiato'
+import { Avatar } from '../components/Avatar'
 import { FeatureIcon } from '../components/FeatureIcon'
 import { usePolling } from '../lib/usePolling'
 import { yen } from '../lib/format'
-import { AgentLoading, AgentSays } from '../components/agent/Agent'
+import { Agent, AgentLoading, AgentSays } from '../components/agent/Agent'
 import { BellIcon, ChecklistIcon } from '../components/icons'
 import { Logo } from '../components/Logo'
-import { BottomAction, Empty } from '../components/ui'
-import ui from '../components/ui.module.css'
+import { Empty } from '../components/ui'
 import { texts } from '../texts/ja'
 import styles from './HomePage.module.css'
 
 const t = texts.home
-/** 「確認が必要」「交渉中」に出す数。残りは「すべて見る」から */
-const PER_SECTION = 3
+/** 1つの欄に出す数。残りは「すべて見る」（または「ほか n件」） */
+const PER_SECTION = 5
 
-/** 小さな明朝の見出しと、件数・すべて見る */
-function Head({ title, count, to }: { title: string; count?: number; to?: string }) {
+function Head({ title, count, to }: { title: string; count: number; to?: string }) {
   return (
     <div className={styles.head}>
       <h2 className={styles.headTitle}>
         {title}
-        {count !== undefined && <span className={styles.headCount}>{count}</span>}
+        <span className={styles.headCount}>{count}</span>
       </h2>
-      {to && (
+      {to && count > PER_SECTION && (
         <Link to={to} className={styles.headLink}>
           {t.seeAll}
         </Link>
@@ -39,20 +37,39 @@ function Head({ title, count, to }: { title: string; count?: number; to?: string
   )
 }
 
-/** 商品の小さな写真。写真がないときも同じ大きさの枠を置いて、行の左端をそろえる */
+/** 商品の写真。写真がない・読み込めないときも同じ大きさの枠を置いて、行の左端をそろえる */
 function Thumb({ url }: { url?: string }) {
-  return url ? (
-    <img className={styles.thumb} src={url} alt="" />
+  const [broken, setBroken] = useState(false)
+  return url && !broken ? (
+    <img className={styles.thumb} src={url} alt="" onError={() => setBroken(true)} />
   ) : (
     <span className={styles.thumbEmpty} aria-hidden="true" />
   )
 }
 
-/** ホーム。上から 足あと → あなたの取引（確認が必要・交渉中・出品と探しもの）→ 特集。2つのボタンは画面の下に固定 */
+/** 写真・商品名・状態の文・金額の1行 */
+function Row({ to, image, name, say, busy = false, price }: { to: string; image?: string; name: string; say: string; busy?: boolean; price?: number | null }) {
+  return (
+    <Link to={to} className={styles.row}>
+      <Thumb url={image} />
+      <span className={styles.rowBody}>
+        <span className={styles.name}>{name}</span>
+        <AgentSays busy={busy}>{say}</AgentSays>
+      </span>
+      {price !== undefined && price !== null && <span className={styles.price}>{yen(price)}</span>}
+    </Link>
+  )
+}
+
+/**
+ * ホーム。確認すべきことだけを、写真と一緒に並べる。
+ * 上から 足あと → 確認が必要 → 発送待ち → 届くのを待っている → 交渉中 → 特集。
+ * 出品と探しものの登録は、下のメニューの「出品」「探しもの」から。
+ */
 export function HomePage() {
-  const [items, setItems] = useState<OwnItemSummary[] | null>(null)
-  const [intents, setIntents] = useState<OwnIntent[]>([])
-  const [negs, setNegs] = useState<Negotiation[]>([])
+  const me = useMe()
+  const [negs, setNegs] = useState<Negotiation[] | null>(null)
+  const [orders, setOrders] = useState<Order[]>([])
   const [error, setError] = useState('')
   const [unread, setUnread] = useState(0)
   const [todoCount, setTodoCount] = useState(0)
@@ -60,21 +77,13 @@ export function HomePage() {
   const [features, setFeatures] = useState<{ season: string; features: Feature[] } | null>(null)
 
   const fetchAll = () =>
-    Promise.all([
-      listMyItems(),
-      listMyNegotiations(),
-      unreadCount(),
-      listTodos(),
-      getStreet(20).catch(() => [] as StreetEvent[]),
-      listMyIntents().catch(() => [] as OwnIntent[]),
-    ])
-  const apply = ([it, ng, un, td, st, ins]: [OwnItemSummary[], Negotiation[], { count: number }, Todo[], StreetEvent[], OwnIntent[]]) => {
-    setItems(it)
+    Promise.all([listMyNegotiations(), listMyOrders(), unreadCount(), listTodos(), getStreet(20).catch(() => [] as StreetEvent[])])
+  const apply = ([ng, od, un, td, st]: [Negotiation[], Order[], { count: number }, Todo[], StreetEvent[]]) => {
     setNegs(ng)
+    setOrders(od)
     setUnread(un.count)
     setTodoCount(td.length)
     setStreet(st)
-    setIntents(ins)
   }
 
   useEffect(() => {
@@ -94,33 +103,35 @@ export function HomePage() {
     8000,
   )
 
-  const review = negs.filter((n) => n.status === 'agreed')
-  const running = negs.filter((n) => n.status === 'running')
-  const selling = items?.filter((i) => i.status === 'active' || i.status === 'negotiating').length ?? 0
-  const searching = intents.filter((i) => i.status === 'active' || i.status === 'negotiating').length
+  const review = (negs ?? []).filter((n) => n.status === 'agreed')
+  const running = (negs ?? []).filter((n) => n.status === 'running')
+  const toShip = orders.filter((o) => o.role === 'seller' && o.status === 'awaiting_shipment')
+  // 買った商品: 発送待ちと、発送されたがまだ評価していないもの（届いたら評価）
+  const toReceive = orders.filter((o) => o.role === 'buyer' && (o.status === 'awaiting_shipment' || o.my_stars === null))
+  const nothing = negs !== null && review.length + running.length + toShip.length + toReceive.length === 0
 
   const negRow = (n: Negotiation) => (
-    <Link key={n.id} to={n.status === 'agreed' ? `/negotiations/${n.id}/review` : `/negotiations/${n.id}`} className={styles.row}>
-      <Thumb url={n.item.image_url} />
-      <span className={styles.rowBody}>
-        <span className={styles.name}>{n.item.name}</span>
-        <AgentSays busy={n.status === 'running'}>
-          {n.status === 'agreed' ? t.agreedShort : n.role === 'seller' ? texts.negotiation.homeSay.running : texts.negotiation.homeSay.runningBuy}
-        </AgentSays>
-      </span>
-      {n.agreed_price !== null && <span className={styles.price}>{yen(n.agreed_price)}</span>}
-    </Link>
+    <Row
+      key={`n${n.id}`}
+      to={n.status === 'agreed' ? `/negotiations/${n.id}/review` : `/negotiations/${n.id}`}
+      image={n.item.image_url}
+      name={n.item.name}
+      busy={n.status === 'running'}
+      say={n.status === 'agreed' ? t.agreedShort : n.role === 'seller' ? texts.negotiation.homeSay.running : texts.negotiation.homeSay.runningBuy}
+      price={n.agreed_price}
+    />
   )
-
-  const entry = (to: string, label: string, value: ReactNode) => (
-    <Link to={to} className={styles.entry}>
-      <span>{label}</span>
-      <span className={styles.entryValue}>
-        {value}
-        <span aria-hidden="true">›</span>
-      </span>
-    </Link>
+  const orderRow = (o: Order) => (
+    <Row
+      key={`o${o.id}`}
+      to="/orders"
+      image={o.item.image_url}
+      name={o.item.name}
+      say={o.role === 'seller' ? t.toShipSay : o.status === 'awaiting_shipment' ? t.waitingShipment : t.shipped}
+      price={o.price}
+    />
   )
+  const more = (n: number) => n > PER_SECTION && <p className={styles.more}>{t.more(n - PER_SECTION)}</p>
 
   return (
     <>
@@ -128,7 +139,7 @@ export function HomePage() {
         <span className={styles.logo}>
           <Logo height={18} />
         </span>
-        <span style={{ display: 'flex' }}>
+        <span className={styles.headerIcons}>
           <Link to="/todos" className={styles.bell} aria-label={todoCount > 0 ? texts.todos.title + `（${todoCount}件）` : texts.todos.title}>
             <ChecklistIcon size={20} />
             {todoCount > 0 && <span aria-hidden="true" className={styles.dot} />}
@@ -137,36 +148,48 @@ export function HomePage() {
             <BellIcon size={20} />
             {unread > 0 && <span aria-hidden="true" className={styles.dot} />}
           </Link>
+          <Link to="/profile" className={styles.bell} aria-label={texts.profile.open}>
+            <Avatar url={me.avatar_url} size={28} label="" />
+          </Link>
         </span>
       </header>
 
       <Ashiato events={street} />
 
       {error && <Empty>{error}</Empty>}
-      {!error && items === null && <AgentLoading label={texts.common.loading} />}
+      {!error && negs === null && <AgentLoading label={texts.common.loading} />}
 
       {review.length > 0 && (
         <section className={styles.section}>
-          <Head title={texts.negotiation.homeReview} count={review.length} to={review.length > PER_SECTION ? '/todos' : undefined} />
+          <Head title={texts.negotiation.homeReview} count={review.length} to="/todos" />
           {review.slice(0, PER_SECTION).map(negRow)}
+        </section>
+      )}
+      {toShip.length > 0 && (
+        <section className={styles.section}>
+          <Head title={t.toShip} count={toShip.length} to="/orders" />
+          {toShip.slice(0, PER_SECTION).map(orderRow)}
+        </section>
+      )}
+      {toReceive.length > 0 && (
+        <section className={styles.section}>
+          <Head title={t.toReceive} count={toReceive.length} to="/orders" />
+          {toReceive.slice(0, PER_SECTION).map(orderRow)}
         </section>
       )}
       {running.length > 0 && (
         <section className={styles.section}>
           <Head title={texts.negotiation.homeRunning} count={running.length} />
           {running.slice(0, PER_SECTION).map(negRow)}
-          {running.length > PER_SECTION && <p className={styles.more}>{t.more(running.length - PER_SECTION)}</p>}
+          {more(running.length)}
         </section>
       )}
 
-      {items !== null && (
-        <section className={styles.section}>
-          <Head title={t.mine} />
-          <div className={styles.entries}>
-            {entry('/items', t.myItems, t.count(selling))}
-            {entry('/intents', texts.intents.title, t.count(searching))}
-          </div>
-          {items.length === 0 && negs.length === 0 && intents.length === 0 && <p className={styles.more}>{t.empty}</p>}
+      {nothing && (
+        <section className={styles.nothing}>
+          <Agent size={44} />
+          <p className={styles.nothingTitle}>{t.nothing}</p>
+          <p className={styles.nothingLead}>{t.nothingLead}</p>
         </section>
       )}
 
@@ -194,18 +217,6 @@ export function HomePage() {
           </div>
         </section>
       )}
-
-      {/* 2つのボタンは、スクロールしても画面の下（メニューの上）に固定 */}
-      <BottomAction>
-        <div className={styles.actions}>
-          <Link to="/intents/new" className={ui.button}>
-            {t.addIntent}
-          </Link>
-          <Link to="/items/new" className={ui.buttonOutline}>
-            {t.addItem}
-          </Link>
-        </div>
-      </BottomAction>
     </>
   )
 }

@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router'
 import type { StreetEvent } from '../api/home'
 import { ashiatoText } from '../lib/ashiato'
 import { texts } from '../texts/ja'
@@ -9,7 +8,7 @@ import styles from './Ashiato.module.css'
 const t = texts.ashiato
 
 /**
- * ホームの「足あと」: 点線の道をキャラクターたちが行き来し、下の1行がアプリ全体の出来事を4秒ごとに切り替えて伝える。
+ * ホームの「足あと」: 点線の道をキャラクターたちが行き来し、下の1行がアプリ全体の出来事を4秒ごとに切り替えて伝える（一覧の画面はない）。
  * 端末やアプリの設定で動きを減らしているときは、動きと切り替えを止めて最新の1件だけ出す。
  */
 export function Ashiato({ events }: { events: StreetEvent[] }) {
@@ -28,9 +27,6 @@ export function Ashiato({ events }: { events: StreetEvent[] }) {
     <section className={styles.wrap} aria-label={t.title}>
       <div className={styles.head}>
         <span className={styles.title}>{t.title}</span>
-        <Link to="/ashiato" className={styles.all}>
-          {t.all}
-        </Link>
       </div>
       <div className={styles.road} role="img" aria-label={t.roadLabel}>
         <span className={styles.line} />
