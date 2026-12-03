@@ -87,3 +87,69 @@
 .docList li + li {
   margin-top: 4px;
 }
+
+/* 出品ガイドの項目の切り替え（ヘッダーの下に固定） */
+.tabs {
+  position: sticky;
+  top: 64px;
+  z-index: 4;
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 12px var(--gutter);
+  background: var(--color-bg);
+  border-bottom: 1px solid var(--color-line);
+  scrollbar-width: none;
+}
+
+.tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.tab {
+  flex-shrink: 0;
+  padding: 8px 14px;
+  border: 1px solid var(--color-line);
+  background: var(--color-bg);
+  color: var(--color-text-sub);
+  font: inherit;
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+}
+
+.tab[aria-current='true'] {
+  border-color: var(--color-line-strong);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+.docSection {
+  scroll-margin-top: 136px;
+}
+
+.toc {
+  border: 1px solid var(--color-line);
+  padding: 12px 16px;
+  font-size: 13px;
+}
+
+.toc summary {
+  cursor: pointer;
+  letter-spacing: 0.1em;
+}
+
+.toc ol {
+  margin: 12px 0 0;
+  padding-left: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.toc a {
+  color: var(--color-text);
+  text-decoration: none;
+  line-height: 1.7;
+}
