@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { useNavigate, useParams } from 'react-router'
+import { Link, useNavigate, useParams } from 'react-router'
 import { ApiError } from '../api/client'
 import { deleteItem, getItem, updateItem, type NegotiationStyle, type OwnItem } from '../api/items'
 import { AppHeader, Empty, Row, SectionBand } from '../components/ui'
@@ -103,6 +103,11 @@ export function ItemDetailPage() {
               label={texts.items.status[key]}
             />
             {texts.items.status[key]}
+            {item.negotiation_id && (
+              <Link to={`/negotiations/${item.negotiation_id}`} className={ui.row} style={{ justifyContent: 'center', borderBottom: 'none', fontSize: 12 }}>
+                {texts.negotiation.open}
+              </Link>
+            )}
           </div>
           <SectionBand>{t.details}</SectionBand>
           <Row label={texts.sell.condition} value={texts.conditions[item.condition]} />

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { useNavigate, useParams } from 'react-router'
+import { Link, useNavigate, useParams } from 'react-router'
 import { ApiError } from '../api/client'
 import { deleteIntent, getIntent, updateIntent, type OwnIntent } from '../api/intents'
 import { AgentLoading, AgentStatus } from '../components/agent/Agent'
@@ -73,6 +73,11 @@ export function IntentDetailPage() {
           label={t.status[it.status]}
         />
         <span style={{ fontFamily: 'var(--font-serif)', fontSize: 14, letterSpacing: '0.12em' }}>{t.status[it.status]}</span>
+        {it.negotiation_id && (
+          <Link to={`/negotiations/${it.negotiation_id}`} className={ui.row} style={{ justifyContent: 'center', borderBottom: 'none', fontSize: 12 }}>
+            {texts.negotiation.open}
+          </Link>
+        )}
       </div>
       <SectionBand>{t.conditions}</SectionBand>
       {c.summary && <Row label={<span style={{ fontFamily: 'var(--font-serif)' }}>{c.summary}</span>} />}

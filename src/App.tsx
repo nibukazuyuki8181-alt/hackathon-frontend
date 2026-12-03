@@ -10,6 +10,7 @@ import { IntentListedPage } from './pages/IntentListedPage'
 import { IntentNewPage } from './pages/IntentNewPage'
 import { IntentsPage } from './pages/IntentsPage'
 import { ItemDetailPage } from './pages/ItemDetailPage'
+import { NegotiationPage } from './pages/NegotiationPage'
 import { ItemsPage } from './pages/ItemsPage'
 import { LoginPage } from './pages/LoginPage'
 import { MyPage } from './pages/MyPage'
@@ -47,6 +48,7 @@ function Screens() {
         <Route path="items/new" element={<SellPage />} />
         <Route path="items/:id" element={<ItemDetailPage />} />
         <Route path="items/:id/listed" element={<ListedPage />} />
+        <Route path="negotiations/:id" element={<NegotiationPage />} />
         <Route path="mypage" element={<MyPage />} />
         <Route path="*" element={<NotFound />} />
       </Route>
