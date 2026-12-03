@@ -10,7 +10,7 @@ import { yen } from '../lib/format'
 import { usePolling } from '../lib/usePolling'
 import { useConversationFor } from '../lib/useConversationFor'
 import { PhotoGallery } from '../components/PhotoGallery'
-import { texts } from '../texts/ja'
+import { locale, texts } from '../texts'
 
 const t = texts.review
 
@@ -136,7 +136,7 @@ export function ReviewPage() {
         )}
         {n.expires_at && (
           <span className={ui.note}>
-            {texts.negotiation.deadline(new Date(n.expires_at).toLocaleString('ja-JP', { month: 'numeric', day: 'numeric', hour: 'numeric', minute: '2-digit' }))}
+            {texts.negotiation.deadline(new Date(n.expires_at).toLocaleString(locale, { month: 'numeric', day: 'numeric', hour: 'numeric', minute: '2-digit' }))}
           </span>
         )}
       </div>

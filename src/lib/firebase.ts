@@ -4,6 +4,7 @@
  */
 import { initializeApp } from 'firebase/app'
 import { getAuth } from 'firebase/auth'
+import { lang } from '../texts'
 
 const app = initializeApp({
   apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
@@ -13,5 +14,5 @@ const app = initializeApp({
 })
 
 export const auth = getAuth(app)
-// 確認メールなど、Firebase から送るメールを日本語にする
-auth.languageCode = 'ja'
+// 確認メールやパスワード再設定など、Firebase から送るメールを表示の言語にする
+auth.languageCode = lang

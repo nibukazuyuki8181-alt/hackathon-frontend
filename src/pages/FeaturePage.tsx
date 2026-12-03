@@ -3,7 +3,7 @@ import { Link, useParams } from 'react-router'
 import { getFeatures, type Feature } from '../api/home'
 import { Agent, AgentLoading } from '../components/agent/Agent'
 import { AppHeader, Empty } from '../components/ui'
-import { texts } from '../texts/ja'
+import { texts } from '../texts'
 import styles from './FeaturePage.module.css'
 
 const t = texts.features

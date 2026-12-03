@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { AppHeader, Row, SectionBand } from '../components/ui'
 import ui from '../components/ui.module.css'
-import { texts } from '../texts/ja'
+import { texts } from '../texts'
 import styles from './InfoPages.module.css'
 
 /** ログインしていなくても開ける画面の外枠（ログイン後は AppShell の中に出す） */

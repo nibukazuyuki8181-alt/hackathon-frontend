@@ -3,7 +3,7 @@ import { Link, useParams } from 'react-router'
 import { getItem } from '../api/items'
 import { AgentPath } from '../components/agent/Agent'
 import ui from '../components/ui.module.css'
-import { texts } from '../texts/ja'
+import { texts } from '../texts'
 
 const t = texts.listed
 

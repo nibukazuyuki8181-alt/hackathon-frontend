@@ -33,7 +33,7 @@ import { VerifyEmailPage } from './pages/VerifyEmailPage'
 import { TradePage } from './pages/TradePage'
 import { AddressPage, PaymentPage } from './pages/AddressPaymentPages'
 import { FeaturePage } from './pages/FeaturePage'
-import { texts } from './texts/ja'
+import { texts } from './texts'
 
 function Screens() {
   const a = useAuth()

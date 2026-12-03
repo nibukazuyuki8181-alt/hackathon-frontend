@@ -3,7 +3,7 @@ import { Link } from 'react-router'
 import { listNotifications, markAllRead, type AppNotification } from '../api/notifications'
 import { AgentLoading, AgentSays } from '../components/agent/Agent'
 import { AppHeader, Empty } from '../components/ui'
-import { texts } from '../texts/ja'
+import { locale, texts } from '../texts'
 
 const t = texts.notifications
 
@@ -39,7 +39,7 @@ export function NotificationsPage() {
             <AgentSays>{t.types[n.type] ?? n.type}</AgentSays>
           </span>
           <span style={{ fontSize: 10, color: 'var(--color-text-faint)', letterSpacing: '0.08em' }}>
-            {new Date(n.created_at).toLocaleString('ja-JP', { month: 'numeric', day: 'numeric', hour: 'numeric', minute: '2-digit' })}
+            {new Date(n.created_at).toLocaleString(locale, { month: 'numeric', day: 'numeric', hour: 'numeric', minute: '2-digit' })}
           </span>
         </Link>
       ))}

@@ -4,7 +4,7 @@ import { authErrorMessage } from '../auth/errors'
 import { Agent } from '../components/agent/Agent'
 import { AppHeader } from '../components/ui'
 import ui from '../components/ui.module.css'
-import { texts } from '../texts/ja'
+import { texts } from '../texts'
 
 const t = texts.verify
 

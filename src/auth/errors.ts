@@ -1,6 +1,6 @@
 import { FirebaseError } from 'firebase/app'
 import { ApiError } from '../api/client'
-import { texts } from '../texts/ja'
+import { texts } from '../texts'
 
 /** ログイン・会員登録のエラーを、画面に出す日本語にする */
 export function authErrorMessage(e: unknown): string {

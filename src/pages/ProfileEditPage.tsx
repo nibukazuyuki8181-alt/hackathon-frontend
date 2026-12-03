@@ -6,7 +6,7 @@ import { Avatar } from '../components/Avatar'
 import { AppHeader, BottomAction, SectionBand } from '../components/ui'
 import ui from '../components/ui.module.css'
 import { prepareImage } from '../lib/image'
-import { texts } from '../texts/ja'
+import { texts } from '../texts'
 
 const t = texts.profile
 
