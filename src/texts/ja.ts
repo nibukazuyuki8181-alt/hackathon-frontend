@@ -135,6 +135,14 @@ export const texts = {
     },
   },
 
+  category: {
+    label: 'カテゴリ',
+    levels: ['大分類', '中分類', '小分類'],
+    choose: (level: string) => `${level}を選ぶ`,
+    all: (parent: string) => `${parent}のすべて`,
+    needLeaf: 'カテゴリをいちばん細かい分類まで選んでください',
+  },
+
   sell: {
     title: '出品する',
     photos: '写真',
@@ -202,6 +210,11 @@ export const texts = {
     device_type: '種類',
     storage_gb: 'ストレージ容量(GB)',
     capacity_l: '容量(L)',
+    size: 'サイズ',
+    age: '対象年齢',
+    author: '著者・アーティスト',
+    platform: '対応機種',
+    dimensions: '大きさ',
     color: '色',
     material: '素材',
     damage: '傷や汚れ',
