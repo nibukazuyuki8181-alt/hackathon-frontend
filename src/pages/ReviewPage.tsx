@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { useNavigate, useParams } from 'react-router'
+import { Link, useNavigate, useParams } from 'react-router'
 import { ApiError } from '../api/client'
 import { approveNegotiation, declineNegotiation, getNegotiation, runJobs, type Negotiation } from '../api/negotiations'
 import { AgentLoading, AgentStatus } from '../components/agent/Agent'
@@ -74,6 +74,11 @@ export function ReviewPage() {
         <AgentStatus state="agreed" label={r.my_approved ? t.waitingPartner : t.waiting} />
         <span style={{ fontSize: 10, letterSpacing: '0.24em', color: 'var(--color-text-sub)' }}>{t.price}</span>
         <span style={{ fontFamily: 'var(--font-serif)', fontSize: 30, letterSpacing: '0.06em' }}>{n.agreed_price !== null && yen(n.agreed_price)}</span>
+        {n.redo_available && !r.my_approved && (
+          <Link to={`/negotiations/${n.id}/redo`} className={ui.buttonOutline} style={{ width: 'auto', minHeight: 44, marginTop: 8, fontSize: 12 }}>
+            {t.redo}
+          </Link>
+        )}
         {n.expires_at && (
           <span className={ui.note}>
             {texts.negotiation.deadline(new Date(n.expires_at).toLocaleString('ja-JP', { month: 'numeric', day: 'numeric', hour: 'numeric', minute: '2-digit' }))}
@@ -109,9 +114,7 @@ export function ReviewPage() {
 
       <SectionBand>{t.partner(n.role)}</SectionBand>
       <ProfileCard profile={r.partner} caption={t.partner(n.role)} />
-      <p className={ui.note} style={{ padding: '16px var(--gutter) 24px' }}>
-        {t.redoSoon}
-      </p>
+      <div style={{ height: 24 }} />
 
       <BottomAction>
         {error && (
