@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { AppHeader, Row, SectionBand } from '../components/ui'
 import ui from '../components/ui.module.css'
 import { texts } from '../texts'
@@ -43,85 +43,45 @@ export function LegalPage({ base }: { base: string }) {
   )
 }
 
-type DocSection = { readonly h: string; readonly p?: string; readonly list?: readonly string[] }
+type DocSection = {
+  readonly h: string
+  readonly p?: string
+  readonly list?: readonly string[]
+}
 
 /** 見出しの「1. 」「第1条（…）」から、目次に出す短い名前を作る */
 const shortTitle = (h: string) => h.replace(/^\d+\.\s*/, '').replace(/^(第\d+条)（(.+)）$/, '$1 $2')
 const sectionId = (i: number) => `sec-${i + 1}`
 
 /**
- * 見出し・本文・箇条書きの文書（規約、ポリシー、出品ガイド）。
- * tabs なら、上に項目の切り替え（押すとその項目へ移動し、読んでいる項目に印が付く）。そうでなければ冒頭に開閉できる目次。
+ * 見出し・本文・箇条書きの文書（規約、ポリシー）。冒頭に開閉できる目次を置く。
  */
-function Doc({ title, lead, body, footer, tabs = false }: { title: string; lead?: string; body: readonly DocSection[]; footer?: ReactNode; tabs?: boolean }) {
-  const [current, setCurrent] = useState(0)
-  useEffect(() => {
-    if (!tabs) return
-    const els = body.map((_, i) => document.getElementById(sectionId(i))).filter((e): e is HTMLElement => !!e)
-    const io = new IntersectionObserver(
-      (entries) => {
-        const top = entries.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0]
-        if (top) setCurrent(els.indexOf(top.target as HTMLElement))
-      },
-      { rootMargin: '-120px 0px -60% 0px' },
-    )
-    els.forEach((e) => io.observe(e))
-    return () => io.disconnect()
-  }, [tabs, body])
-
-  // 切り替えの中で、読んでいる項目が見えるように横にだけ送る（ページは動かさない）
-  useEffect(() => {
-    const tab = tabs ? document.getElementById(`tab-${current}`) : null
-    const nav = tab?.parentElement
-    if (tab && nav) nav.scrollTo({ left: tab.offsetLeft - nav.clientWidth / 2 + tab.clientWidth / 2, behavior: 'smooth' })
-  }, [tabs, current])
-
-  const jump = (i: number) => {
-    setCurrent(i)
-    document.getElementById(sectionId(i))?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-  }
+function Doc({ title, lead, body, footer }: { title: string; lead?: string; body: readonly DocSection[]; footer?: ReactNode }) {
+  const jump = (i: number) => document.getElementById(sectionId(i))?.scrollIntoView({ behavior: 'smooth', block: 'start' })
 
   return (
     <>
       <AppHeader title={title} back />
-      {tabs && (
-        <nav className={styles.tabs} aria-label={texts.common.toc}>
-          {body.map((s, i) => (
-            <button
-              key={s.h}
-              id={`tab-${i}`}
-              type="button"
-              className={styles.tab}
-              aria-current={i === current ? 'true' : undefined}
-              onClick={() => jump(i)}
-            >
-              {shortTitle(s.h)}
-            </button>
-          ))}
-        </nav>
-      )}
       <article className={styles.doc}>
         {lead && <p className={styles.docLead}>{lead}</p>}
-        {!tabs && (
-          <details className={styles.toc}>
-            <summary>{texts.common.toc}</summary>
-            <ol>
-              {body.map((s, i) => (
-                <li key={s.h}>
-                  <a
-                    href={`#${sectionId(i)}`}
-                    onClick={(e) => {
-                      e.preventDefault()
-                      jump(i)
-                    }}
-                  >
-                    {s.h}
-                  </a>
-                </li>
-              ))}
-            </ol>
-          </details>
-        )}
+        <details className={styles.toc}>
+          <summary>{texts.common.toc}</summary>
+          <ol>
+            {body.map((s, i) => (
+              <li key={s.h}>
+                <a
+                  href={`#${sectionId(i)}`}
+                  onClick={(e) => {
+                    e.preventDefault()
+                    jump(i)
+                  }}
+                >
+                  {s.h}
+                </a>
+              </li>
+            ))}
+          </ol>
+        </details>
         {body.map((s, i) => (
           <section key={s.h} id={sectionId(i)} className={styles.docSection}>
             <h2 className={styles.docH}>{s.h}</h2>
@@ -143,12 +103,7 @@ function Doc({ title, lead, body, footer, tabs = false }: { title: string; lead?
 
 export function TermsPage() {
   return (
-    <Doc
-      title={texts.legal.terms}
-      lead={texts.legal.termsLead}
-      body={texts.legal.termsBody}
-      footer={<p className={styles.enacted}>{texts.legal.enacted}</p>}
-    />
+    <Doc title={texts.legal.terms} lead={texts.legal.termsLead} body={texts.legal.termsBody} footer={<p className={styles.enacted}>{texts.legal.enacted}</p>} />
   )
 }
 
@@ -163,7 +118,41 @@ export function PrivacyPage() {
   )
 }
 
-/** 出品ガイド */
+/**
+ * 出品ガイド。はじめは大きな項目だけを並べ、押した項目の中身をその下に開く（いくつでも同時に開ける）。
+ */
 export function SellGuidePage() {
-  return <Doc title={texts.guide.title} lead={texts.guide.lead} body={texts.guide.body} tabs />
+  const g = texts.guide
+  const body: readonly DocSection[] = g.body
+  return (
+    <>
+      <AppHeader title={g.title} back />
+      <article className={styles.doc}>
+        <p className={styles.docLead}>{g.lead}</p>
+        <div className={styles.acc}>
+          {body.map((s, i) => (
+            <details key={s.h} id={sectionId(i)} className={styles.accItem}>
+              <summary className={styles.accHead}>
+                <span className={styles.accNo}>{String(i + 1).padStart(2, '0')}</span>
+                <span className={styles.accTitle}>{shortTitle(s.h)}</span>
+                <svg className={styles.accMark} width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
+                  <path d="M2 5l5 5 5-5" fill="none" stroke="currentColor" strokeWidth="1.2" />
+                </svg>
+              </summary>
+              <div className={styles.accBody}>
+                {s.p && <p className={styles.docP}>{s.p}</p>}
+                {s.list && (
+                  <ol className={styles.docList}>
+                    {s.list.map((x) => (
+                      <li key={x}>{x}</li>
+                    ))}
+                  </ol>
+                )}
+              </div>
+            </details>
+          ))}
+        </div>
+      </article>
+    </>
+  )
 }
