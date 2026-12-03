@@ -3,7 +3,8 @@ import { request } from './client'
 import type { Condition, NegotiationStyle } from './items'
 
 export type CriterionOp = 'eq' | 'gte' | 'lte' | 'contains'
-export type Criterion = { key: string; op: CriterionOp; value: string }
+/** key が 'custom' のときは、カテゴリの項目にない自由項目。label が項目名 */
+export type Criterion = { key: string; label?: string; op: CriterionOp; value: string }
 
 export type IntentConditions = {
   category_id: number
