@@ -25,6 +25,8 @@ import { NotFound } from './pages/Placeholder'
 import { SellPage } from './pages/SellPage'
 import { TopPage } from './pages/TopPage'
 import { ListedPage } from './pages/ListedPage'
+import { AccountSettingsPage, DisplaySettingsPage, FeatureSettingsPage, NotificationSettingsPage } from './pages/SettingsPages'
+import { HelpPage, LegalPage, PrivacyPage, PublicFrame, TermsPage } from './pages/InfoPages'
 import { texts } from './texts/ja'
 
 function Screens() {
@@ -37,6 +39,10 @@ function Screens() {
       <Routes>
         <Route index element={<TopPage />} />
         <Route path="/login" element={<LoginPage />} />
+        <Route path="/help" element={<PublicFrame><HelpPage /></PublicFrame>} />
+        <Route path="/legal" element={<PublicFrame><LegalPage base="/legal" /></PublicFrame>} />
+        <Route path="/legal/terms" element={<PublicFrame><TermsPage /></PublicFrame>} />
+        <Route path="/legal/privacy" element={<PublicFrame><PrivacyPage /></PublicFrame>} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     )
@@ -64,6 +70,14 @@ function Screens() {
         <Route path="messages/:id" element={<ChatPage />} />
         <Route path="mypage/profile" element={<ProfileEditPage />} />
         <Route path="mypage" element={<MyPage />} />
+        <Route path="mypage/settings/account" element={<AccountSettingsPage />} />
+        <Route path="mypage/settings/notifications" element={<NotificationSettingsPage />} />
+        <Route path="mypage/settings/features" element={<FeatureSettingsPage />} />
+        <Route path="mypage/settings/display" element={<DisplaySettingsPage />} />
+        <Route path="help" element={<HelpPage />} />
+        <Route path="legal" element={<LegalPage base="/legal" />} />
+        <Route path="legal/terms" element={<TermsPage />} />
+        <Route path="legal/privacy" element={<PrivacyPage />} />
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>

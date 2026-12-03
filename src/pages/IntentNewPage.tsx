@@ -8,6 +8,7 @@ import { AppHeader, BottomAction, SectionBand } from '../components/ui'
 import { CategorySelect } from '../components/CategorySelect'
 import ui from '../components/ui.module.css'
 import { criterionText } from '../lib/intent'
+import { getPrefs } from '../lib/prefs'
 import { texts } from '../texts/ja'
 
 const t = texts.intents
@@ -21,7 +22,7 @@ export function IntentNewPage() {
   const [text, setText] = useState('')
   const [conds, setConds] = useState<IntentConditions | null>(null)
   const [maxPrice, setMaxPrice] = useState('')
-  const [style, setStyle] = useState<NegotiationStyle>('balanced')
+  const [style, setStyle] = useState<NegotiationStyle>(() => getPrefs().defaultStyle)
   const [busy, setBusy] = useState<'' | 'parse' | 'submit'>('')
   const [error, setError] = useState('')
   const [draft, setDraft] = useState({ text: '', list: 'required' as 'required' | 'preferred' })

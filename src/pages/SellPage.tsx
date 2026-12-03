@@ -19,6 +19,7 @@ import { AppHeader, BottomAction, SectionBand } from '../components/ui'
 import { CategorySelect } from '../components/CategorySelect'
 import ui from '../components/ui.module.css'
 import { prepareImage } from '../lib/image'
+import { getPrefs } from '../lib/prefs'
 import { texts } from '../texts/ja'
 
 const t = texts.sell
@@ -46,7 +47,7 @@ export function SellPage() {
   const [attrs, setAttrs] = useState<Record<string, Attribute>>({})
   const [description, setDescription] = useState('')
   const [minPrice, setMinPrice] = useState('')
-  const [style, setStyle] = useState<NegotiationStyle>('balanced')
+  const [style, setStyle] = useState<NegotiationStyle>(() => getPrefs().defaultStyle)
   const [analysis, setAnalysis] = useState<AnalyzeResult | null>(null)
   const [analyzing, setAnalyzing] = useState(false)
   const [notice, setNotice] = useState('')
@@ -150,7 +151,8 @@ export function SellPage() {
 
   const uploading = photos.some((p) => p.uploading)
   const hasLabel = photos.some((p) => p.kind === 'label')
-  const labelHint = analysis?.photo_hint || (category?.prompt_label_photo && !hasLabel ? t.labelPhotoHint : '')
+  const labelHint =
+    analysis?.photo_hint || (getPrefs().labelHint && category?.prompt_label_photo && !hasLabel ? t.labelPhotoHint : '')
 
   const submit = async (e: FormEvent) => {
     e.preventDefault()

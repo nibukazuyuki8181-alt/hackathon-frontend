@@ -25,12 +25,6 @@
   text-align: center;
 }
 
-.toggle {
-  width: 44px;
-  height: 26px;
-  accent-color: var(--color-primary);
-}
-
 .danger {
   composes: row from '../components/ui.module.css';
   color: var(--color-danger);

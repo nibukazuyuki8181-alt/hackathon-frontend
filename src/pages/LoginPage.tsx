@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { useSearchParams } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
 import { useAuth } from '../auth/AuthContext'
 import { authErrorMessage } from '../auth/errors'
 import { Agent } from '../components/agent/Agent'
@@ -123,6 +123,12 @@ export function LoginPage() {
           <button className={ui.button} disabled={busy}>
             {isSignup ? t.signupSubmit : t.submit}
           </button>
+          {isSignup && (
+            <p className={ui.note} style={{ margin: 0 }}>
+              <Link to="/legal/terms">{texts.legal.terms}</Link>と<Link to="/legal/privacy">{texts.legal.privacy}</Link>
+              {t.agree}
+            </p>
+          )}
         </form>
 
         <div className={styles.divider}>{isSignup ? t.haveAccount : t.firstTime}</div>

@@ -4,6 +4,7 @@ import { AppHeader, Row, SectionBand } from '../components/ui'
 import { texts } from '../texts/ja'
 
 const t = texts.mypage
+const s = texts.settings
 
 export function MyPage() {
   const me = useMe()
@@ -26,8 +27,15 @@ export function MyPage() {
       <Row label={texts.orders.title} to="/orders" />
       <Row label={t.sold} to="/items" />
       <Row label={texts.intents.title} to="/intents" />
-      <SectionBand>{t.account}</SectionBand>
       <Row label={t.messages} to="/messages" />
+      <SectionBand>{s.section}</SectionBand>
+      <Row label={s.account} to="/mypage/settings/account" />
+      <Row label={s.notifications} to="/mypage/settings/notifications" />
+      <Row label={s.features} to="/mypage/settings/features" />
+      <Row label={s.display} to="/mypage/settings/display" />
+      <SectionBand>{s.support}</SectionBand>
+      <Row label={s.help} to="/help" />
+      <Row label={s.legal} to="/legal" />
       <Row label={t.logout} onClick={() => void logout()} />
     </>
   )
