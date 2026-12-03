@@ -9,6 +9,7 @@ import ui from '../components/ui.module.css'
 import { yen } from '../lib/format'
 import { usePolling } from '../lib/usePolling'
 import { useConversationFor } from '../lib/useConversationFor'
+import { PhotoGallery } from '../components/PhotoGallery'
 import { texts } from '../texts/ja'
 
 const t = texts.review
@@ -89,11 +90,7 @@ export function ReviewPage() {
         )}
       </div>
 
-      <div style={{ display: 'flex', gap: 8, overflowX: 'auto', padding: '24px var(--gutter) 8px' }}>
-        {r.images.map((img) => (
-          <img key={img.url} src={img.url} alt="" style={{ width: 96, height: 96, objectFit: 'cover', flexShrink: 0 }} />
-        ))}
-      </div>
+      <PhotoGallery images={r.images} />
       <Row label={<span style={{ fontFamily: 'var(--font-serif)' }}>{n.item.name}</span>} />
       <Row label={texts.sell.condition} value={texts.conditions[r.condition]} />
       {r.attributes
