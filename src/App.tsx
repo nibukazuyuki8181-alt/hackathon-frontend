@@ -29,6 +29,7 @@ import { AccountSettingsPage, DisplaySettingsPage, FeatureSettingsPage, Notifica
 import { HelpPage, LegalPage, PrivacyPage, PublicFrame, SellGuidePage, TermsPage } from './pages/InfoPages'
 import { TodosPage } from './pages/TodosPage'
 import { ProfilePage } from './pages/ProfilePage'
+import { VerifyEmailPage } from './pages/VerifyEmailPage'
 import { FeaturePage } from './pages/FeaturePage'
 import { texts } from './texts/ja'
 
@@ -37,6 +38,16 @@ function Screens() {
 
   if (a.status === 'loading') return <AgentLoading label={texts.common.loading} />
   if (a.status === 'error') return <Empty>{a.message}</Empty>
+  // メールアドレスの確認が済むまでは、確認の案内だけ（規約などは読める）
+  if (a.status === 'needsVerification') {
+    return (
+      <Routes>
+        <Route path="/legal/terms" element={<PublicFrame><TermsPage /></PublicFrame>} />
+        <Route path="/legal/privacy" element={<PublicFrame><PrivacyPage /></PublicFrame>} />
+        <Route path="*" element={<VerifyEmailPage />} />
+      </Routes>
+    )
+  }
   if (a.status !== 'ready') {
     return (
       <Routes>

@@ -1,8 +1,11 @@
 import { useState, type FormEvent } from 'react'
-import { Link, useSearchParams } from 'react-router'
+import { useSearchParams } from 'react-router'
 import { useAuth } from '../auth/AuthContext'
 import { authErrorMessage } from '../auth/errors'
+import type { Registration } from '../api/me'
 import { Agent } from '../components/agent/Agent'
+import { RegistrationFields } from '../components/RegistrationFields'
+import { emptyRegistration, registrationError } from '../lib/registration'
 import { Logo } from '../components/Logo'
 import { AppHeader } from '../components/ui'
 import ui from '../components/ui.module.css'
@@ -22,7 +25,7 @@ export function LoginPage() {
   const [mode, setMode] = useState<Mode>(params.get('mode') === 'signup' ? 'signup' : 'login')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
-  const [name, setName] = useState('')
+  const [reg, setReg] = useState<Registration>(emptyRegistration)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
 
@@ -41,19 +44,16 @@ export function LoginPage() {
   if (a.status === 'needsProfile') {
     const onSubmit = (e: FormEvent) => {
       e.preventDefault()
-      if (!name.trim()) return setError(texts.errors.required)
-      void run(() => a.completeProfile(name.trim()))
+      const err = registrationError(reg)
+      if (err) return setError(err)
+      void run(() => a.completeProfile(reg))
     }
     return (
       <div className={styles.page}>
         <AppHeader title={t.profileTitle} />
         <form className={`${styles.body} ${styles.form}`} onSubmit={onSubmit} noValidate>
           <p className={styles.tagline}>{t.profileLead}</p>
-          <label className={ui.field}>
-            {t.displayName}
-            <input className={ui.input} value={name} onChange={(e) => setName(e.target.value)} maxLength={50} />
-            <span className={ui.fieldHint}>{t.displayNameHint}</span>
-          </label>
+          <RegistrationFields value={reg} onChange={setReg} />
           {error && <p className={ui.error}>{error}</p>}
           <button className={ui.button} disabled={busy}>
             {t.signupSubmit}
@@ -69,8 +69,12 @@ export function LoginPage() {
   const isSignup = mode === 'signup'
   const onSubmit = (e: FormEvent) => {
     e.preventDefault()
-    if (!email || !password || (isSignup && !name.trim())) return setError(texts.errors.required)
-    void run(() => (isSignup ? a.signup(email, password, name.trim()) : a.login(email, password)))
+    if (!email || !password) return setError(texts.errors.required)
+    if (isSignup) {
+      const err = registrationError(reg)
+      if (err) return setError(err)
+    }
+    void run(() => (isSignup ? a.signup(email, password, reg) : a.login(email, password)))
   }
   const switchMode = (m: Mode) => {
     setMode(m)
@@ -90,13 +94,6 @@ export function LoginPage() {
         <p className={styles.tagline}>{texts.tagline}</p>
 
         <form className={styles.form} onSubmit={onSubmit} noValidate>
-          {isSignup && (
-            <label className={ui.field}>
-              {t.displayName}
-              <input className={ui.input} value={name} onChange={(e) => setName(e.target.value)} maxLength={50} />
-              <span className={ui.fieldHint}>{t.displayNameHint}</span>
-            </label>
-          )}
           <label className={ui.field}>
             {t.email}
             <input
@@ -119,16 +116,11 @@ export function LoginPage() {
             />
             {isSignup && <span className={ui.fieldHint}>{t.passwordHint}</span>}
           </label>
+          {isSignup && <RegistrationFields value={reg} onChange={setReg} />}
           {error && <p className={ui.error}>{error}</p>}
           <button className={ui.button} disabled={busy}>
             {isSignup ? t.signupSubmit : t.submit}
           </button>
-          {isSignup && (
-            <p className={ui.note} style={{ margin: 0 }}>
-              <Link to="/legal/terms">{texts.legal.terms}</Link>と<Link to="/legal/privacy">{texts.legal.privacy}</Link>
-              {t.agree}
-            </p>
-          )}
         </form>
 
         <div className={styles.divider}>{isSignup ? t.haveAccount : t.firstTime}</div>

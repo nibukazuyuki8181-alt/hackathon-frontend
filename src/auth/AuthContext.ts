@@ -1,12 +1,13 @@
 import { createContext, useContext } from 'react'
 import type { User } from 'firebase/auth'
-import type { Me } from '../api/me'
+import type { Me, Registration } from '../api/me'
 
 /**
  * ログインの状態
  * - loading: 確認中
  * - signedOut: ログインしていない
- * - needsProfile: Firebase には登録済みだが、ニックネームの登録（POST /me）が済んでいない
+ * - needsProfile: Firebase には登録済みだが、会員の情報の登録（POST /me）が済んでいない
+ * - needsVerification: 会員の情報は登録済みだが、メールアドレスの確認（届いたメールのリンク）が済んでいない
  * - ready: 使える
  * - error: サーバーに接続できないなど
  */
@@ -14,13 +15,18 @@ export type AuthState =
   | { status: 'loading' }
   | { status: 'signedOut' }
   | { status: 'needsProfile'; firebaseUser: User }
+  | { status: 'needsVerification'; firebaseUser: User }
   | { status: 'ready'; firebaseUser: User; me: Me }
   | { status: 'error'; message: string }
 
 export type AuthActions = {
   login: (email: string, password: string) => Promise<void>
-  signup: (email: string, password: string, displayName: string) => Promise<void>
-  completeProfile: (displayName: string) => Promise<void>
+  signup: (email: string, password: string, reg: Registration) => Promise<void>
+  completeProfile: (reg: Registration) => Promise<void>
+  /** 確認メールをもう一度送る */
+  resendVerification: () => Promise<void>
+  /** 確認が済んだかを確かめる。済んでいれば使える状態にし、true を返す */
+  checkVerified: () => Promise<boolean>
   logout: () => Promise<void>
   /** プロフィールを変えたあと、自分の情報を差し替える */
   refresh: (me: Me) => void
