@@ -7,6 +7,7 @@ import ui from '../components/ui.module.css'
 import { yen } from '../lib/format'
 import { texts } from '../texts'
 import styles from './OrdersPage.module.css'
+import { tr } from '../lib/tr'
 
 type Tab = 'bought' | 'sold'
 
@@ -42,7 +43,7 @@ export function OrdersPage() {
             <span className={styles.body}>
               <span className={styles.name}>{o.item.name}</span>
               <span className={styles.sub}>
-                {texts.trade.partner(o.role)}：{o.partner.display_name}
+                {texts.trade.partner(o.role)}{texts.common.colon}{tr(o.partner.display_name)}
               </span>
               <span className={styles.stage} data-stage={o.stage}>
                 {texts.trade.stages[o.stage] ?? ''}

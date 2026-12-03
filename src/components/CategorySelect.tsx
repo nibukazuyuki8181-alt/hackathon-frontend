@@ -1,6 +1,7 @@
 import type { Category } from '../api/items'
 import { texts } from '../texts'
 import ui from './ui.module.css'
+import { trPath } from '../lib/tr'
 
 const t = texts.category
 
@@ -45,10 +46,10 @@ export function CategorySelect({ categories, value, onChange, allowParent = fals
             onChange(id ? id : (parent?.id ?? null))
           }}
         >
-          <option value="">{parent && allowParent ? t.all(parent.name) : t.choose(t.levels[i] ?? t.label)}</option>
+          <option value="">{parent && allowParent ? t.all(trPath(parent.name)) : t.choose(t.levels[i] ?? t.label)}</option>
           {options.map((c) => (
             <option key={c.id} value={c.id}>
-              {c.name}
+              {trPath(c.name)}
             </option>
           ))}
         </select>

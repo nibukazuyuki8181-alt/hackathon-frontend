@@ -1006,7 +1006,7 @@ export const en: Widen<typeof ja> = {
       {
         h: '5. Setting the price',
         list: [
-          'Your "sell at this price or more" is never shown to the other person or to the other side’s AI. Feel free to enter your true minimum',
+          'Your "sell at this price or more" is never shown to the other person or to the other side’s negotiation. Feel free to enter your true minimum',
           'You can also leave it blank. In that case your item tries to sell for as much as it can, and you check and decide on the price at the end',
           'If it is too high, it will not overlap with matching wants and no negotiation will start. Use the going rate for the same item used as a guide',
         ],
@@ -1057,6 +1057,8 @@ export const en: Widen<typeof ja> = {
     back: 'Back',
     yen: 'yen',
     mainMenu: 'Main menu',
+    gap: ' · ',
+    colon: ': ',
     countSuffix: (n: number) => ` (${n})`,
     removeOf: (what: string, action: string) => `${action}: ${what}`,
     kanaFamilyPlaceholder: 'ヤマダ',

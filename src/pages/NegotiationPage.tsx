@@ -70,7 +70,7 @@ export function NegotiationPage() {
         <span style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
           <span style={{ fontSize: 14, letterSpacing: '0.06em' }}>{n.item.name}</span>
           <span style={{ fontSize: 11, letterSpacing: '0.12em', color: 'var(--color-text-sub)' }}>
-            {n.role === 'seller' ? t.yourItem : t.yourIntent}　{t.round(n.round, n.max_rounds)}
+            {n.role === 'seller' ? t.yourItem : t.yourIntent}{texts.common.gap}{t.round(n.round, n.max_rounds)}
           </span>
         </span>
       </Link>
@@ -99,7 +99,7 @@ export function NegotiationPage() {
         {n.messages.map((m, i) => (
           <li key={i} style={{ display: 'flex', flexDirection: 'column', alignItems: m.mine ? 'flex-end' : 'flex-start', gap: 6 }}>
             <span style={{ fontSize: 9, letterSpacing: '0.16em', color: 'var(--color-text-faint)' }}>
-              {m.mine ? t.you : t.other}　{t.actions[m.action]}
+              {m.mine ? t.you : t.other}{texts.common.gap}{t.actions[m.action]}
             </span>
             <span
               style={{

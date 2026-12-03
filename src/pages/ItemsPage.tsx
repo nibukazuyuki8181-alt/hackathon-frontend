@@ -47,7 +47,7 @@ export function ItemsPage() {
                   </span>
                 </div>
               </Link>
-              <button type="button" className={ui.iconButton} aria-label={`${d.name || texts.drafts.untitled}　${texts.drafts.remove}`} onClick={() => void removeDraft(d.id)}>
+              <button type="button" className={ui.iconButton} aria-label={`${d.name || texts.drafts.untitled}${texts.common.gap}${texts.drafts.remove}`} onClick={() => void removeDraft(d.id)}>
                 ×
               </button>
             </div>
