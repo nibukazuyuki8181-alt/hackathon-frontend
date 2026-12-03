@@ -53,12 +53,16 @@ export type NegotiationReview = {
   condition: Condition
   attributes: Attribute[]
   images: { kind: string; url: string }[]
+  shipping_method: string
+  shipping_payer: string
 }
 
 export type Order = {
   id: number
   role: Side
-  status: 'awaiting_shipment' | 'shipped'
+  status: 'awaiting_shipment' | 'shipped' | 'delivered' | 'cancelled'
+  /** 配送の状況 */
+  stage: 'awaiting' | 'shipped' | 'in_transit' | 'out_for_delivery' | 'delivered' | 'cancelled'
   price: number
   created_at: string
   shipped_at: string | null

@@ -105,9 +105,9 @@ export function HomePage() {
 
   const review = (negs ?? []).filter((n) => n.status === 'agreed')
   const running = (negs ?? []).filter((n) => n.status === 'running')
-  const toShip = orders.filter((o) => o.role === 'seller' && o.status === 'awaiting_shipment')
-  // 買った商品: 発送待ちと、発送されたがまだ評価していないもの（届いたら評価）
-  const toReceive = orders.filter((o) => o.role === 'buyer' && (o.status === 'awaiting_shipment' || o.my_stars === null))
+  const toShip = orders.filter((o) => o.role === 'seller' && o.stage === 'awaiting')
+  // 買った商品: 届くまでと、受け取ったがまだ評価していないもの
+  const toReceive = orders.filter((o) => o.role === 'buyer' && o.stage !== 'cancelled' && (o.stage !== 'delivered' || o.my_stars === null))
   const nothing = negs !== null && review.length + running.length + toShip.length + toReceive.length === 0
 
   const negRow = (n: Negotiation) => (
@@ -124,10 +124,10 @@ export function HomePage() {
   const orderRow = (o: Order) => (
     <Row
       key={`o${o.id}`}
-      to="/orders"
+      to={`/orders/${o.id}`}
       image={o.item.image_url}
       name={o.item.name}
-      say={o.role === 'seller' ? t.toShipSay : o.status === 'awaiting_shipment' ? t.waitingShipment : t.shipped}
+      say={o.role === 'seller' ? t.toShipSay : o.stage === 'awaiting' ? t.waitingShipment : o.stage === 'delivered' ? t.rateNow : texts.trade.stages[o.stage]}
       price={o.price}
     />
   )
@@ -167,13 +167,13 @@ export function HomePage() {
       )}
       {toShip.length > 0 && (
         <section className={styles.section}>
-          <Head title={t.toShip} count={toShip.length} to="/orders" />
+          <Head title={t.toShip} count={toShip.length} to="/orders?tab=sold" />
           {toShip.slice(0, PER_SECTION).map(orderRow)}
         </section>
       )}
       {toReceive.length > 0 && (
         <section className={styles.section}>
-          <Head title={t.toReceive} count={toReceive.length} to="/orders" />
+          <Head title={t.toReceive} count={toReceive.length} to="/orders?tab=bought" />
           {toReceive.slice(0, PER_SECTION).map(orderRow)}
         </section>
       )}
