@@ -34,6 +34,7 @@ export function MyPage() {
       <Row label={s.features} to="/mypage/settings/features" />
       <Row label={s.display} to="/mypage/settings/display" />
       <SectionBand>{s.support}</SectionBand>
+      <Row label={texts.guide.title} to="/guide/sell" />
       <Row label={s.help} to="/help" />
       <Row label={s.legal} to="/legal" />
       <Row label={t.logout} onClick={() => void logout()} />

@@ -22,6 +22,7 @@ export function HelpPage() {
           <p className={styles.a}>{it.a}</p>
         </details>
       ))}
+      <Row label={texts.guide.title} to="/guide/sell" />
       <SectionBand>{t.contact}</SectionBand>
       <p className={ui.note} style={{ padding: '16px var(--gutter) 32px' }}>
         {t.contactBody}
@@ -42,27 +43,57 @@ export function LegalPage({ base }: { base: string }) {
   )
 }
 
-function Doc({ title, body }: { title: string; body: readonly { h: string; p: string }[] }) {
+type DocSection = { readonly h: string; readonly p?: string; readonly list?: readonly string[] }
+
+/** 見出し・本文・箇条書きの文書（規約、ポリシー、出品ガイド） */
+function Doc({ title, lead, body, footer }: { title: string; lead?: string; body: readonly DocSection[]; footer?: ReactNode }) {
   return (
     <>
       <AppHeader title={title} back />
       <article className={styles.doc}>
+        {lead && <p className={styles.docLead}>{lead}</p>}
         {body.map((s) => (
           <section key={s.h}>
             <h2 className={styles.docH}>{s.h}</h2>
-            <p className={styles.docP}>{s.p}</p>
+            {s.p && <p className={styles.docP}>{s.p}</p>}
+            {s.list && (
+              <ol className={styles.docList}>
+                {s.list.map((x) => (
+                  <li key={x}>{x}</li>
+                ))}
+              </ol>
+            )}
           </section>
         ))}
-        <p className={styles.enacted}>{texts.legal.enacted}</p>
+        {footer}
       </article>
     </>
   )
 }
 
 export function TermsPage() {
-  return <Doc title={texts.legal.terms} body={texts.legal.termsBody} />
+  return (
+    <Doc
+      title={texts.legal.terms}
+      lead={texts.legal.termsLead}
+      body={texts.legal.termsBody}
+      footer={<p className={styles.enacted}>{texts.legal.enacted}</p>}
+    />
+  )
 }
 
 export function PrivacyPage() {
-  return <Doc title={texts.legal.privacy} body={texts.legal.privacyBody} />
+  return (
+    <Doc
+      title={texts.legal.privacy}
+      lead={texts.legal.privacyLead}
+      body={texts.legal.privacyBody}
+      footer={<p className={styles.enacted}>{texts.legal.enacted}</p>}
+    />
+  )
+}
+
+/** 出品ガイド */
+export function SellGuidePage() {
+  return <Doc title={texts.guide.title} lead={texts.guide.lead} body={texts.guide.body} />
 }
