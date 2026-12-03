@@ -1,10 +1,10 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { useNavigate } from 'react-router'
+import { useNavigate, useParams } from 'react-router'
 import { ApiError } from '../api/client'
-import { createIntent, parseIntent, type Criterion, type IntentConditions } from '../api/intents'
+import { createIntent, getIntent, parseIntent, updateIntent, type Criterion, type IntentConditions, type OwnIntent } from '../api/intents'
 import { getCategories, type Category, type Condition, type NegotiationStyle } from '../api/items'
-import { AgentPath } from '../components/agent/Agent'
-import { AppHeader, BottomAction, SectionBand } from '../components/ui'
+import { AgentLoading, AgentPath } from '../components/agent/Agent'
+import { AppHeader, BottomAction, Empty, SectionBand } from '../components/ui'
 import { CategorySelect } from '../components/CategorySelect'
 import ui from '../components/ui.module.css'
 import { criterionText } from '../lib/intent'
@@ -17,12 +17,41 @@ const STYLES = Object.keys(texts.styles) as NegotiationStyle[]
 
 /** 探しものの登録（X1）。文章 →「条件にする」→ 確かめて直す → 金額 → 登録 */
 export function IntentNewPage() {
+  return <IntentForm />
+}
+
+/** 探しものの変更。登録と同じ画面で、今の内容から直す（交渉中は変えられない） */
+export function IntentEditPage() {
+  const { id } = useParams()
+  const [it, setIt] = useState<OwnIntent | null>(null)
+  const [error, setError] = useState('')
+  useEffect(() => {
+    getIntent(Number(id)).then(setIt, (e: unknown) => setError(e instanceof Error ? e.message : String(e)))
+  }, [id])
+  if (error || (it && it.status !== 'active' && it.status !== 'paused'))
+    return (
+      <>
+        <AppHeader title={t.editTitle} back />
+        <Empty>{error || t.editLocked}</Empty>
+      </>
+    )
+  if (!it)
+    return (
+      <>
+        <AppHeader title={t.editTitle} back />
+        <AgentLoading label={texts.common.loading} />
+      </>
+    )
+  return <IntentForm key={it.id} existing={it} />
+}
+
+function IntentForm({ existing }: { existing?: OwnIntent }) {
   const navigate = useNavigate()
   const [categories, setCategories] = useState<Category[]>([])
-  const [text, setText] = useState('')
-  const [conds, setConds] = useState<IntentConditions | null>(null)
-  const [maxPrice, setMaxPrice] = useState('')
-  const [style, setStyle] = useState<NegotiationStyle>(() => getPrefs().defaultStyle)
+  const [text, setText] = useState(existing?.original_text ?? '')
+  const [conds, setConds] = useState<IntentConditions | null>(existing?.conditions ?? null)
+  const [maxPrice, setMaxPrice] = useState(existing ? String(existing.max_price) : '')
+  const [style, setStyle] = useState<NegotiationStyle>(() => existing?.negotiation_style ?? getPrefs().defaultStyle)
   const [busy, setBusy] = useState<'' | 'parse' | 'submit'>('')
   const [error, setError] = useState('')
   const [draft, setDraft] = useState({ text: '', list: 'required' as 'required' | 'preferred' })
@@ -64,9 +93,16 @@ export function IntentNewPage() {
     setError('')
     const price = Number(maxPrice.replace(/[,，\s]/g, ''))
     if (!Number.isInteger(price) || price < 300) return setError(t.needPrice)
+    if (!text.trim()) return setError(t.needText)
     setBusy('submit')
     try {
-      const it = await createIntent({ text: text.trim(), conditions: conds, max_price: price, negotiation_style: style })
+      const body = { text: text.trim(), conditions: conds, max_price: price, negotiation_style: style }
+      if (existing) {
+        await updateIntent(existing.id, body)
+        navigate(`/intents/${existing.id}`, { replace: true })
+        return
+      }
+      const it = await createIntent(body)
       navigate(`/intents/${it.id}/listed`, { replace: true })
     } catch (err) {
       setError(err instanceof ApiError ? err.message : texts.errors.unknown)
@@ -86,7 +122,12 @@ export function IntentNewPage() {
 
   return (
     <form onSubmit={submit} noValidate>
-      <AppHeader title={t.newTitle} back />
+      <AppHeader title={existing ? t.editTitle : t.newTitle} back />
+      {existing && (
+        <p className={ui.note} style={{ padding: '16px var(--gutter) 0' }}>
+          {t.editNote}
+        </p>
+      )}
       <SectionBand>{t.text}</SectionBand>
       <div className={ui.section}>
         <textarea
@@ -231,7 +272,7 @@ export function IntentNewPage() {
           )}
           {conds && (
             <button className={ui.button} disabled={busy !== ''}>
-              {busy === 'submit' ? t.submitting : t.submit}
+              {busy === 'submit' ? (existing ? t.editSubmitting : t.submitting) : existing ? t.editSubmit : t.submit}
             </button>
           )}
         </BottomAction>

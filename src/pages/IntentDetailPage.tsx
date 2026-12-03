@@ -100,11 +100,19 @@ export function IntentDetailPage() {
         </p>
       )}
       {(it.status === 'active' || it.status === 'paused') && (
-        <div style={{ padding: '32px var(--gutter) 0' }}>
+        <div style={{ padding: '32px var(--gutter) 0', display: 'flex', flexDirection: 'column', gap: 8 }}>
+          <Link to={`/intents/${it.id}/edit`} className={ui.button}>
+            {t.edit}
+          </Link>
           <button type="button" className={ui.buttonOutline} disabled={busy} onClick={() => void togglePause()}>
             {it.status === 'active' ? t.pause : t.resume}
           </button>
         </div>
+      )}
+      {it.status === 'negotiating' && (
+        <p className={ui.note} style={{ padding: '24px var(--gutter) 0' }}>
+          {t.editLocked}
+        </p>
       )}
       {it.status !== 'fulfilled' && (
         <button

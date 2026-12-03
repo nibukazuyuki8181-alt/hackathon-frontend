@@ -8,7 +8,7 @@ import { texts } from '../texts/ja'
 
 const t = texts.messages
 
-/** メッセージの一覧（取引が成立した相手との会話） */
+/** メッセージの一覧（金額がまとまった相手との会話） */
 export function MessagesPage() {
   const [list, setList] = useState<Conversation[] | null>(null)
   const [error, setError] = useState('')
@@ -25,7 +25,10 @@ export function MessagesPage() {
         <Link key={c.id} to={`/messages/${c.id}`} style={{ display: 'flex', gap: 16, alignItems: 'center', padding: '16px var(--gutter)', color: 'var(--color-text)', textDecoration: 'none' }}>
           {c.item.image_url ? <img className={ui.thumb} src={c.item.image_url} alt="" /> : <span className={ui.thumb} />}
           <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 6 }}>
-            <span style={{ fontSize: 14, letterSpacing: '0.06em' }}>{c.partner_name}</span>
+            <span style={{ fontSize: 14, letterSpacing: '0.06em', display: 'flex', justifyContent: 'space-between', gap: 8 }}>
+              {c.partner_name}
+              <span style={{ fontSize: 10, color: 'var(--color-text-sub)', flexShrink: 0 }}>{t.stage[c.stage]}</span>
+            </span>
             <span style={{ fontSize: 11, color: 'var(--color-text-sub)', overflow: 'hidden', whiteSpace: 'nowrap', textOverflow: 'ellipsis' }}>
               {c.last ? c.last.body : `${c.item.name}　${t.none}`}
             </span>
