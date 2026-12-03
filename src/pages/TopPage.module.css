@@ -65,7 +65,55 @@
   padding: 64px var(--gutter) 96px;
   display: flex;
   flex-direction: column;
-  gap: 48px;
+  gap: 24px;
+}
+
+.howLead {
+  margin: 0;
+  font-size: 12px;
+  line-height: 2.2;
+  letter-spacing: 0.06em;
+  color: var(--color-text-sub);
+}
+
+.roleTabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-bottom: 1px solid var(--color-line);
+  margin-top: 8px;
+}
+
+.roleTab {
+  min-height: 48px;
+  border: none;
+  border-bottom: 2px solid transparent;
+  background: none;
+  font: inherit;
+  font-family: var(--font-serif);
+  font-size: 14px;
+  letter-spacing: 0.16em;
+  color: var(--color-text-sub);
+  cursor: pointer;
+}
+
+.roleTab[aria-selected='true'] {
+  color: var(--color-text);
+  border-bottom-color: var(--color-line-strong);
+}
+
+.stepList {
+  list-style: none;
+  margin: 0;
+  padding: 8px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+.stepText {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
 
 .stepsTitle {
@@ -78,9 +126,10 @@
 }
 
 .step {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: 32px 1fr;
   gap: 8px;
+  align-items: baseline;
 }
 
 .stepNo {
@@ -117,13 +166,7 @@
   }
 
   .steps {
-    max-width: 960px;
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
-  .stepsTitle {
-    grid-column: 1 / -1;
+    max-width: 720px;
   }
 }
 
