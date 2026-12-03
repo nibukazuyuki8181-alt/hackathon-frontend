@@ -24,6 +24,8 @@ export type Negotiation = {
   agreed_price: number | null
   expires_at: string | null
   item: { id: number; name: string; image_url: string }
+  /** 商品の写真（詳細を取ったときだけ入る） */
+  images?: { kind: string; url: string }[]
   messages: NegotiationMessage[]
   /** まとまったあと（agreed / completed）だけ入る */
   review?: NegotiationReview
@@ -31,7 +33,15 @@ export type Negotiation = {
   redo_available: boolean
 }
 
-export type PublicProfile = { display_name: string; bio: string; avatar_url: string; completed_trades: number }
+export type PublicProfile = {
+  display_name: string
+  bio: string
+  avatar_url: string
+  completed_trades: number
+  /** 受けた評価の平均（小数第1位）と数 */
+  rating_avg: number
+  rating_count: number
+}
 
 export type NegotiationReview = {
   my_approved: boolean
@@ -54,6 +64,8 @@ export type Order = {
   conversation_id: number
   item: { id: number; name: string; image_url: string }
   partner: PublicProfile
+  /** 自分が相手に付けた評価（まだなら null） */
+  my_stars: number | null
 }
 
 export const getNegotiation = (id: number) => request<Negotiation>(`/negotiations/${id}`)
@@ -67,6 +79,8 @@ export const approveNegotiation = (id: number) =>
 export const declineNegotiation = (id: number) => request<void>(`/negotiations/${id}/decline`, { method: 'POST' })
 export const listMyOrders = () => request<Order[]>('/me/orders')
 export const shipOrder = (id: number) => request<void>(`/orders/${id}/ship`, { method: 'POST' })
+export const rateOrder = (id: number, stars: number, comment: string) =>
+  request<void>(`/orders/${id}/rating`, { method: 'POST', body: { stars, comment } })
 
 export const redoNegotiation = (id: number, body: { target_price?: number; note?: string }) =>
   request<void>(`/negotiations/${id}/redo`, { method: 'POST', body })
