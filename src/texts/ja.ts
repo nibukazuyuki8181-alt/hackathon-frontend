@@ -208,6 +208,38 @@ export const texts = {
     accessories: '付属品',
   } as Record<string, string>,
 
+  negotiation: {
+    title: '交渉の経過',
+    you: 'あなた',
+    other: '相手',
+    yourItem: 'あなたの商品',
+    yourIntent: 'あなたの探しもの',
+    status: {
+      running: '金額を相談しています',
+      agreed: '金額がまとまりました',
+      failed: '今回はまとまりませんでした。また相手を探しに出かけます',
+      completed: '取引が決まりました',
+      declined: '見送りました',
+      expired: '確認の期限が過ぎました。また相手を探しに出かけます',
+      cancelled: '取り消されました',
+    },
+    approach: '2人が金額を相談しながら近づいている',
+    agreedLead: 'ま と ま り ま し た',
+    deadline: (d: string) => `確認の期限：${d}`,
+    reviewSoon: 'この内容で取引するかの確認は、次の更新で使えるようになります',
+    round: (r: number, max: number) => `${r} / ${max} 往復`,
+    actions: { offer: '提示', counteroffer: '提示', ask: '質問', answer: '回答', accept: '合意', reject: '見送り' },
+    open: '交渉の経過を見る',
+    empty: 'まだ交渉はありません',
+    homeReview: '確認が必要',
+    homeRunning: '交渉中',
+    homeSay: {
+      running: '買い手と金額を相談しています',
+      runningBuy: '売り手と金額を相談しています',
+      agreed: '金額がまとまりました。確かめてください',
+    },
+  },
+
   itemDetail: {
     situation: '状況',
     photos: '写真',
