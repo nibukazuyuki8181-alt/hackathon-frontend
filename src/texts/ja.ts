@@ -377,14 +377,38 @@ export const texts = {
     demoBadge: 'デモ用',
   },
 
+  rating: {
+    none: '評価はまだありません',
+    summary: (avg: number, count: number) => `${avg.toFixed(1)}（${count}件）`,
+    starsLabel: (n: number) => `星${Math.round(n * 10) / 10}`,
+    choose: '評価',
+    rate: '相手を評価する',
+    rated: '評価済み',
+    comment: 'ひとこと（任意）',
+    commentPlaceholder: 'ありがとうございました',
+    submit: '評価を送る',
+    need: '星の数を選んでください',
+    thanks: '評価を送りました',
+  },
+
+  gallery: {
+    title: '商品の写真',
+    open: (i: number, n: number) => `写真 ${i}/${n} を大きく見る`,
+    photo: (i: number) => `商品の写真 ${i}`,
+    close: '閉じる',
+    prev: '前の写真',
+    next: '次の写真',
+  },
+
   todos: {
     title: 'やることリスト',
     empty: '今やることはありません',
     untitled: '名前のない商品',
-    kinds: { approve: '確認', ship: '発送', draft: '下書き' } as Record<string, string>,
+    kinds: { approve: '確認', ship: '発送', rate: '評価', draft: '下書き' } as Record<string, string>,
     action: {
       approve: (name: string) => `${name}の取引内容を確かめて、承認してください`,
       ship: (name: string) => `${name}を発送してください`,
+      rate: (name: string) => `${name}の取引相手を評価してください`,
       draft: (name: string) => `${name}の出品を仕上げましょう`,
     } as Record<string, (name: string) => string>,
     deadline: (d: string) => `確認の期限：${d}`,

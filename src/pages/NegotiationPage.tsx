@@ -7,6 +7,7 @@ import ui from '../components/ui.module.css'
 import { yen } from '../lib/format'
 import { usePolling } from '../lib/usePolling'
 import { useConversationFor } from '../lib/useConversationFor'
+import { PhotoGallery } from '../components/PhotoGallery'
 import { texts } from '../texts/ja'
 
 const t = texts.negotiation
@@ -73,6 +74,7 @@ export function NegotiationPage() {
           </span>
         </span>
       </Link>
+      {n.role === 'buyer' && n.images && n.images.length > 0 && <PhotoGallery images={n.images} />}
 
       <div style={{ padding: '24px var(--gutter) 8px', display: 'flex', flexDirection: 'column', gap: 16, textAlign: 'center' }}>
         {ended ? <AgentPath mode="back" label={t.status[n.status]} /> : <AgentApproach progress={progress} agreed={agreed} label={t.approach} />}

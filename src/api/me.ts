@@ -11,6 +11,9 @@ export type Me = {
   is_demo: boolean
   /** お知らせをメールでも送るか */
   email_notify: boolean
+  completed_trades: number
+  rating_avg: number
+  rating_count: number
 }
 
 export const getMe = (signal?: AbortSignal) => request<Me>('/me', { signal })

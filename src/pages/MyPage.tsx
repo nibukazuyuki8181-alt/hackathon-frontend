@@ -1,5 +1,6 @@
 import { useAuth, useMe } from '../auth/AuthContext'
 import { Avatar } from '../components/Avatar'
+import { RatingSummary } from '../components/Stars'
 import { AppHeader, Row, SectionBand } from '../components/ui'
 import { texts } from '../texts/ja'
 
@@ -18,6 +19,10 @@ export function MyPage() {
           <span style={{ fontFamily: 'var(--font-serif)', fontSize: 18, letterSpacing: '0.08em' }}>
             {me.display_name}
             {me.is_demo && <span style={{ marginLeft: 12, fontSize: 10, color: 'var(--color-text-sub)' }}>{t.demoBadge}</span>}
+          </span>
+          <span style={{ fontSize: 11, color: 'var(--color-text-sub)', display: 'flex', gap: 12, flexWrap: 'wrap' }}>
+            <RatingSummary avg={me.rating_avg ?? 0} count={me.rating_count ?? 0} />
+            <span>{texts.profile.trades(me.completed_trades ?? 0)}</span>
           </span>
           <span style={{ fontSize: 12, lineHeight: 1.8, color: 'var(--color-text-sub)' }}>{me.bio || texts.profile.noBio}</span>
         </div>
