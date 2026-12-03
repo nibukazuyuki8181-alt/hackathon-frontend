@@ -4,12 +4,15 @@ import { listMyItems, type OwnItemSummary } from '../api/items'
 import { listMyNegotiations, runJobs, type Negotiation } from '../api/negotiations'
 import { unreadCount } from '../api/notifications'
 import { listTodos, type Todo } from '../api/drafts'
+import { getFeatures, getStreet, type Feature, type StreetEvent } from '../api/home'
+import { Ashiato } from '../components/Ashiato'
+import { FeatureIcon } from '../components/FeatureIcon'
 import { usePolling } from '../lib/usePolling'
 import { yen } from '../lib/format'
 import { AgentLoading, AgentSays } from '../components/agent/Agent'
 import { BellIcon, ChecklistIcon } from '../components/icons'
 import { Logo } from '../components/Logo'
-import { Empty, SectionBand } from '../components/ui'
+import { BottomAction, Empty, SectionBand } from '../components/ui'
 import ui from '../components/ui.module.css'
 import { itemStatusKey } from '../lib/itemStatus'
 import { texts } from '../texts/ja'
@@ -25,13 +28,20 @@ export function HomePage() {
 
   const [unread, setUnread] = useState(0)
   const [todoCount, setTodoCount] = useState(0)
-  const fetchAll = () => Promise.all([listMyItems(), listMyNegotiations(), unreadCount(), listTodos()])
-  const apply = ([it, ng, un, td]: [OwnItemSummary[], Negotiation[], { count: number }, Todo[]]) => {
+  const [street, setStreet] = useState<StreetEvent[]>([])
+  const [features, setFeatures] = useState<{ season: string; features: Feature[] } | null>(null)
+  const fetchAll = () => Promise.all([listMyItems(), listMyNegotiations(), unreadCount(), listTodos(), getStreet(20).catch(() => [] as StreetEvent[])])
+  const apply = ([it, ng, un, td, st]: [OwnItemSummary[], Negotiation[], { count: number }, Todo[], StreetEvent[]]) => {
     setItems(it)
     setNegs(ng)
     setUnread(un.count)
     setTodoCount(td.length)
+    setStreet(st)
   }
+
+  useEffect(() => {
+    getFeatures().then(setFeatures, () => {})
+  }, [])
 
   useEffect(() => {
     fetchAll().then(apply, (e: unknown) => setError(e instanceof Error ? e.message : String(e)))
@@ -78,14 +88,7 @@ export function HomePage() {
           </Link>
         </span>
       </header>
-      <div className={styles.actions}>
-        <Link to="/intents/new" className={ui.button}>
-          {t.addIntent}
-        </Link>
-        <Link to="/items/new" className={ui.buttonOutline}>
-          {t.addItem}
-        </Link>
-      </div>
+      <Ashiato events={street} />
 
       {error && <Empty>{error}</Empty>}
       {!error && items === null && <AgentLoading label={texts.common.loading} />}
@@ -119,6 +122,43 @@ export function HomePage() {
           })}
         </>
       )}
+
+      {features && features.features.length > 0 && (
+        <section className={styles.features} aria-label={texts.features.section}>
+          <div className={styles.featuresLabel}>{texts.features.section}</div>
+          <h2 className={styles.featuresTitle}>{features.season}</h2>
+          <p className={styles.featuresLead}>{texts.features.lead}</p>
+          <div className={styles.shelf}>
+            {features.features.map((f) => (
+              <Link key={f.id} to={`/features/${f.id}`} className={styles.card}>
+                <span className={styles.cardNo}>{texts.features.no(f.no)}</span>
+                <span className={styles.cardTitle}>{f.title}</span>
+                <span className={styles.cardSub}>{f.sub}</span>
+                <span className={styles.cardFoot}>
+                  <span className={styles.cardCount}>
+                    {texts.features.demandLabel}
+                    <br />
+                    <b>{f.demand}</b> {texts.features.people}
+                  </span>
+                  <FeatureIcon name={f.icon} />
+                </span>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* 2つのボタンは、スクロールしても画面の下（メニューの上）に固定 */}
+      <BottomAction>
+        <div className={styles.actions}>
+          <Link to="/intents/new" className={ui.button}>
+            {t.addIntent}
+          </Link>
+          <Link to="/items/new" className={ui.buttonOutline}>
+            {t.addItem}
+          </Link>
+        </div>
+      </BottomAction>
     </>
   )
 }

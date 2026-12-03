@@ -28,6 +28,8 @@ import { ListedPage } from './pages/ListedPage'
 import { AccountSettingsPage, DisplaySettingsPage, FeatureSettingsPage, NotificationSettingsPage } from './pages/SettingsPages'
 import { HelpPage, LegalPage, PrivacyPage, PublicFrame, SellGuidePage, TermsPage } from './pages/InfoPages'
 import { TodosPage } from './pages/TodosPage'
+import { AshiatoPage } from './pages/AshiatoPage'
+import { FeaturePage } from './pages/FeaturePage'
 import { texts } from './texts/ja'
 
 function Screens() {
@@ -83,6 +85,8 @@ function Screens() {
         <Route path="legal/privacy" element={<PrivacyPage />} />
         <Route path="guide/sell" element={<SellGuidePage />} />
         <Route path="todos" element={<TodosPage />} />
+        <Route path="ashiato" element={<AshiatoPage />} />
+        <Route path="features/:id" element={<FeaturePage />} />
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>
