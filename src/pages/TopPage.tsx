@@ -44,6 +44,7 @@ export function TopPage() {
       </section>
 
       <footer className={styles.footer}>
+        <Link to="/guide/sell">{texts.guide.title}</Link>
         <Link to="/help">{texts.help.title}</Link>
         <Link to="/legal/terms">{texts.legal.terms}</Link>
         <Link to="/legal/privacy">{texts.legal.privacy}</Link>

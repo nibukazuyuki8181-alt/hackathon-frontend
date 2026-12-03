@@ -26,7 +26,8 @@ import { SellPage } from './pages/SellPage'
 import { TopPage } from './pages/TopPage'
 import { ListedPage } from './pages/ListedPage'
 import { AccountSettingsPage, DisplaySettingsPage, FeatureSettingsPage, NotificationSettingsPage } from './pages/SettingsPages'
-import { HelpPage, LegalPage, PrivacyPage, PublicFrame, TermsPage } from './pages/InfoPages'
+import { HelpPage, LegalPage, PrivacyPage, PublicFrame, SellGuidePage, TermsPage } from './pages/InfoPages'
+import { TodosPage } from './pages/TodosPage'
 import { texts } from './texts/ja'
 
 function Screens() {
@@ -43,6 +44,7 @@ function Screens() {
         <Route path="/legal" element={<PublicFrame><LegalPage base="/legal" /></PublicFrame>} />
         <Route path="/legal/terms" element={<PublicFrame><TermsPage /></PublicFrame>} />
         <Route path="/legal/privacy" element={<PublicFrame><PrivacyPage /></PublicFrame>} />
+        <Route path="/guide/sell" element={<PublicFrame><SellGuidePage /></PublicFrame>} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     )
@@ -79,6 +81,8 @@ function Screens() {
         <Route path="legal" element={<LegalPage base="/legal" />} />
         <Route path="legal/terms" element={<TermsPage />} />
         <Route path="legal/privacy" element={<PrivacyPage />} />
+        <Route path="guide/sell" element={<SellGuidePage />} />
+        <Route path="todos" element={<TodosPage />} />
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>

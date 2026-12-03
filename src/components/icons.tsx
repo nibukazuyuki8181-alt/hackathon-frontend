@@ -44,3 +44,11 @@ export const BellIcon = ({ size = 22 }: Props) => (
     <path d="M10 20a2 2 0 0 0 4 0" />
   </svg>
 )
+
+/** やることリスト（チェックの付いた紙） */
+export const ChecklistIcon = ({ size = 24 }: Props) => (
+  <svg {...base(size)}>
+    <path d="M6 3h12v18H6z" />
+    <path d="M9 8l1.2 1.2L12.5 7M9 13l1.2 1.2 2.3-2.2M14 8h1.5M14 13h1.5M9 17.5h6" />
+  </svg>
+)

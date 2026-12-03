@@ -3,10 +3,11 @@ import { Link } from 'react-router'
 import { listMyItems, type OwnItemSummary } from '../api/items'
 import { listMyNegotiations, runJobs, type Negotiation } from '../api/negotiations'
 import { unreadCount } from '../api/notifications'
+import { listTodos, type Todo } from '../api/drafts'
 import { usePolling } from '../lib/usePolling'
 import { yen } from '../lib/format'
 import { AgentLoading, AgentSays } from '../components/agent/Agent'
-import { BellIcon } from '../components/icons'
+import { BellIcon, ChecklistIcon } from '../components/icons'
 import { Logo } from '../components/Logo'
 import { Empty, SectionBand } from '../components/ui'
 import ui from '../components/ui.module.css'
@@ -23,11 +24,13 @@ export function HomePage() {
   const [error, setError] = useState('')
 
   const [unread, setUnread] = useState(0)
-  const fetchAll = () => Promise.all([listMyItems(), listMyNegotiations(), unreadCount()])
-  const apply = ([it, ng, un]: [OwnItemSummary[], Negotiation[], { count: number }]) => {
+  const [todoCount, setTodoCount] = useState(0)
+  const fetchAll = () => Promise.all([listMyItems(), listMyNegotiations(), unreadCount(), listTodos()])
+  const apply = ([it, ng, un, td]: [OwnItemSummary[], Negotiation[], { count: number }, Todo[]]) => {
     setItems(it)
     setNegs(ng)
     setUnread(un.count)
+    setTodoCount(td.length)
   }
 
   useEffect(() => {
@@ -64,12 +67,16 @@ export function HomePage() {
         <span className={styles.logo}>
           <Logo height={18} />
         </span>
-        <Link to="/notifications" className={styles.bell} aria-label={unread > 0 ? texts.notifications.unread : t.notifications}>
-          <BellIcon size={20} />
-          {unread > 0 && (
-            <span aria-hidden="true" style={{ position: 'absolute', top: 11, right: 11, width: 6, height: 6, borderRadius: '50%', background: 'var(--color-text)' }} />
-          )}
-        </Link>
+        <span style={{ display: 'flex' }}>
+          <Link to="/todos" className={styles.bell} aria-label={todoCount > 0 ? texts.todos.title + `（${todoCount}件）` : texts.todos.title}>
+            <ChecklistIcon size={20} />
+            {todoCount > 0 && <span aria-hidden="true" className={styles.dot} />}
+          </Link>
+          <Link to="/notifications" className={styles.bell} aria-label={unread > 0 ? texts.notifications.unread : t.notifications}>
+            <BellIcon size={20} />
+            {unread > 0 && <span aria-hidden="true" className={styles.dot} />}
+          </Link>
+        </span>
       </header>
       <div className={styles.actions}>
         <Link to="/intents/new" className={ui.button}>

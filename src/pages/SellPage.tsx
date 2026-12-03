@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
-import { useNavigate } from 'react-router'
+import { Link, useNavigate, useSearchParams } from 'react-router'
 import { ApiError } from '../api/client'
 import {
   analyzeItem,
@@ -13,6 +13,7 @@ import {
   type ImageKind,
   type NegotiationStyle,
 } from '../api/items'
+import { createDraft, deleteDraft, getDraft, updateDraft, type DraftData } from '../api/drafts'
 import { AgentSearching } from '../components/agent/Agent'
 import { PhotoSlots, type PhotoTile } from '../components/PhotoSlots'
 import { AppHeader, BottomAction, SectionBand } from '../components/ui'
@@ -39,6 +40,10 @@ const unknownAttr = (key: string): Attribute => ({ key, value: null, verificatio
 /** 出品する（M2）。写真を追加すると読み取り（M5）が走り、手で直していない項目を埋める */
 export function SellPage() {
   const navigate = useNavigate()
+  const [params, setParams] = useSearchParams()
+  const [draftId, setDraftId] = useState<number | null>(() => Number(params.get('draft')) || null)
+  const [draftBusy, setDraftBusy] = useState(false)
+  const [draftMsg, setDraftMsg] = useState('')
   const [categories, setCategories] = useState<Category[]>([])
   const [photos, setPhotos] = useState<Photo[]>([])
   const [categoryId, setCategoryId] = useState<number | null>(null)
@@ -69,11 +74,68 @@ export function SellPage() {
   const idsOf = (p: Photo[]) =>
     KINDS.flatMap((k) => p.filter((x) => x.kind === k && x.imageId).map((x) => x.imageId as string))
   const analyzedDescription = useRef('')
+  const descriptionRef = useRef('')
   const abort = useRef<AbortController | null>(null)
 
   useEffect(() => {
     getCategories().then(setCategories, (e: unknown) => setError(e instanceof Error ? e.message : String(e)))
   }, [])
+
+  // 下書きから開いたときは、保存した内容と写真を戻す（読み取りはやり直さない）
+  useEffect(() => {
+    const id = Number(params.get('draft'))
+    if (!id) return
+    getDraft(id).then(
+      (d) => {
+        const data = d.data
+        if (!data) return
+        const restored: Photo[] = d.images.map((img) => ({ localId: img.id, kind: img.kind, previewUrl: img.url, uploading: false, imageId: img.id }))
+        photosRef.current = restored
+        setPhotos(restored)
+        setName(data.name ?? '')
+        setCategoryId(data.category_id ?? null)
+        if (data.condition) setCondition(data.condition)
+        setDescription(data.description ?? '')
+        descriptionRef.current = data.description ?? ''
+        setMinPrice(data.min_price ?? '')
+        if (data.style) setStyle(data.style)
+        setAttrs(data.attributes ?? {})
+        edited.current = new Set(data.edited ?? [])
+        setEditedView(new Set(edited.current))
+        if (restored.length < (data.photos?.length ?? 0)) setNotice(texts.drafts.photoGone)
+      },
+      () => setError(texts.drafts.loadFailed),
+    )
+    // 開いたときに1回だけ読む
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  const saveDraft = async () => {
+    setError('')
+    setDraftMsg('')
+    setDraftBusy(true)
+    const data: DraftData = {
+      name,
+      category_id: categoryId,
+      condition,
+      description,
+      min_price: minPrice,
+      style,
+      attributes: attrs,
+      edited: [...edited.current],
+      photos: KINDS.flatMap((k) => photosRef.current.filter((x) => x.kind === k && x.imageId).map((x) => ({ image_id: x.imageId as string, kind: k }))),
+    }
+    try {
+      const d = draftId ? await updateDraft(draftId, data) : await createDraft(data)
+      setDraftId(d.id)
+      setParams({ draft: String(d.id) }, { replace: true })
+      setDraftMsg(texts.drafts.saved)
+    } catch (e) {
+      setError(e instanceof ApiError ? e.message : texts.errors.unknown)
+    } finally {
+      setDraftBusy(false)
+    }
+  }
 
   const category = categories.find((c) => c.id === categoryId) ?? null
   const keys = useMemo(() => (category ? [...category.attribute_keys, ...COMMON_KEYS] : COMMON_KEYS), [category])
@@ -107,7 +169,6 @@ export function SellPage() {
       })
   }
 
-  const descriptionRef = useRef('')
 
   // 写真を追加・削除したら読み取り直す（まとめて選んだときは、全部送り終えてから1回）
   const pick = async (kind: ImageKind, files: File[]) => {
@@ -176,6 +237,7 @@ export function SellPage() {
         min_price: price,
         negotiation_style: style,
       })
+      if (draftId) await deleteDraft(draftId).catch(() => {})
       navigate(`/items/${item.id}/listed`, { replace: true })
     } catch (err) {
       setError(err instanceof ApiError ? err.message : texts.errors.unknown)
@@ -209,7 +271,15 @@ export function SellPage() {
 
   return (
     <form onSubmit={submit} noValidate>
-      <AppHeader title={t.title} back />
+      <AppHeader
+        title={t.title}
+        back
+        right={
+          <Link to="/guide/sell" style={{ fontSize: 11, letterSpacing: '0.08em', color: 'var(--color-text-sub)' }}>
+            {texts.guide.title}
+          </Link>
+        }
+      />
 
       <SectionBand>{t.photos}</SectionBand>
       <div className={ui.section}>
@@ -339,9 +409,19 @@ export function SellPage() {
 
       <BottomAction>
         {error && <p className={ui.error} style={{ marginBottom: 8 }}>{error}</p>}
-        <button className={ui.button} disabled={submitting || uploading || analysis?.prohibited}>
-          {submitting ? t.submitting : t.submit}
-        </button>
+        {draftMsg && !error && (
+          <p className={ui.note} style={{ margin: '0 0 8px', textAlign: 'center' }} role="status">
+            {draftMsg}
+          </p>
+        )}
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 2fr', gap: 8 }}>
+          <button type="button" className={ui.buttonOutline} disabled={draftBusy || submitting || uploading} onClick={() => void saveDraft()}>
+            {draftBusy ? texts.drafts.saving : texts.drafts.save}
+          </button>
+          <button className={ui.button} disabled={submitting || uploading || analysis?.prohibited}>
+            {submitting ? t.submitting : t.submit}
+          </button>
+        </div>
       </BottomAction>
     </form>
   )
