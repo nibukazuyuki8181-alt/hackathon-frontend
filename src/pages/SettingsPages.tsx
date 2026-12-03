@@ -87,7 +87,7 @@ export function AccountSettingsPage() {
         </form>
       )}
       <SectionBand>{texts.mypage.account}</SectionBand>
-      <Row label={texts.mypage.logout} onClick={() => void logout()} />
+      <Row label={texts.mypage.logout} onClick={() => window.confirm(texts.mypage.logoutConfirm) && void logout()} />
     </>
   )
 }
