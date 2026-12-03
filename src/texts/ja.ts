@@ -439,6 +439,7 @@ export const texts = {
     account: 'アカウント',
     messages: 'メッセージ',
     logout: 'ログアウト',
+    logoutConfirm: 'ログアウトしますか？',
     demoBadge: 'デモ用',
   },
 
