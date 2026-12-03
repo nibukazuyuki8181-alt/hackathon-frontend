@@ -25,9 +25,6 @@ export function Ashiato({ events }: { events: StreetEvent[] }) {
 
   return (
     <section className={styles.wrap} aria-label={t.title}>
-      <div className={styles.head}>
-        <span className={styles.title}>{t.title}</span>
-      </div>
       <div className={styles.road} role="img" aria-label={t.roadLabel}>
         <span className={styles.line} />
         <span className={`${styles.walker} ${styles.w1}`}>
