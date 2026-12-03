@@ -15,11 +15,19 @@ export type Attribute = {
   source: AttributeSource | null
 }
 
+/** カテゴリ。大分類 > 中分類 > 小分類 の木を上から順に返す */
 export type Category = {
   id: number
+  parent_id: number | null
+  /** この段の名前 */
   name: string
+  /** 大分類からつないだ名前 */
+  path: string
+  /** 上の分類から引き継いだ項目を含む */
   attribute_keys: string[]
   prompt_label_photo: boolean
+  /** 子がない（出品で選べる） */
+  leaf: boolean
 }
 
 export type AnalyzeResult = {
