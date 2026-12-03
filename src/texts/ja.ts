@@ -256,11 +256,32 @@ export const texts = {
     decline: '見送る',
     declineConfirm: '見送りますか？商品と探しものは、また相手を探し始めます',
     approved: 'あなたは確認しました',
-    redoSoon: '条件を変えて交渉し直す機能は、次の更新で使えるようになります',
+    redo: '条件を変えて交渉し直す',
     completed: '取引が成立しました',
     completedLead: '取 引 が 成 立 し ま し た',
     toOrders: '取引を見る',
     open: '内容を確かめる',
+  },
+
+  redo: {
+    title: '交渉し直す',
+    current: '今まとまっている金額',
+    lead: 'あなたの側だけに伝わる指示です。相手には見えません。交渉し直せるのは1回までです',
+    target: '希望金額（任意）',
+    targetHint: (side: 'buyer' | 'seller') => (side === 'buyer' ? '「これ以下なら買う」以下で入力してください' : '「これ以上なら売る」以上で入力してください'),
+    note: '伝えたいこと（任意）',
+    notePlaceholder: '例：付属品が未確認なので、その分だけ安くしてほしい',
+    submit: 'この条件で交渉し直す',
+    submitting: '交渉し直しています',
+  },
+
+  messages: {
+    title: 'メッセージ',
+    empty: '取引が成立すると、相手とメッセージをやりとりできます',
+    placeholder: 'メッセージを入力',
+    send: '送信',
+    none: 'まだメッセージはありません',
+    open: 'メッセージ',
   },
 
   orders: {
