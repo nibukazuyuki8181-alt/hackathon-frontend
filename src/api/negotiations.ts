@@ -1,5 +1,6 @@
 /** 交渉（X3）の API。型は docs/openapi.yaml に合わせる */
 import { request } from './client'
+import type { Attribute, Condition } from './items'
 
 export type Side = 'buyer' | 'seller'
 export type NegotiationStatus = 'running' | 'agreed' | 'failed' | 'completed' | 'declined' | 'expired' | 'cancelled'
@@ -24,6 +25,33 @@ export type Negotiation = {
   expires_at: string | null
   item: { id: number; name: string; image_url: string }
   messages: NegotiationMessage[]
+  /** まとまったあと（agreed / completed）だけ入る */
+  review?: NegotiationReview
+}
+
+export type PublicProfile = { display_name: string; bio: string; avatar_url: string; completed_trades: number }
+
+export type NegotiationReview = {
+  my_approved: boolean
+  partner_approved: boolean
+  unconfirmed: string[]
+  partner: PublicProfile
+  condition: Condition
+  attributes: Attribute[]
+  images: { kind: string; url: string }[]
+}
+
+export type Order = {
+  id: number
+  role: Side
+  status: 'awaiting_shipment' | 'shipped'
+  price: number
+  created_at: string
+  shipped_at: string | null
+  negotiation_id: number
+  conversation_id: number
+  item: { id: number; name: string; image_url: string }
+  partner: PublicProfile
 }
 
 export const getNegotiation = (id: number) => request<Negotiation>(`/negotiations/${id}`)
@@ -31,3 +59,9 @@ export const listMyNegotiations = () => request<Negotiation[]>('/me/negotiations
 
 /** 画面を開いている間、裏の処理（マッチング・交渉）を少し進める */
 export const runJobs = () => request<{ jobs: number }>('/jobs/run', { method: 'POST' })
+
+export const approveNegotiation = (id: number) =>
+  request<{ completed: boolean; order_id: number }>(`/negotiations/${id}/approve`, { method: 'POST' })
+export const declineNegotiation = (id: number) => request<void>(`/negotiations/${id}/decline`, { method: 'POST' })
+export const listMyOrders = () => request<Order[]>('/me/orders')
+export const shipOrder = (id: number) => request<void>(`/orders/${id}/ship`, { method: 'POST' })

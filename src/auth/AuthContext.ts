@@ -22,6 +22,8 @@ export type AuthActions = {
   signup: (email: string, password: string, displayName: string) => Promise<void>
   completeProfile: (displayName: string) => Promise<void>
   logout: () => Promise<void>
+  /** プロフィールを変えたあと、自分の情報を差し替える */
+  refresh: (me: Me) => void
 }
 
 export const AuthContext = createContext<(AuthState & AuthActions) | null>(null)
