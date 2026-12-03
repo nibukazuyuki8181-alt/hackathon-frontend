@@ -14,19 +14,19 @@ export function HowDiagram() {
           <span className={styles.who}>{t.diagram.item}</span>
           <span className={styles.whoSub}>{t.diagram.itemSub}</span>
         </div>
-        <div className={styles.middle}>
-          <span className={styles.talk}>{t.diagram.talk}</span>
-          <svg className={styles.arrows} viewBox="0 0 120 24" aria-hidden="true">
-            <path d="M4 8h112M108 3l8 5-8 5" fill="none" stroke="currentColor" strokeWidth="1" />
-            <path d="M116 18H4M12 13l-8 5 8 5" fill="none" stroke="currentColor" strokeWidth="1" />
-          </svg>
-          <span className={styles.secret}>{t.diagram.secret}</span>
-        </div>
+        <svg className={styles.arrows} viewBox="0 0 72 24" aria-hidden="true">
+          <path d="M4 8h64M60 3l8 5-8 5" fill="none" stroke="currentColor" strokeWidth="1" />
+          <path d="M68 18H4M12 13l-8 5 8 5" fill="none" stroke="currentColor" strokeWidth="1" />
+        </svg>
         <div className={styles.side}>
           <Agent size={44} flip />
           <span className={styles.who}>{t.diagram.intent}</span>
           <span className={styles.whoSub}>{t.diagram.intentSub}</span>
         </div>
+      </div>
+      <div className={styles.middle}>
+        <span className={styles.talk}>{t.diagram.talk}</span>
+        <span className={styles.secret}>{t.diagram.secret}</span>
       </div>
       <div className={styles.you}>
         <StepIcon name="check" />

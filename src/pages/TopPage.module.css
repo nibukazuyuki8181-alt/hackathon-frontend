@@ -38,9 +38,9 @@
   margin: 0;
   font-family: var(--font-serif);
   font-weight: 300;
-  font-size: 28px;
+  font-size: clamp(21px, 7.2vw, 28px);
   line-height: 1.9;
-  letter-spacing: 0.12em;
+  letter-spacing: clamp(0.04em, 1vw, 0.12em);
   white-space: pre-line;
 }
 
@@ -165,6 +165,31 @@
   line-height: 2.2;
   letter-spacing: 0.06em;
   color: var(--color-text-sub);
+}
+
+/* 見出しは、対応するブラウザでは文節の切れ目で改行する */
+.stepTitle,
+.howLead,
+.lead {
+  word-break: auto-phrase;
+}
+
+/* 小さいスマホ: 手順の絵を小さくして、文の幅を確保する */
+@media (max-width: 374px) {
+  .step {
+    grid-template-columns: 44px 1fr;
+    gap: 12px;
+  }
+
+  .stepIcon {
+    width: 44px;
+    height: 44px;
+  }
+
+  .stepIcon svg {
+    width: 32px;
+    height: 32px;
+  }
 }
 
 @media (min-width: 1024px) {
