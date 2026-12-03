@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { listMyItems, type OwnItemSummary } from '../api/items'
+import { listMyIntents, type OwnIntent } from '../api/intents'
 import { listMyNegotiations, runJobs, type Negotiation } from '../api/negotiations'
 import { unreadCount } from '../api/notifications'
 import { listTodos, type Todo } from '../api/drafts'
@@ -12,31 +13,68 @@ import { yen } from '../lib/format'
 import { AgentLoading, AgentSays } from '../components/agent/Agent'
 import { BellIcon, ChecklistIcon } from '../components/icons'
 import { Logo } from '../components/Logo'
-import { BottomAction, Empty, SectionBand } from '../components/ui'
+import { BottomAction, Empty } from '../components/ui'
 import ui from '../components/ui.module.css'
-import { itemStatusKey } from '../lib/itemStatus'
 import { texts } from '../texts/ja'
 import styles from './HomePage.module.css'
 
 const t = texts.home
+/** 「確認が必要」「交渉中」に出す数。残りは「すべて見る」から */
+const PER_SECTION = 3
 
-/** ホーム。大きなボタン2つと、自分の商品が今していること（取引の一覧は M3 以降で足す） */
+/** 小さな明朝の見出しと、件数・すべて見る */
+function Head({ title, count, to }: { title: string; count?: number; to?: string }) {
+  return (
+    <div className={styles.head}>
+      <h2 className={styles.headTitle}>
+        {title}
+        {count !== undefined && <span className={styles.headCount}>{count}</span>}
+      </h2>
+      {to && (
+        <Link to={to} className={styles.headLink}>
+          {t.seeAll}
+        </Link>
+      )}
+    </div>
+  )
+}
+
+/** 商品の小さな写真。写真がないときも同じ大きさの枠を置いて、行の左端をそろえる */
+function Thumb({ url }: { url?: string }) {
+  return url ? (
+    <img className={styles.thumb} src={url} alt="" />
+  ) : (
+    <span className={styles.thumbEmpty} aria-hidden="true" />
+  )
+}
+
+/** ホーム。上から 足あと → あなたの取引（確認が必要・交渉中・出品と探しもの）→ 特集。2つのボタンは画面の下に固定 */
 export function HomePage() {
   const [items, setItems] = useState<OwnItemSummary[] | null>(null)
+  const [intents, setIntents] = useState<OwnIntent[]>([])
   const [negs, setNegs] = useState<Negotiation[]>([])
   const [error, setError] = useState('')
-
   const [unread, setUnread] = useState(0)
   const [todoCount, setTodoCount] = useState(0)
   const [street, setStreet] = useState<StreetEvent[]>([])
   const [features, setFeatures] = useState<{ season: string; features: Feature[] } | null>(null)
-  const fetchAll = () => Promise.all([listMyItems(), listMyNegotiations(), unreadCount(), listTodos(), getStreet(20).catch(() => [] as StreetEvent[])])
-  const apply = ([it, ng, un, td, st]: [OwnItemSummary[], Negotiation[], { count: number }, Todo[], StreetEvent[]]) => {
+
+  const fetchAll = () =>
+    Promise.all([
+      listMyItems(),
+      listMyNegotiations(),
+      unreadCount(),
+      listTodos(),
+      getStreet(20).catch(() => [] as StreetEvent[]),
+      listMyIntents().catch(() => [] as OwnIntent[]),
+    ])
+  const apply = ([it, ng, un, td, st, ins]: [OwnItemSummary[], Negotiation[], { count: number }, Todo[], StreetEvent[], OwnIntent[]]) => {
     setItems(it)
     setNegs(ng)
     setUnread(un.count)
     setTodoCount(td.length)
     setStreet(st)
+    setIntents(ins)
   }
 
   useEffect(() => {
@@ -58,16 +96,29 @@ export function HomePage() {
 
   const review = negs.filter((n) => n.status === 'agreed')
   const running = negs.filter((n) => n.status === 'running')
+  const selling = items?.filter((i) => i.status === 'active' || i.status === 'negotiating').length ?? 0
+  const searching = intents.filter((i) => i.status === 'active' || i.status === 'negotiating').length
+
   const negRow = (n: Negotiation) => (
     <Link key={n.id} to={n.status === 'agreed' ? `/negotiations/${n.id}/review` : `/negotiations/${n.id}`} className={styles.row}>
-      {n.item.image_url && <img className={ui.thumb} src={n.item.image_url} alt="" />}
+      <Thumb url={n.item.image_url} />
       <span className={styles.rowBody}>
         <span className={styles.name}>{n.item.name}</span>
         <AgentSays busy={n.status === 'running'}>
-          {n.status === 'agreed' ? texts.negotiation.homeSay.agreed : n.role === 'seller' ? texts.negotiation.homeSay.running : texts.negotiation.homeSay.runningBuy}
+          {n.status === 'agreed' ? t.agreedShort : n.role === 'seller' ? texts.negotiation.homeSay.running : texts.negotiation.homeSay.runningBuy}
         </AgentSays>
       </span>
-      {n.agreed_price !== null && <span style={{ fontFamily: 'var(--font-serif)', fontSize: 15 }}>{yen(n.agreed_price)}</span>}
+      {n.agreed_price !== null && <span className={styles.price}>{yen(n.agreed_price)}</span>}
+    </Link>
+  )
+
+  const entry = (to: string, label: string, value: ReactNode) => (
+    <Link to={to} className={styles.entry}>
+      <span>{label}</span>
+      <span className={styles.entryValue}>
+        {value}
+        <span aria-hidden="true">›</span>
+      </span>
     </Link>
   )
 
@@ -88,39 +139,35 @@ export function HomePage() {
           </Link>
         </span>
       </header>
+
       <Ashiato events={street} />
 
       {error && <Empty>{error}</Empty>}
       {!error && items === null && <AgentLoading label={texts.common.loading} />}
+
       {review.length > 0 && (
-        <>
-          <SectionBand>{texts.negotiation.homeReview}</SectionBand>
-          {review.map(negRow)}
-        </>
+        <section className={styles.section}>
+          <Head title={texts.negotiation.homeReview} count={review.length} to={review.length > PER_SECTION ? '/todos' : undefined} />
+          {review.slice(0, PER_SECTION).map(negRow)}
+        </section>
       )}
       {running.length > 0 && (
-        <>
-          <SectionBand>{texts.negotiation.homeRunning}</SectionBand>
-          {running.map(negRow)}
-        </>
+        <section className={styles.section}>
+          <Head title={texts.negotiation.homeRunning} count={running.length} />
+          {running.slice(0, PER_SECTION).map(negRow)}
+          {running.length > PER_SECTION && <p className={styles.more}>{t.more(running.length - PER_SECTION)}</p>}
+        </section>
       )}
-      {items?.length === 0 && negs.length === 0 && <Empty>{t.empty}</Empty>}
-      {items && items.length > 0 && (
-        <>
-          <SectionBand>{t.myItems}</SectionBand>
-          {items.map((it) => {
-            const key = itemStatusKey(it)
-            return (
-              <Link key={it.id} to={`/items/${it.id}`} className={styles.row}>
-                <img className={ui.thumb} src={it.image_url} alt="" />
-                <span className={styles.rowBody}>
-                  <span className={styles.name}>{it.name}</span>
-                  <AgentSays busy={key === 'active' || key === 'negotiating'}>{texts.items.statusShort[key]}</AgentSays>
-                </span>
-              </Link>
-            )
-          })}
-        </>
+
+      {items !== null && (
+        <section className={styles.section}>
+          <Head title={t.mine} />
+          <div className={styles.entries}>
+            {entry('/items', t.myItems, t.count(selling))}
+            {entry('/intents', texts.intents.title, t.count(searching))}
+          </div>
+          {items.length === 0 && negs.length === 0 && intents.length === 0 && <p className={styles.more}>{t.empty}</p>}
+        </section>
       )}
 
       {features && features.features.length > 0 && (

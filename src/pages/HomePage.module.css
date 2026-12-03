@@ -26,13 +26,106 @@
   gap: 8px;
 }
 
+.section {
+  padding-top: 40px;
+}
+
+.head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 0 var(--gutter) 8px;
+}
+
+.headTitle {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: 12px;
+  letter-spacing: 0.24em;
+  color: var(--color-text-sub);
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.headCount {
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  color: var(--color-text);
+}
+
+.headLink {
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  color: var(--color-text-sub);
+  min-height: 32px;
+  display: inline-flex;
+  align-items: center;
+}
+
 .row {
   display: flex;
   gap: 16px;
   align-items: center;
-  padding: 16px var(--gutter);
+  padding: 12px var(--gutter);
   color: var(--color-text);
   text-decoration: none;
+}
+
+.thumb,
+.thumbEmpty {
+  width: 56px;
+  height: 56px;
+  flex-shrink: 0;
+  object-fit: cover;
+}
+
+.thumbEmpty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--color-line);
+  background: var(--color-bg);
+}
+
+.price {
+  font-family: var(--font-serif);
+  font-size: 15px;
+  white-space: nowrap;
+}
+
+.more {
+  margin: 0;
+  padding: 4px var(--gutter) 0;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: var(--color-text-sub);
+}
+
+.entries {
+  margin: 0 var(--gutter);
+  border-top: 1px solid var(--color-line);
+}
+
+.entry {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 56px;
+  border-bottom: 1px solid var(--color-line);
+  color: var(--color-text);
+  text-decoration: none;
+  font-size: 14px;
+  letter-spacing: 0.06em;
+}
+
+.entryValue {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  font-size: 12px;
+  color: var(--color-text-sub);
 }
 
 .rowBody {
@@ -70,8 +163,8 @@
 
 /* 特集（今の季節に探されているもの） */
 .features {
-  margin-top: 32px;
-  padding: 32px 0 24px;
+  margin-top: 56px;
+  padding: 40px 0 32px;
   border-top: 1px solid var(--color-line-strong);
 }
 
