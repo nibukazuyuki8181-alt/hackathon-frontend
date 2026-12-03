@@ -60,6 +60,8 @@ export type OwnItem = OwnItemSummary & {
   min_price: number | null
   negotiation_style: NegotiationStyle
   negotiation_id: number | null
+  /** 下調べ（その商品の公開情報の要約）。空なら、まだ調べていないか特定できなかった */
+  knowledge: string
 }
 
 export type ItemCreate = {

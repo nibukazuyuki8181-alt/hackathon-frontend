@@ -361,6 +361,8 @@ export const texts = {
   },
 
   itemDetail: {
+    knowledge: '商品について調べたこと',
+    knowledgeNone: '型番や書名から商品が特定できると、その商品の公開情報を調べて、買い手探しと交渉に使います。まだ調べていないか、特定できませんでした',
     situation: '状況',
     photos: '写真',
     details: '商品の情報',

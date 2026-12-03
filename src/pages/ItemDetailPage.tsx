@@ -127,6 +127,10 @@ export function ItemDetailPage() {
               }
             />
           ))}
+          <details className={ui.details} style={{ padding: '16px var(--gutter)' }}>
+            <summary>{t.knowledge}</summary>
+            <p className={ui.note} style={{ whiteSpace: 'pre-wrap', lineHeight: 2, marginTop: 12 }}>{item.knowledge || t.knowledgeNone}</p>
+          </details>
         </div>
 
         <div>
