@@ -206,6 +206,13 @@
   padding-right: 32px;
 }
 
+.toggle {
+  width: 44px;
+  height: 26px;
+  accent-color: var(--color-primary);
+  flex-shrink: 0;
+}
+
 .categorySelect {
   display: flex;
   flex-direction: column;

@@ -27,6 +27,18 @@ body {
   }
 }
 
+/* 環境設定（src/lib/prefs.ts）: 動きを止める・文字を大きめにする */
+html[data-motion='reduce'] *,
+html[data-motion='reduce'] *::before,
+html[data-motion='reduce'] *::after {
+  animation: none !important;
+  transition: none !important;
+}
+
+html[data-text='large'] body {
+  zoom: 1.12;
+}
+
 a {
   color: var(--color-primary);
 }

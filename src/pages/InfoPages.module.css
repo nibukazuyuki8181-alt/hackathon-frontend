@@ -1,0 +1,70 @@
+.frame {
+  max-width: var(--content-max);
+  margin: 0 auto;
+  min-height: 100vh;
+  background: var(--color-bg);
+}
+
+.qa {
+  border-bottom: 1px solid var(--color-line);
+}
+
+.q {
+  list-style: none;
+  cursor: pointer;
+  padding: 20px var(--gutter);
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  line-height: 1.7;
+}
+
+.q::-webkit-details-marker {
+  display: none;
+}
+
+.q::after {
+  content: '＋';
+  color: var(--color-text-sub);
+  flex-shrink: 0;
+}
+
+.qa[open] .q::after {
+  content: '－';
+}
+
+.a {
+  margin: 0;
+  padding: 0 var(--gutter) 24px;
+  font-size: 13px;
+  line-height: 2;
+  color: var(--color-text-sub);
+}
+
+.doc {
+  padding: 24px var(--gutter) 48px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.docH {
+  margin: 0 0 8px;
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: 15px;
+  letter-spacing: 0.08em;
+}
+
+.docP {
+  margin: 0;
+  font-size: 13px;
+  line-height: 2;
+}
+
+.enacted {
+  margin: 16px 0 0;
+  font-size: 12px;
+  color: var(--color-text-sub);
+  text-align: right;
+}

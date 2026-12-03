@@ -9,6 +9,8 @@ export type Me = {
   email: string
   role: 'user' | 'admin'
   is_demo: boolean
+  /** お知らせをメールでも送るか */
+  email_notify: boolean
 }
 
 export const getMe = (signal?: AbortSignal) => request<Me>('/me', { signal })
@@ -17,7 +19,8 @@ export const getMe = (signal?: AbortSignal) => request<Me>('/me', { signal })
 export const registerMe = (displayName: string) =>
   request<Me>('/me', { method: 'POST', body: { display_name: displayName } })
 
-export const updateMe = (body: { display_name?: string; bio?: string }) => request<Me>('/me', { method: 'PATCH', body })
+export const updateMe = (body: { display_name?: string; bio?: string; email_notify?: boolean }) =>
+  request<Me>('/me', { method: 'PATCH', body })
 
 export function uploadAvatar(file: Blob) {
   const form = new FormData()
