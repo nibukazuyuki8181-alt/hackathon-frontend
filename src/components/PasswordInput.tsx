@@ -1,5 +1,5 @@
 import { useState, type InputHTMLAttributes } from 'react'
-import { texts } from '../texts/ja'
+import { texts } from '../texts'
 import ui from './ui.module.css'
 
 /** パスワードの欄。目のボタンを押すと、入力した文字を見られる */

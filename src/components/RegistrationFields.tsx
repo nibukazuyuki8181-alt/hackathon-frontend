@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
 import type { Registration } from '../api/me'
-import { texts } from '../texts/ja'
+import { texts } from '../texts'
 import ui from './ui.module.css'
 
 const t = texts.register
@@ -33,11 +33,11 @@ export function RegistrationFields({ value, onChange }: { value: Registration; o
           </label>
           <label className={ui.field}>
             {t.familyKana}
-            <input className={ui.input} value={value.family_kana} onChange={set('family_kana')} maxLength={30} placeholder="ヤマダ" />
+            <input className={ui.input} value={value.family_kana} onChange={set('family_kana')} maxLength={30} placeholder={texts.common.kanaFamilyPlaceholder} />
           </label>
           <label className={ui.field}>
             {t.givenKana}
-            <input className={ui.input} value={value.given_kana} onChange={set('given_kana')} maxLength={30} placeholder="タロウ" />
+            <input className={ui.input} value={value.given_kana} onChange={set('given_kana')} maxLength={30} placeholder={texts.common.kanaGivenPlaceholder} />
           </label>
         </div>
         <span className={ui.fieldHint}>{t.nameHint}</span>
@@ -50,6 +50,7 @@ export function RegistrationFields({ value, onChange }: { value: Registration; o
       <label className={ui.checkRow}>
         <input type="checkbox" checked={value.agree_terms} onChange={set('agree_terms')} />
         <span>
+          {t.agreePre}
           <Link to="/legal/terms" target="_blank">
             {texts.legal.terms}
           </Link>

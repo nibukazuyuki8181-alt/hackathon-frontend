@@ -4,11 +4,12 @@
  * API の型は、のちにバックエンドの docs/openapi.yaml から自動生成する。
  */
 import { auth } from '../lib/firebase'
-import { texts } from '../texts/ja'
+import { lang, texts } from '../texts'
+import { apiErrorsEn } from '../texts/apiErrors'
 
 const baseUrl = (import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8080').replace(/\/$/, '')
 
-/** バックエンドが返したエラー。message は画面にそのまま出せる日本語 */
+/** バックエンドが返したエラー。message は画面にそのまま出せる文（表示の言語に合わせる） */
 export class ApiError extends Error {
   readonly status: number
   readonly code: string
@@ -49,7 +50,10 @@ export async function request<T>(path: string, { method = 'GET', body, signal }:
 
   if (!res.ok) {
     const data = (await res.json().catch(() => null)) as { code?: string; message?: string } | null
-    throw new ApiError(res.status, data?.code ?? 'unknown', data?.message ?? texts.errors.unknown)
+    const code = data?.code ?? 'unknown'
+    // サーバーの文は日本語なので、英語のときは code から英語の文を引く
+    const message = lang === 'en' ? (apiErrorsEn[code] ?? texts.errors.unknown) : (data?.message ?? texts.errors.unknown)
+    throw new ApiError(res.status, code, message)
   }
   if (res.status === 204) return undefined as T
   return (await res.json()) as T

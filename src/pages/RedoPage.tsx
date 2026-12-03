@@ -6,7 +6,7 @@ import { AgentLoading } from '../components/agent/Agent'
 import { AppHeader, BottomAction, Empty, SectionBand } from '../components/ui'
 import ui from '../components/ui.module.css'
 import { yen } from '../lib/format'
-import { texts } from '../texts/ja'
+import { texts } from '../texts'
 
 const t = texts.redo
 

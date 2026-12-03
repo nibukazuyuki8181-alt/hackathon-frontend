@@ -2,7 +2,7 @@
  * 画面の文言。言い回しの変更はこのファイルだけで済むようにする（UIの原則）。
  * 「AI」「エージェント」という言葉は使わない。
  */
-export const texts = {
+export const ja = {
   serviceName: 'wanted',
   tagline: '出品した商品が、自分で買い手を探して金額を相談します',
 
@@ -52,6 +52,7 @@ export const texts = {
     nameHint: '氏名・生年月日は、取引の相手には見えません。本人確認や、困ったときの問い合わせに使います',
     birth: '生年月日',
     birthHint: '未成年の方は、保護者の同意を得てから登録してください',
+    agreePre: '',
     and: 'と',
     agree: 'に同意する（必須）',
     emailNotify: '取引のお知らせをメールでも受け取る',
@@ -689,6 +690,14 @@ export const texts = {
     textNormal: '標準',
     textLarge: '大きめ',
     deviceNote: 'この端末だけに保存されます。',
+    notifySection: '通知',
+    listingSection: '出品と探しもの',
+    screenSection: '画面表示',
+    languageSection: '言語',
+    language: '表示の言語',
+    languageNote: '切り替えると、画面を読み直します。この端末だけに保存されます。商品の情報や交渉の文、カテゴリの名前は日本語のままです。',
+    notifyLang: '通知の言語',
+    notifyLangNote: 'お知らせのメールの言語です。アカウントに保存されます。',
   },
 
   help: {
@@ -1047,6 +1056,11 @@ export const texts = {
     comingSoon: 'この画面は準備中です',
     back: '戻る',
     yen: '円',
+    mainMenu: 'メインメニュー',
+    countSuffix: (n: number) => `（${n}件）`,
+    removeOf: (what: string, action: string) => `${what}の${action}`,
+    kanaFamilyPlaceholder: 'ヤマダ',
+    kanaGivenPlaceholder: 'タロウ',
   },
 
   errors: {

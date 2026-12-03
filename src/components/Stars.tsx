@@ -1,4 +1,4 @@
-import { texts } from '../texts/ja'
+import { texts } from '../texts'
 
 const t = texts.rating
 

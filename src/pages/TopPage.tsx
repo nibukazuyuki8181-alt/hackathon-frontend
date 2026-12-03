@@ -4,7 +4,7 @@ import { AgentPath } from '../components/agent/Agent'
 import { HowDiagram, StepIcon } from '../components/HowTo'
 import { Logo } from '../components/Logo'
 import ui from '../components/ui.module.css'
-import { texts } from '../texts/ja'
+import { texts } from '../texts'
 import styles from './TopPage.module.css'
 
 const t = texts.top

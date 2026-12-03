@@ -14,7 +14,7 @@ import { Agent, AgentLoading, AgentSays } from '../components/agent/Agent'
 import { BellIcon, ChecklistIcon } from '../components/icons'
 import { Logo } from '../components/Logo'
 import { Empty } from '../components/ui'
-import { texts } from '../texts/ja'
+import { texts } from '../texts'
 import styles from './HomePage.module.css'
 
 const t = texts.home
@@ -140,7 +140,7 @@ export function HomePage() {
           <Logo height={18} />
         </span>
         <span className={styles.headerIcons}>
-          <Link to="/todos" className={styles.bell} aria-label={todoCount > 0 ? texts.todos.title + `（${todoCount}件）` : texts.todos.title}>
+          <Link to="/todos" className={styles.bell} aria-label={todoCount > 0 ? texts.todos.title + texts.common.countSuffix(todoCount) : texts.todos.title}>
             <ChecklistIcon size={20} />
             {todoCount > 0 && <span aria-hidden="true" className={styles.dot} />}
           </Link>

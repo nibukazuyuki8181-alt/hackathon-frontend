@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { texts } from '../texts/ja'
+import { texts } from '../texts'
 import styles from './PhotoGallery.module.css'
 
 const t = texts.gallery

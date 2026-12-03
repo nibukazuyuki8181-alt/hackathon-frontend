@@ -1,4 +1,4 @@
-import { texts } from '../texts/ja'
+import { texts } from '../texts'
 import { Agent } from './agent/Agent'
 import styles from './HowTo.module.css'
 

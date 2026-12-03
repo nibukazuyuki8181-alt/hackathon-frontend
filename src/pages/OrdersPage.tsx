@@ -5,7 +5,7 @@ import { AgentLoading } from '../components/agent/Agent'
 import { AppHeader, Empty } from '../components/ui'
 import ui from '../components/ui.module.css'
 import { yen } from '../lib/format'
-import { texts } from '../texts/ja'
+import { texts } from '../texts'
 import styles from './OrdersPage.module.css'
 
 type Tab = 'bought' | 'sold'

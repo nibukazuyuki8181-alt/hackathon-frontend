@@ -8,7 +8,7 @@ import { yen } from '../lib/format'
 import { usePolling } from '../lib/usePolling'
 import { useConversationFor } from '../lib/useConversationFor'
 import { PhotoGallery } from '../components/PhotoGallery'
-import { texts } from '../texts/ja'
+import { locale, texts } from '../texts'
 
 const t = texts.negotiation
 
@@ -85,7 +85,7 @@ export function NegotiationPage() {
             </span>
             <span style={{ fontFamily: 'var(--font-serif)', fontSize: 28, letterSpacing: '0.06em' }}>{yen(n.agreed_price)}</span>
             {n.expires_at && n.status === 'agreed' && (
-              <span className={ui.note}>{t.deadline(new Date(n.expires_at).toLocaleString('ja-JP', { month: 'numeric', day: 'numeric', hour: 'numeric', minute: '2-digit' }))}</span>
+              <span className={ui.note}>{t.deadline(new Date(n.expires_at).toLocaleString(locale, { month: 'numeric', day: 'numeric', hour: 'numeric', minute: '2-digit' }))}</span>
             )}
           </div>
         ) : (

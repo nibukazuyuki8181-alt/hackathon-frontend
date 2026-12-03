@@ -1,5 +1,5 @@
 import type { ImageKind } from '../api/items'
-import { texts } from '../texts/ja'
+import { texts } from '../texts'
 import { CameraIcon } from './icons'
 import styles from './PhotoSlots.module.css'
 
@@ -42,7 +42,7 @@ export function PhotoSlots({
                     <button
                       type="button"
                       className={styles.remove}
-                      aria-label={`${label}の${t.photoRemove}`}
+                      aria-label={texts.common.removeOf(label, t.photoRemove)}
                       onClick={() => onRemove(p.localId)}
                     >
                       ×

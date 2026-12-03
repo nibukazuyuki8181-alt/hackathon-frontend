@@ -5,7 +5,7 @@ import { getConversation, listMessages, sendMessage, type ChatMessage, type Conv
 import { AppHeader, BottomAction, Empty } from '../components/ui'
 import ui from '../components/ui.module.css'
 import { usePolling } from '../lib/usePolling'
-import { texts } from '../texts/ja'
+import { locale, texts } from '../texts'
 
 const t = texts.messages
 
@@ -90,7 +90,7 @@ export function ChatPage() {
               {m.body}
             </span>
             <span style={{ fontSize: 9, color: 'var(--color-text-faint)' }}>
-              {new Date(m.created_at).toLocaleString('ja-JP', { month: 'numeric', day: 'numeric', hour: 'numeric', minute: '2-digit' })}
+              {new Date(m.created_at).toLocaleString(locale, { month: 'numeric', day: 'numeric', hour: 'numeric', minute: '2-digit' })}
             </span>
           </li>
         ))}

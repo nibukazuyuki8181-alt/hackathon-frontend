@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router'
-import { texts } from '../texts/ja'
+import { texts } from '../texts'
 import styles from './ui.module.css'
 
 /** 画面上部の見出し。中央にタイトル、左に戻る、右に任意の操作 */

@@ -2,7 +2,7 @@ import { useAuth, useMe } from '../auth/AuthContext'
 import { Avatar } from '../components/Avatar'
 import { RatingSummary } from '../components/Stars'
 import { AppHeader, Row, SectionBand } from '../components/ui'
-import { texts } from '../texts/ja'
+import { texts } from '../texts'
 
 const t = texts.mypage
 const s = texts.settings

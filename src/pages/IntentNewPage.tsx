@@ -9,7 +9,7 @@ import { CategorySelect } from '../components/CategorySelect'
 import ui from '../components/ui.module.css'
 import { criterionText } from '../lib/intent'
 import { getPrefs } from '../lib/prefs'
-import { texts } from '../texts/ja'
+import { texts } from '../texts'
 
 const t = texts.intents
 const CONDITIONS = Object.keys(texts.conditions) as Condition[]

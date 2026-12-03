@@ -4,7 +4,7 @@ import { Avatar } from '../components/Avatar'
 import { RatingSummary } from '../components/Stars'
 import { AppHeader } from '../components/ui'
 import ui from '../components/ui.module.css'
-import { texts } from '../texts/ja'
+import { texts } from '../texts'
 import styles from './ProfilePage.module.css'
 
 const t = texts.profile
