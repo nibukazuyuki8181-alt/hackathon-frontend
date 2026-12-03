@@ -185,7 +185,7 @@ export function ItemDetailPage() {
               <span>{t.acceptOffers}</span>
               <input
                 type="checkbox"
-                className={styles.toggle}
+                className={ui.toggle}
                 checked={item.accept_offers}
                 disabled={busy}
                 onChange={(e) => void save({ accept_offers: e.target.checked })}
