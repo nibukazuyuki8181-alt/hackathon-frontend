@@ -42,7 +42,7 @@ export function MyPage() {
       <Row label={texts.guide.title} to="/guide/sell" />
       <Row label={s.help} to="/help" />
       <Row label={s.legal} to="/legal" />
-      <Row label={t.logout} onClick={() => void logout()} />
+      <Row label={t.logout} onClick={() => window.confirm(t.logoutConfirm) && void logout()} />
     </>
   )
 }

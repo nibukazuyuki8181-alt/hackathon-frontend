@@ -58,7 +58,7 @@ export function LoginPage() {
           <button className={ui.button} disabled={busy}>
             {t.signupSubmit}
           </button>
-          <button type="button" className={styles.linkButton} onClick={() => void a.logout()}>
+          <button type="button" className={styles.linkButton} onClick={() => window.confirm(texts.mypage.logoutConfirm) && void a.logout()}>
             {texts.mypage.logout}
           </button>
         </form>
