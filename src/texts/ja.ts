@@ -322,6 +322,7 @@ export const ja = {
 
   /** 項目のキーの表示名（バックエンドのカテゴリの attribute_keys と対応） */
   attributes: {
+    pse_mark: 'PSE マーク',
     brand: 'ブランド',
     model: '型番',
     max_output_w: '最大出力(W)',

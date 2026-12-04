@@ -320,6 +320,7 @@ export const en: Widen<typeof ja> = {
   },
 
   attributes: {
+    pse_mark: 'PSE mark',
     brand: 'Brand',
     model: 'Model number',
     max_output_w: 'Max output (W)',
