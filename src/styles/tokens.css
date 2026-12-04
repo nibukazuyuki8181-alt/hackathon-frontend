@@ -1,29 +1,54 @@
 /*
- * デザイントークン。色・余白・書体はここだけで決める（docs/変更が効く構成.md）。
- * 見た目は UI案の「D4」（05_UI/UIの原則.md）: 白い地、黒の細い線、明朝の見出しと端正なゴシックの本文。
+ * デザイントークン。色・余白・書体・文字の大きさはここだけで決める（docs/変更が効く構成.md）。
+ * 見た目は 12/4 に決めた濃い地の案（05_UI/UIの原則.md「12/4 の決定」）: 濃い地、明るい文字、ゴシックの見出し、角の丸い面。
  */
 :root {
-  --color-bg: #ffffff;          /* 画面の地（白で固定） */
-  --color-surface: #ffffff;     /* 面 */
-  --color-text: #000000;        /* 本文 */
-  --color-text-sub: #555555;    /* 補足 */
-  --color-text-faint: #888888;  /* さらに控えめな文字（タブの名前など） */
-  --color-line: #e6e6e6;        /* 細い区切り線 */
-  --color-line-strong: #000000; /* はっきりした線・枠 */
-  --color-primary: #000000;     /* 主な操作ボタン */
-  --color-primary-hover: #333333;
-  --color-on-primary: #ffffff;
-  --color-danger: #b3261e;      /* 注意・未入力 */
-  --color-success: #000000;     /* 完了（色ではなく文で伝える） */
-  --color-eye: #3dbe8b;         /* キャラクターの目（ロゴの緑） */
+  --color-bg: #262624;          /* 画面の地 */
+  --color-surface: #30302e;     /* 面（カード・入力欄） */
+  --color-surface-low: #2e2e2c; /* 入力の枠の中 */
+  --color-thumb: #3a3a37;       /* 写真が入る前の四角 */
+  --color-text: #f2f0ea;        /* 本文 */
+  --color-text-soft: #d6d3cb;   /* 少し控えめな本文 */
+  --color-text-sub: #b5b2aa;    /* 補足 */
+  --color-text-faint: #9e9b93;  /* さらに控えめな文字（地の上で 4.5:1 以上） */
+  --color-line: #3d3c39;        /* 細い区切り線 */
+  --color-line-strong: #4a4945; /* 枠 */
+  --color-outline: #5a5954;     /* 押せる枠（線だけのボタンなど） */
+  --color-primary: #f2f0ea;     /* 主な操作ボタン（明るい地に暗い文字） */
+  --color-primary-hover: #ffffff;
+  --color-on-primary: #262624;
+  --color-accent: #5eeeb0;      /* 緑（キャラクターの目・進んだこと・オンの印） */
+  --color-accent-soft: rgba(94, 238, 176, 0.15);
+  --color-danger: #ff9a8f;      /* 赤（注意・未確認・取り消し） */
+  --color-danger-line: #6b4a45;
+  --color-success: #5eeeb0;
+  --color-eye: #5eeeb0;
+  --color-focus: #5eeeb0;       /* フォーカスの輪郭（濃い地でも見える色） */
 
-  --radius: 0px;
-  --row-height: 56px;
-  --button-height: 56px;
-  --gutter: 24px;               /* 左右の余白（スマホ） */
+  --radius: 12px;               /* 入力欄 */
+  --radius-card: 16px;          /* カード */
+  --radius-pill: 999px;         /* ボタン */
+  --row-height: 52px;
+  --button-height: 52px;
+  --gutter: 20px;               /* 左右の余白（スマホ） */
   --tap-min: 44px;              /* 押せる場所の最小サイズ（PCでも小さくしない） */
-  --tracking: 0.08em;           /* 本文の字間 */
-  --tracking-wide: 0.2em;       /* ボタン・見出しの字間 */
+  --tracking: 0;                /* 本文の字間 */
+  --tracking-wide: 0.06em;      /* ボタンの字間 */
+
+  /* 文字の大きさ。いちばん小さい文字は 12px（タブの名前と小さな印だけ 11px） */
+  --fs-micro: 11px;
+  --fs-xs: 12px;
+  --fs-sm: 13px;
+  --fs-base: 14px;
+  --fs-md: 15px;
+  --fs-lg: 17px;
+  --fs-xl: 20px;
+  --fs-2xl: 24px;
+  --fs-3xl: 28px;
+  --fs-price: 32px;
+  --fw-normal: 400;
+  --fw-medium: 500;
+  --fw-bold: 700;
 
   /*
    * 画面サイズへの対応（05_UI/UIの原則.md「画面サイズへの対応」）
@@ -32,16 +57,17 @@
    */
   --content-max: 640px;         /* タブレット以上での本文の最大幅 */
   --content-max-wide: 720px;    /* PCでの本文の最大幅 */
+  --chat-max: 640px;            /* 対話の読みやすい幅 */
   --form-max: 560px;            /* 入力フォームの最大幅（PCでも1列） */
   --side-nav-width: 220px;      /* PCの左メニューの幅 */
   --safe-bottom: env(safe-area-inset-bottom, 0px); /* iPhone の下端の余白 */
+  --tabbar-space: 0px;          /* 下のタブが出ている画面で、その高さ（AppShell が決める） */
 
-  --font-family: 'Zen Kaku Gothic Antique', 'Hiragino Sans', system-ui, sans-serif;
-  --font-serif: 'Noto Serif JP', 'Hiragino Mincho ProN', 'Yu Mincho', serif;
+  --font-family: 'Inter', 'Noto Sans JP', 'Hiragino Sans', system-ui, sans-serif;
 }
 
 @media (min-width: 600px) {
   :root {
-    --gutter: 32px;
+    --gutter: 24px;
   }
 }

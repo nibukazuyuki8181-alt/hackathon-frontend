@@ -1,55 +1,99 @@
 /** 線のアイコン（UI案と同じ形）。色は文字色に合わせる */
 type Props = { size?: number }
 
-const base = (size: number) => ({
+const base = (size: number, width = 1.8) => ({
   width: size,
   height: size,
   viewBox: '0 0 24 24',
   fill: 'none',
   stroke: 'currentColor',
-  strokeWidth: 1.1,
+  strokeWidth: width,
+  strokeLinecap: 'round' as const,
+  strokeLinejoin: 'round' as const,
   'aria-hidden': true,
 })
 
-export const HomeIcon = ({ size = 24 }: Props) => (
-  <svg {...base(size)}>
-    <path d="M3 11l9-8 9 8v9h-6v-6H9v6H3z" />
+export const HomeIcon = ({ size = 22 }: Props) => (
+  <svg {...base(size, 1.7)}>
+    <path d="M4 10.5L12 4l8 6.5V20h-5v-6H9v6H4z" />
   </svg>
 )
 
-export const SearchPlusIcon = ({ size = 24 }: Props) => (
-  <svg {...base(size)}>
-    <circle cx="11" cy="11" r="6" />
-    <path d="M20 20l-4.5-4.5M8.5 11h5M11 8.5v5" />
-  </svg>
-)
-
-export const CameraIcon = ({ size = 24 }: Props) => (
-  <svg {...base(size)}>
-    <path d="M4 8h3l2-3h6l2 3h3v11H4z" />
-    <circle cx="12" cy="13" r="3.5" />
-  </svg>
-)
-
-export const PersonIcon = ({ size = 24 }: Props) => (
-  <svg {...base(size)}>
+export const PersonIcon = ({ size = 22 }: Props) => (
+  <svg {...base(size, 1.7)}>
     <circle cx="12" cy="8" r="4" />
-    <path d="M4 21c1-4 4-6 8-6s7 2 8 6" />
+    <path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" />
   </svg>
 )
 
-export const BellIcon = ({ size = 22 }: Props) => (
-  <svg {...base(size)}>
-    <path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z" />
-    <path d="M10 20a2 2 0 0 0 4 0" />
+/** エージェントのタブ（キャラクターの輪郭） */
+export const AgentTabIcon = ({ size = 22 }: Props) => (
+  <svg width={size} height={size} viewBox="0 0 56 56" fill="none" stroke="currentColor" strokeWidth={3.5} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <circle cx="28" cy="6" r="3" />
+    <path d="M28 9v6" />
+    <path d="M46 51V33a18 18 0 1 0-18 18z" />
+    <rect x="16.5" y="26" width="23" height="14" rx="7" />
   </svg>
 )
 
-/** やることリスト（チェックマーク） */
-/** やることリスト: 黒い枠の中（白）にチェック */
-export const ChecklistIcon = ({ size = 24 }: Props) => (
+export const BackIcon = ({ size = 22 }: Props) => (
   <svg {...base(size)}>
-    <rect x="3.5" y="3.5" width="17" height="17" rx="1.5" fill="#fff" />
-    <path d="M7.5 12.5l3 3 6-7" />
+    <path d="M15 6l-6 6 6 6" />
+  </svg>
+)
+
+export const CameraIcon = ({ size = 20 }: Props) => (
+  <svg {...base(size, 1.6)}>
+    <rect x="3.5" y="6" width="17" height="13" rx="2" />
+    <path d="M9 6l1.5-2h3L15 6" />
+    <circle cx="12" cy="12.5" r="3" />
+  </svg>
+)
+
+export const SearchIcon = ({ size = 17 }: Props) => (
+  <svg {...base(size)}>
+    <circle cx="11" cy="11" r="6.5" />
+    <path d="M20 20l-4.2-4.2" />
+  </svg>
+)
+
+/** 商品を売る（枠の中の商品を読み取る形） */
+export const ScanIcon = ({ size = 17 }: Props) => (
+  <svg {...base(size)}>
+    <path d="M4 8V5h3M17 5h3v3M20 16v3h-3M7 19H4v-3" />
+    <path d="M8 12h8" />
+  </svg>
+)
+
+/** 送る（上向きの矢印） */
+export const SendIcon = ({ size = 18 }: Props) => (
+  <svg {...base(size, 2.2)}>
+    <path d="M12 19V5" />
+    <path d="M6 11l6-6 6 6" />
+  </svg>
+)
+
+export const PlusIcon = ({ size = 22 }: Props) => (
+  <svg {...base(size)}>
+    <path d="M12 5v14M5 12h14" />
+  </svg>
+)
+
+export const CloseIcon = ({ size = 14 }: Props) => (
+  <svg {...base(size, 2)}>
+    <path d="M6 6l12 12M18 6L6 18" />
+  </svg>
+)
+
+export const CheckIcon = ({ size = 40 }: Props) => (
+  <svg {...base(size, 2.2)}>
+    <path d="M5 12.5l4.5 4.5L19 7.5" />
+  </svg>
+)
+
+export const AlertIcon = ({ size = 18 }: Props) => (
+  <svg {...base(size)}>
+    <circle cx="12" cy="12" r="9" />
+    <path d="M12 7.5v5.5M12 16.5v.5" />
   </svg>
 )

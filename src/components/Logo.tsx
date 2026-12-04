@@ -5,10 +5,7 @@ type Props = {
   height?: number
 }
 
-/**
- * サービスのロゴ（public/logo.png、白い背景用の黒い文字）。
- * 暗い背景用の白い文字は public/logo-white.png。ダークモード（発展A3）を作るときに切り替える。
- */
-export function Logo({ height = 28 }: Props) {
-  return <img src="/logo.png" alt={texts.serviceName} height={height} style={{ height, width: 'auto' }} />
+/** サービスのロゴ。濃い地に置くので、白い文字の版（public/logo-white.png）を使う */
+export function Logo({ height = 24 }: Props) {
+  return <img src="/logo-white.png" alt={texts.serviceName} width={Math.round((height * 1020) / 254)} height={height} style={{ height, width: 'auto' }} />
 }
