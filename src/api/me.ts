@@ -1,4 +1,5 @@
 import { request } from './client'
+import type { ReceivedRating } from './negotiations'
 
 /** docs/openapi.yaml の Me */
 export type Me = {
@@ -13,6 +14,9 @@ export type Me = {
   email_notify: boolean
   /** お知らせのメールの言語 */
   notify_lang: 'ja' | 'en'
+  /** 自分が受けた評価の平均（0件なら null）と件数 */
+  rating_avg?: number | null
+  rating_count?: number
   /** 本人の情報（本人にだけ返る。取引の相手には見えない） */
   family_name: string
   given_name: string
@@ -28,6 +32,12 @@ export type Personal = { family_name: string; given_name: string; family_kana: s
 
 /** 会員登録の入力 */
 export type Registration = Personal & { display_name: string; agree_terms: boolean; email_notify: boolean }
+
+/** 自分がもらった公開済みの評価（新しい順、最大50件） */
+export async function getMyRatings(): Promise<ReceivedRating[]> {
+  const r = await request<ReceivedRating[] | { ratings: ReceivedRating[] } | undefined>('/me/ratings')
+  return Array.isArray(r) ? r : (r?.ratings ?? [])
+}
 
 export const getMe = (signal?: AbortSignal) => request<Me>('/me', { signal })
 

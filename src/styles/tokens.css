@@ -61,7 +61,7 @@
   --form-max: 560px;            /* 入力フォームの最大幅（PCでも1列） */
   --side-nav-width: 220px;      /* PCの左メニューの幅 */
   --safe-bottom: env(safe-area-inset-bottom, 0px); /* iPhone の下端の余白 */
-  --tabbar-space: 0px;          /* 下のタブが出ている画面で、その高さ（AppShell が決める） */
+  --safe-top: env(safe-area-inset-top, 0px);       /* iPhone の上端（ステータスバー）の余白 */
 
   --font-family: 'Inter', 'Noto Sans JP', 'Hiragino Sans', system-ui, sans-serif;
 }

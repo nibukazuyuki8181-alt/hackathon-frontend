@@ -117,7 +117,7 @@
 
 .composer {
   position: sticky;
-  bottom: var(--tabbar-space);
+  bottom: 0;
   z-index: 4;
   margin-top: auto;
   display: flex;

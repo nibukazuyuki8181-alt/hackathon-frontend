@@ -97,3 +97,19 @@ export const AlertIcon = ({ size = 18 }: Props) => (
     <path d="M12 7.5v5.5M12 16.5v.5" />
   </svg>
 )
+
+/** やることリスト（枠の中のチェック） */
+export const ChecklistIcon = ({ size = 22 }: Props) => (
+  <svg {...base(size, 1.7)}>
+    <rect x="4" y="4" width="16" height="16" rx="3" />
+    <path d="M8 12.5l2.8 2.8L16 9.5" />
+  </svg>
+)
+
+/** お知らせ（ベル） */
+export const BellIcon = ({ size = 22 }: Props) => (
+  <svg {...base(size, 1.7)}>
+    <path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15z" />
+    <path d="M10 20.5a2 2 0 0 0 4 0" />
+  </svg>
+)

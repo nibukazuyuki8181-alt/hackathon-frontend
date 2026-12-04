@@ -45,6 +45,12 @@ export type Trade = {
   /** 発送の期限（購入の確定から7日）。過ぎると、購入者の取り消しは相手の同意なしで成立する */
   ship_deadline?: string | null
   cancel_reason_code?: CancelReasonCode | ''
+  /** 自分が付けた評価（まだなら null） */
+  my_rating?: { stars: number; comment: string } | null
+  /** この取引で相手が自分に付けた評価。公開前（お互いが評価し終える前・受け取りから14日たつ前）や未評価なら null */
+  partner_rating?: { stars: number; comment: string } | null
+  /** 評価できる（取引が終わっていて、まだ自分が評価していない） */
+  can_rate?: boolean
   payment_status?: 'paid' | 'refunded'
   paid_at?: string | null
   refunded_at?: string | null
@@ -57,6 +63,9 @@ export const receiveOrder = (id: number) => request<void>(`/orders/${id}/receive
 export const requestCancel = (id: number, reasonCode: CancelReasonCode, reason: string) =>
   request<void>(`/orders/${id}/cancel-request`, { method: 'POST', body: { reason_code: reasonCode, reason } })
 export const respondCancel = (id: number, approve: boolean) => request<void>(`/orders/${id}/cancel-respond`, { method: 'POST', body: { approve } })
+
+/** 取引の相手を評価する（取引が終わったあと、1人1回） */
+export const rateOrder = (id: number, stars: number, comment: string) => request<void>(`/orders/${id}/rating`, { method: 'POST', body: { stars, comment } })
 
 export const getAddress = () => request<{ address: Address | null }>('/me/address')
 export const putAddress = (a: Address) => request<{ address: Address }>('/me/address', { method: 'PUT', body: a })

@@ -4,6 +4,7 @@ import { useAgent } from '../agent/AgentContext'
 import { texts } from '../texts'
 import { AgentTabIcon, HomeIcon, PersonIcon } from './icons'
 import { Logo } from './Logo'
+import { ScrollArea } from './ScrollArea'
 import styles from './AppShell.module.css'
 
 const tabs = [
@@ -12,8 +13,12 @@ const tabs = [
   { to: '/mypage', label: texts.tabs.mypage, icon: PersonIcon },
 ] as const
 
+/** エージェントの状況を数秒ごとに読み直す画面（右上の数と、やることリスト・お知らせに使う） */
+const LIVE = ['/', '/agent', '/mypage', '/todos', '/notifications']
+
 /**
  * ログイン後の画面の外枠。スマホとタブレットでは下のタブ、PCでは左の縦メニュー（同じ3項目）。
+ * 外枠は画面の高さに固定し、本文の領域だけをスクロールさせる（下のタブは外枠の下の段）。
  * 下のタブは、タブの先頭の画面（ホーム・エージェント・マイページ）でだけ出す。
  * 対話や確認などの画面は、上の「戻る」で戻る。
  */
@@ -21,14 +26,14 @@ export function AppShell() {
   const { pathname } = useLocation()
   const isTab = tabs.some((t) => t.to === pathname)
   return (
-    <AgentProvider live={pathname === '/' || pathname === '/agent'}>
+    <AgentProvider live={LIVE.includes(pathname)}>
       <div className={styles.shell} data-tabs={isTab}>
-        <Nav />
-        <main className={styles.main}>
-          <div className={styles.content}>
+        <ScrollArea>
+          <main className={styles.content}>
             <Outlet />
-          </div>
-        </main>
+          </main>
+        </ScrollArea>
+        <Nav />
       </div>
     </AgentProvider>
   )

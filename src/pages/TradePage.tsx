@@ -1,10 +1,11 @@
 import { useState, type FormEvent, type ReactNode } from 'react'
-import { useParams } from 'react-router'
+import { useParams, useSearchParams } from 'react-router'
 import { useAgent } from '../agent/AgentContext'
 import { shipOrder } from '../api/negotiations'
 import { getTrade, receiveOrder, requestCancel, respondCancel, type CancelReasonCode, type Trade } from '../api/trade'
 import { AgentLoading } from '../components/agent/Agent'
 import { ReportProblem } from '../components/ReportProblem'
+import { RatingForm, RatingSummary, Stars } from '../components/Stars'
 import { AppHeader, BottomAction, ErrorState, InlineNotice, Row, Thumb, TradeProgress } from '../components/ui'
 import { useConfirm } from '../components/useConfirm'
 import ui from '../components/ui.module.css'
@@ -30,6 +31,9 @@ export function TradePage() {
   const res = useResource(() => getTrade(Number(id)), [id], { pollMs: 15000 })
   const [mode, setMode] = useState<'main' | 'cancel'>('main')
   const [copied, setCopied] = useState(false)
+  // 評価の入力を開いているか。やることリストの「評価する」から来たとき（?rate=1）は、はじめから開く
+  const [params] = useSearchParams()
+  const [rating, setRating] = useState(params.get('rate') === '1')
   // 発送の期限を過ぎているかは、画面を開いた時刻で見る
   const [openedAt] = useState(() => Date.now())
   const { busy, error, run } = useAction()
@@ -199,10 +203,53 @@ export function TradePage() {
         {trade.stage === 'delivered' && (
           <div className={ui.card} role="status" style={{ fontSize: 14 }}>
             {t.done}
+            {trade.my_rating && (
+              <span>
+                {texts.rating.mine}
+                {texts.common.gap}
+                <Stars value={trade.my_rating.stars} size={16} />
+              </span>
+            )}
+            {trade.partner_rating ? (
+              <span>
+                {texts.rating.fromPartner}
+                {texts.common.gap}
+                <Stars value={trade.partner_rating.stars} size={16} />
+                {trade.partner_rating.comment && <span style={{ display: 'block', whiteSpace: 'pre-wrap' }}>「{trade.partner_rating.comment}」</span>}
+              </span>
+            ) : (
+              // 項目がまだ返ってこないバックエンドでは、何も出さない
+              trade.partner_rating === null && <span className={ui.note}>{texts.rating.pendingPartner}</span>
+            )}
           </div>
         )}
+        {trade.stage === 'delivered' && trade.can_rate && !trade.my_rating && (rating ? (
+          <RatingForm
+            orderId={trade.id}
+            onLater={() => setRating(false)}
+            onDone={() => {
+              setRating(false)
+              void res.reload()
+              void agent.reload()
+            }}
+          />
+        ) : (
+          <button type="button" className={ui.button} onClick={() => setRating(true)}>
+            {texts.rating.open}
+          </button>
+        ))}
       </section>
 
+      <Row
+        label={
+          <>
+            <span className={ui.rowSub}>{texts.rating.partner(trade.role)}</span>
+            {texts.common.gap}
+            {tr(trade.partner.display_name)}
+          </>
+        }
+        value={<RatingSummary avg={trade.partner.rating_avg} count={trade.partner.rating_count} />}
+      />
       {trade.conversation_id > 0 && <Row label={t.messageTo(trade.role)} to={`/messages/${trade.conversation_id}`} />}
       <details className={ui.details} style={{ margin: '0 var(--gutter)', borderBottom: '1px solid var(--color-line)' }}>
         <summary style={{ color: 'var(--color-text)', minHeight: 52, fontSize: 15 }}>{t.info}</summary>
@@ -237,7 +284,15 @@ export function TradePage() {
             </button>
           )}
           {toReceive && !pending && (
-            <button type="button" className={ui.button} disabled={busy} onClick={() => void act(() => receiveOrder(trade.id), { message: t.receiveConfirm, ok: t.receive })}>
+            <button
+              type="button"
+              className={ui.button}
+              disabled={busy}
+              onClick={() =>
+                // 受け取ったら、そのまま相手の評価の入力を出す（「あとで」なら、やることリストに残る）
+                void act(() => receiveOrder(trade.id), { message: t.receiveConfirm, ok: t.receive }).then((ok) => ok && setRating(true))
+              }
+            >
               {t.receive}
             </button>
           )}

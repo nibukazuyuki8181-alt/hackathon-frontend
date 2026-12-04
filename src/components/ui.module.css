@@ -285,10 +285,10 @@ div.row {
   color: var(--color-danger);
 }
 
-/* 画面の下端に置く主ボタンの台（1画面1つ）。下のタブが出ている画面では、その上に止まる */
+/* 画面の下端に置く主ボタンの台（1画面1つ）。本文の領域の下端に止まる */
 .bottomAction {
   position: sticky;
-  bottom: var(--tabbar-space);
+  bottom: 0;
   z-index: 4;
   margin-top: auto;
   display: flex;

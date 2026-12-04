@@ -1,8 +1,11 @@
 import { useState } from 'react'
+import { Link } from 'react-router'
 import { errorMessage } from '../api/client'
 import { updateMe } from '../api/me'
 import { useAuth, useMe } from '../auth/AuthContext'
 import { Avatar } from '../components/Avatar'
+import { RatingSummary } from '../components/Stars'
+import { TopBar } from '../components/TopIcons'
 import { Row, Switch } from '../components/ui'
 import { useConfirm } from '../components/useConfirm'
 import ui from '../components/ui.module.css'
@@ -42,8 +45,10 @@ export function MyPage() {
 
   return (
     <div className={ui.page}>
-      <h1 className={ui.visuallyHidden}>{t.title}</h1>
-      <section style={{ display: 'flex', alignItems: 'center', gap: 16, padding: '28px var(--gutter) 12px' }}>
+      <TopBar>
+        <h1 style={{ margin: 0, fontSize: 24, fontWeight: 700, lineHeight: 1.4 }}>{t.title}</h1>
+      </TopBar>
+      <section style={{ display: 'flex', alignItems: 'center', gap: 16, padding: '20px var(--gutter) 12px' }}>
         <Avatar url={me.avatar_url} size={56} name={me.display_name} />
         <div style={{ minWidth: 0 }}>
           <div style={{ fontSize: 20, fontWeight: 700, lineHeight: 1.4 }}>
@@ -54,9 +59,11 @@ export function MyPage() {
               </span>
             )}
           </div>
-          <div className={ui.note} style={{ marginTop: 2 }}>
-            {me.email}
-          </div>
+          <Link to="/mypage/ratings" className={ui.note} style={{ display: 'inline-flex', alignItems: 'center', minHeight: 44, marginBlock: -8 }} aria-label={texts.rating.receivedTitle}>
+            <RatingSummary avg={me.rating_avg} count={me.rating_count} />
+            {texts.common.gap}›
+          </Link>
+          <div className={ui.note}>{me.email}</div>
         </div>
       </section>
 

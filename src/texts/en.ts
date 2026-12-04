@@ -95,14 +95,14 @@ export const en: Widen<typeof ja> = {
         { title: 'Set your "sell at or above" price', body: 'Neither the other person nor their side of the negotiation can see it. You list the item agreeing that it sells without your confirmation once a buyer is found at or above this price.' },
         { title: 'Your item goes out to find a buyer', body: "When it matches someone's want, your item negotiates the price for you. It keeps going while the app is closed." },
         { title: 'Check and sell', body: 'Once the price is settled and the buyer purchases, the item is sold. You get a notice and can check it in the Agent tab.' },
-        { title: 'Ship it', body: 'Check the address, ship the item and tap "Shipped". The trade ends when the buyer receives it.' },
+        { title: 'Ship it and rate', body: 'Check the address, ship the item and tap "Shipped". When the buyer receives it the trade ends, and you rate your partner with stars.' },
       ],
       buy: [
         { title: 'Write what you want', body: 'Write something like "a charger that can power a laptop" or "a novel with a happy ending for a 13-year-old" and it becomes search conditions you can check and fix.' },
         { title: 'Set your "buy at or below" price', body: 'Neither the other person nor their side of the negotiation can see it. You will never pay more than this.' },
         { title: 'Your want goes out to find an item', body: 'When a matching item is listed, it negotiates the price for you. No browsing lists, no waiting for price drops.' },
         { title: 'Check and buy', body: 'Check the photos, the details and the settled price, then purchase. You can message the seller with questions before buying.' },
-        { title: 'Receive it', body: 'You are notified when it ships. When it arrives, tap "Received" and the trade ends.' },
+        { title: 'Receive it and rate', body: 'You are notified when it ships. When it arrives, tap "Received" and rate your partner with stars.' },
       ],
     },
     howMore: 'A fuller guide is available from My page after you log in.',
@@ -117,16 +117,6 @@ export const en: Widen<typeof ja> = {
     send: 'Send',
     want: 'Look for something',
     sell: 'Sell an item',
-    needConfirm: 'Needs your attention',
-    turnTitle: {
-      purchase: (name: string) => `A price is settled for ${name}`,
-      ship: (name: string) => `${name} sold. Please ship it`,
-      receive: (name: string) => `${name} has shipped`,
-      cancel_respond: (name: string) => `A cancellation was requested for ${name}`,
-      set_price: (name: string) => `Set a price for ${name}`,
-      request: (name: string) => `${name} has a request for you`,
-    } as Record<string, (name: string) => string>,
-    more: (n: number) => `${n} more. See them in the Agent tab`,
   },
 
   agent: {
@@ -134,7 +124,6 @@ export const en: Widen<typeof ja> = {
     name: 'Agent',
     lead: 'Your listings and wants are working on your behalf.',
     side: { buy: 'Buy', sell: 'Sell' },
-    notices: 'Notices',
     noticeTypes: {
       message: { text: () => 'You have a new message', sub: '' },
       agreed: { text: (name: string) => `A price is settled for ${name}`, sub: 'Please complete the purchase.' },
@@ -149,33 +138,80 @@ export const en: Widen<typeof ja> = {
       request: { text: (name: string) => `${name} has a request for you`, sub: '' },
     } as Record<string, { text: (name: string) => string; sub: string }>,
     noticeOther: 'You have a notice',
-    closeNotice: 'Dismiss notice',
     yourTurn: 'Your turn',
     turn: {
-      purchase: { say: 'A price is settled', action: 'Go to purchase' },
-      ship: { say: 'Sold. Please ship it', action: 'Ship' },
-      receive: { say: 'Shipped. Let us know when it arrives', action: 'Confirm receipt' },
-      cancel_respond: { say: 'A cancellation was requested', action: 'See the request' },
-      set_price: { say: 'Set your "sell at or above" price', action: 'Set the price' },
-      request: { say: 'Your item has a request', action: 'See the request' },
-    } as Record<string, { say: string; action: string }>,
-    turnOther: { say: 'Needs your attention', action: 'Open' },
-    deadline: (d: string) => `Until ${d}`,
-    negotiating: 'Negotiating',
-    round: (r: number, max: number) => `Round ${r} / ${max}`,
-    trading: 'In progress',
-    tradingState: {
-      awaiting_shipment: 'Waiting for shipment',
-      awaiting_receipt: 'Waiting for receipt',
-      awaiting_cancel_reply: 'Waiting for a reply to the cancellation',
+      purchase: 'Go to purchase',
+      ship: 'Ship',
+      receive: 'Confirm receipt',
+      cancel_respond: 'Respond to the cancellation',
+      set_price: 'Set the price',
+      rate: 'Rate',
+      request: 'See the request',
     } as Record<string, string>,
-    tradingOther: 'In progress',
-    searching: 'Looking for a match',
+    turnOther: 'Open',
+    deadline: (d: string) => `Until ${d}`,
+    counts: { turn: 'To confirm', progress: 'In progress', searching: 'Looking for a match' },
+    progressLabel: (now: string) => `Progress: ${now}`,
+    allDone: 'All done',
+    steps: {
+      sell: ['Find a buyer', 'Negotiate', 'Await purchase', 'Ship', 'Await receipt'],
+      buy: ['Find an item', 'Negotiate', 'Purchase', 'Await shipment', 'Receive'],
+    },
+    status: {
+      sell: {
+        searching: 'Looking for a buyer',
+        paused: 'The search for a buyer is paused',
+        waitingPurchase: 'A price is settled. Waiting for the buyer to complete the purchase',
+        ship: 'Sold. Please ship it',
+        awaitingShipment: 'Waiting for shipment',
+        awaitingReceipt: 'Shipped. Waiting for the buyer to receive it',
+        setPrice: 'Please set a price',
+        rate: 'The trade is complete. Please rate your partner',
+        request: 'It has a request for you',
+      },
+      buy: {
+        searching: 'Looking for an item',
+        paused: 'The search is paused',
+        purchase: 'A price is settled. Please complete the purchase',
+        awaitingShipment: 'Waiting for shipment',
+        awaitingReceipt: 'Waiting for receipt',
+        receive: 'Shipped. Confirm receipt when it arrives',
+        rate: 'The trade is complete. Please rate your partner',
+        request: 'It has a request for you',
+      },
+      negotiating: (r: number, max: number) => `Negotiating the price (round ${r} / ${max})`,
+      cancelAsked: 'A cancellation has been requested',
+      cancelWaiting: 'Waiting for a reply to the cancellation',
+      other: 'In progress',
+    } as {
+      sell: Record<string, string>
+      buy: Record<string, string>
+      negotiating: (r: number, max: number) => string
+      cancelAsked: string
+      cancelWaiting: string
+      other: string
+    },
     hasRequest: 'Request',
-    paused: 'Paused',
     emptyTitle: 'Nothing is in motion yet',
     emptyBody: 'Register a want or list an item, and your agent starts looking for a match.',
     refreshFailed: "Couldn't load the latest status.",
+  },
+
+  topIcons: {
+    label: 'To-do list, notices and account',
+    todos: (n: number) => (n > 0 ? `To-do list (${n})` : 'To-do list'),
+    notifications: (n: number) => (n > 0 ? `Notices (${n})` : 'Notices'),
+    account: 'Account',
+  },
+
+  todos: {
+    title: 'To-do list',
+    empty: 'Nothing to do right now',
+  },
+
+  notifications: {
+    title: 'Notices',
+    empty: 'No new notices',
   },
 
   want: {
@@ -568,6 +604,30 @@ export const en: Widen<typeof ja> = {
     sold: 'Sold',
   },
 
+  rating: {
+    none: 'No ratings yet',
+    summary: (avg: number, count: number) => `${avg.toFixed(1)} (${count})`,
+    starsLabel: (n: number) => `${Math.round(n * 10) / 10} stars`,
+    choose: 'Rating',
+    lead: 'Please rate your trading partner',
+    note: 'It becomes visible to your partner once you have both rated.',
+    recent: 'Recent ratings',
+    fromPartner: 'Rating from your partner',
+    pendingPartner: "You can see your partner's rating once you have both rated",
+    receivedTitle: 'Ratings received',
+    receivedEmpty: 'No ratings yet',
+    role: { seller: 'As seller', buyer: 'As buyer' } as Record<string, string>,
+    open: 'Rate your partner',
+    mine: 'Your rating',
+    comment: 'Note',
+    commentPlaceholder: 'Thank you!',
+    submit: 'Send rating',
+    later: 'Later',
+    need: 'Please choose a number of stars',
+    partner: (role: 'buyer' | 'seller') => (role === 'buyer' ? 'Seller' : 'Buyer'),
+    partnerRating: (role: 'buyer' | 'seller') => (role === 'buyer' ? "Seller's rating" : "Buyer's rating"),
+  },
+
   profile: {
     title: 'Profile',
     edit: 'Edit profile',
@@ -702,6 +762,7 @@ export const en: Widen<typeof ja> = {
       { h: "If it doesn't arrive or isn't as described", p: 'Before tapping "Received", you can pick a reason and request a cancellation. It takes effect when the other person agrees, with a full refund. Arrange any return by message.' },
       { h: "What can't be sent in messages", p: "Exchanging contact details (phone numbers, email addresses, social media IDs, URLs) and talking about payment outside the app (bank details, money transfer apps) can't be sent. Trades outside the app aren't covered by cancellation or refunds. Your delivery address is passed to the seller automatically after purchase." },
       { h: 'Reporting problems and avoiding a partner', p: 'From "Report a problem" on the message, purchase confirmation and trade screens, you can pick a reason and notify the operator. If you choose "Don\'t trade with this person again", your agent won\'t pick them as a negotiation partner. They won\'t be told.' },
+      { h: 'Ratings', p: "When a trade is complete, each side can rate the other with 1 to 5 stars. The purchase confirmation and trade screens show your partner's average, number of ratings and recent ratings. A rating becomes visible once both sides have rated (or 14 days after receipt), so nobody can look at the other's rating before giving their own." },
       { h: "Words you can't put in a description", p: 'You can\'t state that returns are not accepted even if there is a problem, such as "no returns" or "no claims, no returns".' },
     ] as readonly { h: string; p?: string; list?: readonly string[] }[],
   },
@@ -735,6 +796,10 @@ export const en: Widen<typeof ja> = {
       {
         q: 'Can I cancel after purchasing?',
         a: 'You can request it from "Cancel the trade" on the trade screen. If the other person agrees, the trade is cancelled and the payment is refunded in full.',
+      },
+      {
+        q: 'How do ratings work?',
+        a: 'When a trade is complete, each side can rate the other with 1 to 5 stars (once per trade). The stars and note become visible to the other person, and to people who trade with them later, once both sides have rated (or 14 days after receipt). Until then you cannot see their rating of you. You can see the ratings you have received from My page.',
       },
       {
         q: 'How do payment and shipping work?',
@@ -837,6 +902,7 @@ export const en: Widen<typeof ja> = {
           'When the item arrives, the buyer shall check the contents and confirm receipt. If neither receipt is confirmed nor a cancellation requested within 9 days of the shipment notice, the trade is completed automatically.',
           'Before receipt is confirmed, a User may request cancellation of the trade, giving a reason. When the other party agrees, the cancellation takes effect and the full payment is returned to the buyer. If the item has not been shipped by the shipping deadline, the buyer\'s request takes effect without the seller\'s agreement.',
           'From the time the price is settled, the Users who are parties can exchange messages. In messages, Users must not exchange contact details (phone numbers, email addresses, social media IDs, URLs and the like) or discuss payment outside the Service. Messages containing these cannot be sent.',
+          'After a trade is complete, each User who is a party may rate the other once per trade with 1 to 5 stars and may add an optional note. A rating (stars and note) is published when both parties to the trade have rated, or when 14 days have passed since receipt, and is shown to the rated User and to those about to trade with that User (the name of the User who gave it is not shown). Notes must not contain contact details or discussion of payment outside the Service.',
           'Users can report a problem to the Operator via "Report a problem" and choose not to trade with a particular partner in future. Reports are kept as a record for the Operator to review, but the Operator does not promise individual handling or mediation.',
           'Disputes arising between Users concerning a trade shall be resolved between the parties.',
         ],
@@ -910,7 +976,7 @@ export const en: Widen<typeof ja> = {
           'Personal details: full name, phonetic name, date of birth, the date and time you agreed to the Terms of Service and Privacy Policy, and whether you want email notifications',
           'Listing information: item photos, item name, category, condition, details, description, "sell at this price or more" amount, negotiation style, and drafts',
           'Want information: the text describing what you want, conditions, "buy at this price or less" amount, and negotiation style',
-          'Trade information: matching results, the course of negotiations, purchase records, trade and shipping records, cancellation requests, messages, problem reports and "don\'t trade again" settings',
+          'Trade information: matching results, the course of negotiations, purchase records, trade and shipping records, cancellation requests, messages, ratings (stars and notes), problem reports and "don\'t trade again" settings',
           'Usage records: access times, error logs and other records of operations',
           'Device settings: feature settings and preferences (stored only on your device and not sent to the Operator)',
         ],
@@ -931,7 +997,7 @@ export const en: Widen<typeof ja> = {
       },
       {
         h: '4. Information Shown to the Other Party in a Trade',
-        p: 'The other party in a trade is shown only your nickname, about text, icon, and the details of items and wants that may be made public (item name, condition, details, photos, etc.). Your full name, phonetic name, date of birth, email address, Private Prices ("sell at this price or more" and "buy at this price or less"), the original text of your wants, and anything you passed on when negotiating again are not given to the other party’s screen or to the other side’s AI.',
+        p: 'The other party in a trade is shown only your nickname, about text, icon, the ratings you have received (average, count, and published stars and notes), and the details of items and wants that may be made public (item name, condition, details, photos, etc.). Your full name, phonetic name, date of birth, email address, Private Prices ("sell at this price or more" and "buy at this price or less"), the original text of your wants, and anything you passed on when negotiating again are not given to the other party’s screen or to the other side’s AI.',
       },
       {
         h: '5. Use of External Services (Outsourcing)',
@@ -987,6 +1053,7 @@ export const en: Widen<typeof ja> = {
           'Set your "sell at or above" price (required; hidden from the other person)',
           'On the confirmation screen, agree that it sells without confirmation at or above that price, and list it',
           'When it sells you get a notice. Check the address, ship it and tap "Shipped"',
+          'When the buyer has received it, rate your partner with stars',
         ],
       },
       {
@@ -996,7 +1063,7 @@ export const en: Widen<typeof ja> = {
           'Check the conditions (must have / nice to have) and your "buy at or below" price, then tap "Search with these conditions"',
           'When a matching item is found, your want negotiates the price',
           'When the price is settled, check the photos and details and purchase (within 3 days)',
-          'When it arrives, check the contents and tap "Received"',
+          'When it arrives, check the contents, tap "Received" and rate your partner with stars',
         ],
       },
       {

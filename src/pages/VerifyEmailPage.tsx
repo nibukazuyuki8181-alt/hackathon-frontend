@@ -28,7 +28,7 @@ export function VerifyEmailPage() {
   }
 
   return (
-    <div style={{ maxWidth: 'var(--content-max)', margin: '0 auto', minHeight: '100dvh' }}>
+    <div style={{ width: '100%', maxWidth: 'var(--content-max)', margin: '0 auto' }}>
       <AppHeader title={t.title} />
       <div className={ui.section} style={{ alignItems: 'center', textAlign: 'center', paddingTop: 48 }}>
         <AgentCircle blink />
