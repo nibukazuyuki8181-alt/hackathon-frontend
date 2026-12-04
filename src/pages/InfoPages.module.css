@@ -1,18 +1,22 @@
 .frame {
   max-width: var(--content-max);
   margin: 0 auto;
-  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
   background: var(--color-bg);
 }
 
 .qa {
+  margin: 0 var(--gutter);
   border-bottom: 1px solid var(--color-line);
 }
 
 .q {
   list-style: none;
   cursor: pointer;
-  padding: 20px var(--gutter);
+  padding: 16px 0;
+  min-height: 52px;
   display: flex;
   justify-content: space-between;
   gap: 16px;
@@ -35,9 +39,9 @@
 
 .a {
   margin: 0;
-  padding: 0 var(--gutter) 24px;
-  font-size: 13px;
-  line-height: 2;
+  padding: 0 0 20px;
+  font-size: var(--fs-base);
+  line-height: 1.9;
   color: var(--color-text-sub);
 }
 
@@ -50,29 +54,27 @@
 
 .docH {
   margin: 0 0 8px;
-  font-family: var(--font-serif);
-  font-weight: 400;
+  font-weight: var(--fw-bold);
   font-size: 15px;
-  letter-spacing: 0.08em;
 }
 
 .docP {
   margin: 0;
-  font-size: 13px;
-  line-height: 2;
+  font-size: var(--fs-base);
+  line-height: 1.9;
 }
 
 .enacted {
   margin: 16px 0 0;
-  font-size: 12px;
+  font-size: var(--fs-sm);
   color: var(--color-text-sub);
   text-align: right;
 }
 
 .docLead {
   margin: 0;
-  font-size: 13px;
-  line-height: 2;
+  font-size: var(--fs-base);
+  line-height: 1.9;
   padding-bottom: 8px;
   border-bottom: 1px solid var(--color-line);
 }
@@ -80,48 +82,12 @@
 .docList {
   margin: 8px 0 0;
   padding-left: 1.6em;
-  font-size: 13px;
-  line-height: 2;
+  font-size: var(--fs-base);
+  line-height: 1.9;
 }
 
 .docList li + li {
   margin-top: 4px;
-}
-
-/* 出品ガイドの項目の切り替え（ヘッダーの下に固定） */
-.tabs {
-  position: sticky;
-  top: 64px;
-  z-index: 4;
-  display: flex;
-  gap: 8px;
-  overflow-x: auto;
-  padding: 12px var(--gutter);
-  background: var(--color-bg);
-  border-bottom: 1px solid var(--color-line);
-  scrollbar-width: none;
-}
-
-.tabs::-webkit-scrollbar {
-  display: none;
-}
-
-.tab {
-  flex-shrink: 0;
-  padding: 8px 14px;
-  border: 1px solid var(--color-line);
-  background: var(--color-bg);
-  color: var(--color-text-sub);
-  font: inherit;
-  font-size: 12px;
-  letter-spacing: 0.06em;
-  cursor: pointer;
-}
-
-.tab[aria-current='true'] {
-  border-color: var(--color-line-strong);
-  background: var(--color-primary);
-  color: var(--color-on-primary);
 }
 
 .docSection {
@@ -129,14 +95,14 @@
 }
 
 .toc {
-  border: 1px solid var(--color-line);
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius);
   padding: 12px 16px;
-  font-size: 13px;
+  font-size: var(--fs-base);
 }
 
 .toc summary {
   cursor: pointer;
-  letter-spacing: 0.1em;
 }
 
 .toc ol {
@@ -178,17 +144,15 @@
 }
 
 .accNo {
-  font-family: var(--font-serif);
-  font-size: 12px;
+  font-weight: var(--fw-bold);
+  font-size: var(--fs-sm);
   color: var(--color-text-sub);
-  letter-spacing: 0.08em;
 }
 
 .accTitle {
   flex: 1;
-  font-family: var(--font-serif);
+  font-weight: var(--fw-bold);
   font-size: 16px;
-  letter-spacing: 0.08em;
 }
 
 .accMark {
@@ -212,4 +176,33 @@
   .accMark {
     transition: none;
   }
+}
+
+/* 出品できないものの一覧 */
+.rules {
+  margin: 0;
+  padding: 0 var(--gutter);
+}
+
+.rule {
+  padding: 14px 0;
+  border-bottom: 1px solid var(--color-line);
+}
+
+.rule dt {
+  font-size: var(--fs-md);
+  font-weight: var(--fw-bold);
+}
+
+.rule dd {
+  margin: 4px 0 0;
+  font-size: var(--fs-base);
+  color: var(--color-text-soft);
+}
+
+.rule small {
+  display: block;
+  margin-top: 4px;
+  font-size: var(--fs-xs);
+  color: var(--color-text-sub);
 }

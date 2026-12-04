@@ -1,24 +1,21 @@
 import { useState, type FormEvent } from 'react'
 import { EmailAuthProvider, reauthenticateWithCredential, updatePassword } from 'firebase/auth'
-import { ApiError } from '../api/client'
-import type { NegotiationStyle } from '../api/items'
+import { errorMessage } from '../api/client'
 import { updateMe, type Personal } from '../api/me'
 import { useAuth, useMe } from '../auth/AuthContext'
 import { PasswordInput } from '../components/PasswordInput'
 import { AppHeader, Row, SectionBand } from '../components/ui'
 import ui from '../components/ui.module.css'
 import { auth } from '../lib/firebase'
-import { setPrefs, usePrefs } from '../lib/prefs'
+import { getPrefs, setPrefs } from '../lib/prefs'
 import { texts } from '../texts'
 
 const t = texts.settings
-const STYLES = Object.keys(texts.styles) as NegotiationStyle[]
 const demoEmail = (import.meta.env.VITE_DEMO_EMAIL as string | undefined)?.toLowerCase()
 
-/** アカウント設定: メールアドレス、プロフィール、パスワードの変更、ログアウト */
+/** アカウント: メールアドレス、プロフィール、住所、支払い方法、取引の履歴、本人の情報、パスワードの変更 */
 export function AccountSettingsPage() {
   const me = useMe()
-  const { logout } = useAuth()
   const [current, setCurrent] = useState('')
   const [next, setNext] = useState('')
   const [message, setMessage] = useState('')
@@ -54,18 +51,19 @@ export function AccountSettingsPage() {
 
   return (
     <>
-      <AppHeader title={t.account} back />
-      <div className={ui.section} style={{ gap: 8, paddingTop: 24, borderBottom: '1px solid var(--color-line)' }}>
-        <span className={ui.note} style={{ margin: 0 }}>
-          {t.email}
-        </span>
-        <span style={{ overflowWrap: 'anywhere' }}>{me.email}</span>
+      <AppHeader title={t.account} back backTo="/mypage" />
+      <div className={ui.section} style={{ gap: 4, paddingTop: 24, paddingBottom: 8 }}>
+        <span className={ui.note}>{t.email}</span>
+        <span>{me.email}</span>
       </div>
       <Row label={t.profile} to="/mypage/profile" />
+      <Row label={t.address} to="/mypage/address" />
+      <Row label={t.payment} to="/mypage/payment" />
+      <Row label={t.orders} to="/orders" />
       <PersonalSection />
       <SectionBand>{t.password}</SectionBand>
       {shared ? (
-        <p className={ui.note} style={{ padding: '16px var(--gutter)' }}>
+        <p className={ui.note} style={{ padding: '8px var(--gutter)' }}>
           {t.demoLocked}
         </p>
       ) : (
@@ -88,8 +86,7 @@ export function AccountSettingsPage() {
           </button>
         </form>
       )}
-      <SectionBand>{texts.mypage.account}</SectionBand>
-      <Row label={texts.mypage.logout} onClick={() => window.confirm(texts.mypage.logoutConfirm) && void logout()} />
+      <div style={{ height: 32 }} />
     </>
   )
 }
@@ -116,7 +113,7 @@ function PersonalSection() {
       refresh(await updateMe({ personal: p }))
       setMessage(t.saved)
     } catch (err) {
-      setMessage(err instanceof ApiError ? err.message : texts.errors.unknown)
+      setMessage(errorMessage(err))
     } finally {
       setBusy(false)
     }
@@ -148,11 +145,11 @@ function PersonalSection() {
           {r.birth}
           <input className={ui.input} type="date" value={p.birth_date} onChange={set('birth_date')} min="1900-01-01" autoComplete="bday" />
         </label>
-        <p className={ui.note} style={{ margin: 0 }}>
+        <p className={ui.note}>
           {r.nameHint}
         </p>
         {message && (
-          <p className={ui.note} role="status" style={{ margin: 0 }}>
+          <p className={ui.note} role="status">
             {message}
           </p>
         )}
@@ -164,180 +161,73 @@ function PersonalSection() {
   )
 }
 
-/**
- * アカウントに保存する設定を1つ変える。押した時点で画面を切り替え、保存できなければ元に戻す。
- * メール通知（お知らせ・機能設定）と通知の言語（環境設定）で使う。
- */
-function useMeSetting<K extends 'email_notify' | 'notify_lang'>(key: K) {
-  const me = useMe()
-  const { refresh } = useAuth()
-  const [value, setValue] = useState(me[key])
-  const [message, setMessage] = useState('')
-  const [busy, setBusy] = useState(false)
-  const change = async (next: typeof value) => {
-    const before = value
-    setValue(next)
-    setBusy(true)
-    setMessage('')
-    try {
-      refresh(await updateMe({ [key]: next }))
-      setMessage(t.saved)
-    } catch (err) {
-      setValue(before)
-      setMessage(err instanceof ApiError ? err.message : texts.errors.unknown)
-    } finally {
-      setBusy(false)
-    }
-  }
-  return { value, change, message, busy }
-}
-
-function Status({ message }: { message: string }) {
-  if (!message) return null
-  return (
-    <p className={ui.note} style={{ padding: '8px var(--gutter)' }} role="status">
-      {message}
-    </p>
-  )
-}
-
-/** メールでも知らせるか（お知らせと機能設定の両方に置く。保存先は同じ） */
-function EmailNotifyToggle() {
-  const { value, change, message, busy } = useMeSetting('email_notify')
-  return (
-    <>
-      <label className={ui.row}>
-        <span>{t.emailNotify}</span>
-        <input type="checkbox" className={ui.toggle} checked={value} disabled={busy} onChange={(e) => void change(e.target.checked)} />
-      </label>
-      <p className={ui.note} style={{ padding: '8px var(--gutter)' }}>
-        {t.emailNotifyNote}
-      </p>
-      <Status message={message} />
-    </>
-  )
-}
-
-/** お知らせ: メールでも知らせるか（サーバーに保存） */
-export function NotificationSettingsPage() {
-  return (
-    <>
-      <AppHeader title={t.notifications} back />
-      <p className={ui.note} style={{ padding: '24px var(--gutter) 8px' }}>
-        {t.notifyLead}
-      </p>
-      <EmailNotifyToggle />
-    </>
-  )
-}
-
-/** 機能設定: メール通知（サーバーに保存）と、この端末の使い勝手 */
-export function FeatureSettingsPage() {
-  const prefs = usePrefs()
-  return (
-    <>
-      <AppHeader title={t.features} back />
-      <SectionBand>{t.notifySection}</SectionBand>
-      <EmailNotifyToggle />
-      <SectionBand>{t.listingSection}</SectionBand>
-      <div className={ui.section}>
-        <label className={ui.field}>
-          {t.defaultStyle}
-          <select className={ui.select} value={prefs.defaultStyle} onChange={(e) => setPrefs({ defaultStyle: e.target.value as NegotiationStyle })}>
-            {STYLES.map((s) => (
-              <option key={s} value={s}>
-                {texts.styles[s].label}
-              </option>
-            ))}
-          </select>
-        </label>
-        <p className={ui.note} style={{ margin: 0 }}>
-          {t.defaultStyleNote}
-        </p>
-      </div>
-      <label className={ui.row}>
-        <span>{t.labelHint}</span>
-        <input type="checkbox" className={ui.toggle} checked={prefs.labelHint} onChange={(e) => setPrefs({ labelHint: e.target.checked })} />
-      </label>
-      <p className={ui.note} style={{ padding: '8px var(--gutter)' }}>
-        {t.labelHintNote}
-      </p>
-      <p className={ui.note} style={{ padding: '16px var(--gutter)' }}>
-        {t.deviceNote}
-      </p>
-    </>
-  )
-}
-
 /** 言語の名前は、それぞれの言語で書く（今の言語が読めなくても選べるように） */
 const LANGS = [
   ['ja', '日本語'],
   ['en', 'English'],
 ] as const
 
-/** 環境設定: 画面表示（端末に保存）、言語（端末に保存）、通知の言語（アカウントに保存） */
-export function DisplaySettingsPage() {
-  const prefs = usePrefs()
-  const notify = useMeSetting('notify_lang')
+/** 言語: 表示の言語（端末に保存）と、お知らせのメールの言語（アカウントに保存） */
+export function LanguageSettingsPage() {
+  const me = useMe()
+  const { refresh } = useAuth()
+  const [notifyLang, setNotifyLang] = useState(me.notify_lang)
+  const [message, setMessage] = useState('')
+  const [busy, setBusy] = useState(false)
+
   const changeLang = (lang: 'ja' | 'en') => {
+    if (lang === getPrefs().lang) return
     setPrefs({ lang })
     // 文言は起動時に選ぶので、読み直して切り替える
     window.location.reload()
   }
+  // 押した時点で切り替え、保存できなければ元に戻す
+  const changeNotifyLang = async (next: 'ja' | 'en') => {
+    const before = notifyLang
+    setNotifyLang(next)
+    setBusy(true)
+    setMessage('')
+    try {
+      refresh(await updateMe({ notify_lang: next }))
+      setMessage(t.saved)
+    } catch (err) {
+      setNotifyLang(before)
+      setMessage(errorMessage(err))
+    } finally {
+      setBusy(false)
+    }
+  }
+
   return (
     <>
-      <AppHeader title={t.display} back />
-      <SectionBand>{t.screenSection}</SectionBand>
-      <div className={ui.section}>
-        <label className={ui.field}>
-          {t.motion}
-          <select className={ui.select} value={prefs.motion} onChange={(e) => setPrefs({ motion: e.target.value as 'auto' | 'reduce' })}>
-            <option value="auto">{t.motionAuto}</option>
-            <option value="reduce">{t.motionReduce}</option>
-          </select>
-        </label>
-        <label className={ui.field}>
-          {t.textSize}
-          <select className={ui.select} value={prefs.textSize} onChange={(e) => setPrefs({ textSize: e.target.value as 'normal' | 'large' })}>
-            <option value="normal">{t.textNormal}</option>
-            <option value="large">{t.textLarge}</option>
-          </select>
-        </label>
-        <p className={ui.note} style={{ margin: 0 }}>
-          {t.deviceNote}
-        </p>
-      </div>
-
-      <SectionBand>{t.languageSection}</SectionBand>
-      <div className={ui.section}>
+      <AppHeader title={t.languageTitle} back backTo="/mypage" />
+      <div className={ui.section} style={{ paddingTop: 24 }}>
         <label className={ui.field}>
           {t.language}
-          <select className={ui.select} value={prefs.lang} onChange={(e) => changeLang(e.target.value as 'ja' | 'en')}>
+          <select className={ui.select} value={getPrefs().lang} onChange={(e) => changeLang(e.target.value as 'ja' | 'en')}>
             {LANGS.map(([k, name]) => (
               <option key={k} value={k}>
                 {name}
               </option>
             ))}
           </select>
+          <span className={ui.fieldHint}>{t.languageNote}</span>
         </label>
-        <p className={ui.note} style={{ margin: 0 }}>
-          {t.languageNote}
-        </p>
         <label className={ui.field}>
           {t.notifyLang}
-          <select className={ui.select} value={notify.value} disabled={notify.busy} onChange={(e) => void notify.change(e.target.value as 'ja' | 'en')}>
+          <select className={ui.select} value={notifyLang} disabled={busy} onChange={(e) => void changeNotifyLang(e.target.value as 'ja' | 'en')}>
             {LANGS.map(([k, name]) => (
               <option key={k} value={k}>
                 {name}
               </option>
             ))}
           </select>
+          <span className={ui.fieldHint}>{t.notifyLangNote}</span>
         </label>
-        <p className={ui.note} style={{ margin: 0 }}>
-          {t.notifyLangNote}
+        <p className={ui.note} role="status">
+          {message}
         </p>
       </div>
-      <Status message={notify.message} />
     </>
   )
 }

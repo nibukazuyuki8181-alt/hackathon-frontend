@@ -49,11 +49,11 @@ export function ProfileEditPage() {
   }
 
   return (
-    <form onSubmit={save} noValidate>
-      <AppHeader title={t.edit} back />
+    <form className={ui.page} onSubmit={save} noValidate>
+      <AppHeader title={t.edit} back backTo="/mypage/settings/account" />
       <SectionBand>{t.avatar}</SectionBand>
       <div className={ui.section} style={{ flexDirection: 'row', alignItems: 'center' }}>
-        <Avatar url={avatar} size={72} label={name} />
+        <Avatar url={avatar} size={72} name={name} />
         <label className={ui.buttonOutline} style={{ width: 'auto', position: 'relative', cursor: 'pointer' }}>
           {t.changeAvatar}
           <input
@@ -83,7 +83,7 @@ export function ProfileEditPage() {
       </div>
       <BottomAction>
         {message && (
-          <p className={ui.note} style={{ marginBottom: 8 }} role="status">
+          <p className={ui.note} role="status">
             {message}
           </p>
         )}

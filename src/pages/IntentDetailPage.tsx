@@ -1,130 +1,106 @@
-import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
-import { ApiError } from '../api/client'
-import { deleteIntent, getIntent, updateIntent, type OwnIntent } from '../api/intents'
-import { AgentLoading, AgentStatus } from '../components/agent/Agent'
-import { AppHeader, Empty, Row, SectionBand } from '../components/ui'
+import { useAgent } from '../agent/AgentContext'
+import { deleteIntent, getIntent, updateIntent } from '../api/intents'
+import { AgentLine, AgentLoading } from '../components/agent/Agent'
+import { AppHeader, ErrorState, StyleChoice } from '../components/ui'
+import { useConfirm } from '../components/useConfirm'
 import ui from '../components/ui.module.css'
-import { yen } from '../lib/format'
-import { criterionText } from '../lib/intent'
+import { dateOnly, yen } from '../lib/format'
+import { criteriaText } from '../lib/intent'
+import { useAction, useResource } from '../lib/useResource'
 import { texts } from '../texts'
 
-const t = texts.intents
+const t = texts.want
 
-/** 探しものの詳細（本人だけが見られる） */
+/** 探しものの詳細（本人だけが見られる）。条件を確かめ、交渉の進め方を変えたり、探すのを止めたりできる */
 export function IntentDetailPage() {
   const { id } = useParams()
   const navigate = useNavigate()
-  const [it, setIt] = useState<OwnIntent | null>(null)
-  const [error, setError] = useState('')
-  const [message, setMessage] = useState('')
-  const [busy, setBusy] = useState(false)
+  const agent = useAgent()
+  const res = useResource(() => getIntent(Number(id)), [id])
+  const { busy, error, run } = useAction()
+  const [confirm, dialog] = useConfirm()
+  const it = res.data
 
-  useEffect(() => {
-    getIntent(Number(id)).then(setIt, (e: unknown) => setError(e instanceof Error ? e.message : String(e)))
-  }, [id])
-
-  if (error)
-    return (
-      <>
-        <AppHeader title={t.title} back />
-        <Empty>{error}</Empty>
-      </>
-    )
   if (!it)
     return (
-      <>
-        <AppHeader title={t.title} back />
-        <AgentLoading label={texts.common.loading} />
-      </>
+      <div className={ui.page}>
+        <AppHeader title={t.title} back backTo="/agent" />
+        {res.error ? <ErrorState message={res.error} onRetry={() => void res.reload()} /> : <AgentLoading label={texts.common.loading} />}
+      </div>
     )
 
-  const togglePause = async () => {
-    setBusy(true)
-    setMessage('')
-    try {
-      setIt(await updateIntent(it.id, { paused: it.status === 'active' }))
-    } catch (e) {
-      setMessage(e instanceof ApiError ? e.message : texts.errors.unknown)
-    } finally {
-      setBusy(false)
-    }
+  const editable = it.status === 'active' || it.status === 'paused'
+  const update = async (body: Parameters<typeof updateIntent>[1]) => {
+    if (await run(async () => res.setData(await updateIntent(it.id, body)))) void agent.reload()
   }
-
   const remove = async () => {
-    if (!window.confirm(t.deleteConfirm)) return
-    setBusy(true)
-    try {
-      await deleteIntent(it.id)
-      navigate('/intents', { replace: true })
-    } catch (e) {
-      setMessage(e instanceof ApiError ? e.message : texts.errors.unknown)
-      setBusy(false)
+    if (!(await confirm(t.deleteConfirm, { ok: t.deleteOk }))) return
+    if (await run(() => deleteIntent(it.id))) {
+      void agent.reload()
+      navigate('/agent', { replace: true })
     }
   }
 
   const c = it.conditions
   return (
-    <>
-      <AppHeader title={t.title} back />
-      <div style={{ padding: '32px var(--gutter) 8px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8, textAlign: 'center' }}>
-        <AgentStatus
-          state={it.status === 'active' ? 'searching' : it.status === 'negotiating' ? 'negotiating' : it.status === 'fulfilled' ? 'sold' : 'paused'}
-          label={t.status[it.status]}
-        />
-        <span style={{ fontFamily: 'var(--font-serif)', fontSize: 14, letterSpacing: '0.12em' }}>{t.status[it.status]}</span>
-        {it.negotiation_id && (
-          <Link to={`/negotiations/${it.negotiation_id}`} className={ui.row} style={{ justifyContent: 'center', borderBottom: 'none', fontSize: 12 }}>
-            {texts.negotiation.open}
-          </Link>
-        )}
-      </div>
-      <SectionBand>{t.conditions}</SectionBand>
-      {c.summary && <Row label={<span style={{ fontFamily: 'var(--font-serif)' }}>{c.summary}</span>} />}
-      {c.required.map((x) => (
-        <Row key={`r${x.key}${x.label ?? ''}${x.op}`} label={criterionText(x)} value={t.required} />
-      ))}
-      {c.preferred.map((x) => (
-        <Row key={`p${x.key}${x.label ?? ''}${x.op}`} label={criterionText(x)} value={t.preferred} />
-      ))}
-      <Row label={t.desiredCondition} value={texts.conditions[c.desired_condition]} />
-      <Row label={t.maxPrice} value={<span style={{ fontFamily: 'var(--font-serif)', color: 'var(--color-text)' }}>{yen(it.max_price)}</span>} />
-      <Row label={texts.sell.style} value={texts.styles[it.negotiation_style].label} />
-      <SectionBand>{t.original}</SectionBand>
-      <p className={ui.note} style={{ padding: '0 var(--gutter)' }}>
-        {it.original_text}
-      </p>
-      {message && (
-        <p className={ui.error} style={{ padding: '16px var(--gutter) 0' }} role="status">
-          {message}
-        </p>
-      )}
-      {(it.status === 'active' || it.status === 'paused') && (
-        <div style={{ padding: '32px var(--gutter) 0', display: 'flex', flexDirection: 'column', gap: 8 }}>
-          <Link to={`/intents/${it.id}/edit`} className={ui.button}>
-            {t.edit}
-          </Link>
-          <button type="button" className={ui.buttonOutline} disabled={busy} onClick={() => void togglePause()}>
-            {it.status === 'active' ? t.pause : t.resume}
-          </button>
+    <div className={ui.page}>
+      <AppHeader title={t.title} back backTo="/agent" />
+      <section className={ui.section} style={{ paddingTop: 20, gap: 0 }}>
+        {it.created_at && <p className={ui.fieldHint} style={{ margin: 0 }}>{t.registered(dateOnly(it.created_at))}</p>}
+        <h2 style={{ margin: '6px 0 14px', fontSize: 21, lineHeight: 1.6, fontWeight: 700, whiteSpace: 'pre-wrap' }}>{it.original_text}</h2>
+        <AgentLine flip>{t.status[it.status]}</AgentLine>
+      </section>
+
+      <section className={ui.section} style={{ gap: 0 }}>
+        <dl className={ui.table} style={{ padding: '4px 16px' }}>
+          <div className={ui.tableRow}>
+            <dt>{t.required}</dt>
+            <dd>{criteriaText(c.required)}</dd>
+          </div>
+          <div className={ui.tableRow}>
+            <dt>{t.preferred}</dt>
+            <dd>{criteriaText(c.preferred)}</dd>
+          </div>
+          <div className={ui.tableRow}>
+            <dt>{t.desiredCondition}</dt>
+            <dd>{t.orBetter(texts.conditions[c.desired_condition])}</dd>
+          </div>
+          <div className={ui.tableRow}>
+            <dt>{t.maxPrice}</dt>
+            <dd style={{ fontSize: 18, fontWeight: 700 }}>{yen(it.max_price)}</dd>
+          </div>
+        </dl>
+        <div style={{ padding: '16px 0', borderBottom: '1px solid var(--color-line)' }}>
+          <div style={{ fontSize: 14, marginBottom: 10 }}>{texts.sell.style}</div>
+          <StyleChoice value={it.negotiation_style} disabled={!editable || busy} onChange={(s) => void update({ negotiation_style: s })} />
         </div>
-      )}
-      {it.status === 'negotiating' && (
-        <p className={ui.note} style={{ padding: '24px var(--gutter) 0' }}>
-          {t.editLocked}
-        </p>
-      )}
-      {it.status !== 'fulfilled' && (
-        <button
-          type="button"
-          className={ui.row}
-          style={{ justifyContent: 'center', color: 'var(--color-danger)', borderBottom: 'none', marginTop: 16 }}
-          disabled={busy}
-          onClick={() => void remove()}
-        >
-          {t.delete}
-        </button>
-      )}
-    </>
+      </section>
+
+      <section className={ui.section} style={{ gap: 10 }}>
+        {error && (
+          <p className={ui.error} role="alert">
+            {error}
+          </p>
+        )}
+        {it.status === 'negotiating' && <p className={ui.note}>{t.editLocked}</p>}
+        {editable && (
+          <>
+            <Link to={`/intents/${it.id}/edit`} className={ui.buttonOutline} style={{ minHeight: 48, fontSize: 14 }}>
+              {t.edit}
+            </Link>
+            <button type="button" className={ui.buttonText} disabled={busy} onClick={() => void update({ paused: it.status === 'active' })}>
+              {it.status === 'active' ? t.pause : t.resume}
+            </button>
+          </>
+        )}
+        {it.status !== 'fulfilled' && (
+          <button type="button" className={ui.buttonText} data-tone="danger" disabled={busy} onClick={() => void remove()}>
+            {t.delete}
+          </button>
+        )}
+      </section>
+      {dialog}
+    </div>
   )
 }
