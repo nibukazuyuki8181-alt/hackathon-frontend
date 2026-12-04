@@ -1,130 +1,156 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { useParams } from 'react-router'
-import { ApiError } from '../api/client'
-import { getConversation, listMessages, sendMessage, type ChatMessage, type Conversation } from '../api/conversations'
-import { AppHeader, BottomAction, Empty } from '../components/ui'
+import { useEffect, useRef, useState } from 'react'
+import { Link, useParams } from 'react-router'
+import { ApiError, errorMessage } from '../api/client'
+import { getConversation, listMessages, sendMessage, type ChatMessage } from '../api/conversations'
+import { AgentLoading } from '../components/agent/Agent'
+import { Composer } from '../components/Chat'
+import chat from '../components/chat.module.css'
+import { ReportProblem } from '../components/ReportProblem'
+import { AppHeader, ErrorState, InlineNotice } from '../components/ui'
 import ui from '../components/ui.module.css'
+import { mergeMessages, nextCursor } from '../lib/chatMessages'
+import { chatTime } from '../lib/format'
 import { usePolling } from '../lib/usePolling'
-import { locale, texts } from '../texts'
-import { tr } from '../lib/tr'
+import { useResource } from '../lib/useResource'
+import { texts } from '../texts'
+import styles from './ChatPage.module.css'
 
 const t = texts.messages
 
-/** メッセージ（当事者の2人だけ）。数秒ごとに新しいメッセージを読み込む */
+/** メッセージ（当事者の2人だけ）。会話が変わったら、前の会話の状態を持ちこさないように作り直す */
 export function ChatPage() {
   const { id } = useParams()
-  const cid = Number(id)
-  const [conv, setConv] = useState<Conversation | null>(null)
-  const [msgs, setMsgs] = useState<ChatMessage[]>([])
-  const [body, setBody] = useState('')
-  const [error, setError] = useState('')
-  const [busy, setBusy] = useState(false)
-  const bottom = useRef<HTMLDivElement>(null)
-  const lastId = useRef(0)
+  return <Thread key={id} cid={Number(id)} />
+}
 
-  const append = (ms: ChatMessage[]) => {
-    const fresh = ms.filter((m) => m.id > lastId.current)
-    if (fresh.length === 0) return
-    lastId.current = fresh[fresh.length - 1].id
-    setMsgs((p) => [...p, ...fresh])
+function Thread({ cid }: { cid: number }) {
+  const conv = useResource(() => getConversation(cid), [cid])
+  const [msgs, setMsgs] = useState<ChatMessage[]>([])
+  // 最初の読み込み: null は読み込み中、'' は読めた、文があれば失敗
+  const [loadError, setLoadError] = useState<string | null>(null)
+  const [pollError, setPollError] = useState('')
+  const [blocked, setBlocked] = useState('')
+  const [sendError, setSendError] = useState('')
+  // 「これより後」を取りにいく位置。サーバーから読んだ分だけで進める（送った分では進めない）
+  const cursor = useRef(0)
+  const bottom = useRef<HTMLDivElement>(null)
+
+  const fetchNew = async () => {
+    const fetched = await listMessages(cid, cursor.current)
+    cursor.current = nextCursor(cursor.current, fetched)
+    setMsgs((prev) => mergeMessages(prev, fetched))
+  }
+  const loadFirst = () =>
+    fetchNew().then(
+      () => setLoadError(''),
+      (e: unknown) => setLoadError(errorMessage(e)),
+    )
+  useEffect(() => {
+    void loadFirst()
+    // 開いたときに1回だけ
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+  const retryFirst = () => {
+    setLoadError(null)
+    void loadFirst()
   }
 
-  useEffect(() => {
-    getConversation(cid).then(setConv, (e: unknown) => setError(e instanceof Error ? e.message : String(e)))
-    listMessages(cid).then(append, () => {})
-  }, [cid])
+  // 数秒ごとに新しいメッセージを読む。失敗は画面の中に小さく出し、次に成功したら消す
+  usePolling(
+    () =>
+      fetchNew().then(
+        () => setPollError(''),
+        (e: unknown) => setPollError(errorMessage(e)),
+      ),
+    4000,
+    loadError === '',
+  )
 
   useEffect(() => {
     bottom.current?.scrollIntoView({ block: 'end' })
   }, [msgs.length])
 
-  usePolling(() => listMessages(cid, lastId.current).then(append), 4000, !!conv)
-
-  const send = async (e: FormEvent) => {
-    e.preventDefault()
-    if (!body.trim()) return
-    setBusy(true)
-    setError('')
+  const send = async (body: string) => {
+    setBlocked('')
+    setSendError('')
     try {
-      append([await sendMessage(cid, body)])
-      setBody('')
-    } catch (err) {
-      setError(err instanceof ApiError ? err.message : texts.errors.unknown)
-    } finally {
-      setBusy(false)
+      const sent = await sendMessage(cid, body)
+      setMsgs((prev) => mergeMessages(prev, [sent]))
+      return true
+    } catch (e) {
+      // 連絡先の交換・アプリの外での支払いを含む文は送れない。書いた文は残す
+      if (e instanceof ApiError && e.code === 'message_blocked') setBlocked(t.blocked[String(e.data.reason)] ?? e.message)
+      else setSendError(errorMessage(e))
+      return false
     }
   }
 
-  if (error && !conv)
+  const c = conv.data
+  if (!c)
     return (
-      <>
-        <AppHeader title={t.title} back />
-        <Empty>{error}</Empty>
-      </>
+      <div className={ui.page}>
+        <AppHeader title={t.title} back backTo="/agent" />
+        {conv.error ? <ErrorState message={conv.error} onRetry={() => void conv.reload()} /> : <AgentLoading label={texts.common.loading} />}
+      </div>
     )
 
   return (
-    <form onSubmit={send}>
-      <AppHeader title={conv ? tr(conv.partner_name) : t.title} back />
-      {conv && (
-        <p className={ui.note} style={{ padding: '16px var(--gutter) 0', textAlign: 'center' }}>
-          {conv.item.name}{texts.common.gap}{t.stage[conv.stage]}
-        </p>
-      )}
-      <ol style={{ listStyle: 'none', margin: 0, padding: '16px var(--gutter) 24px', display: 'flex', flexDirection: 'column', gap: 12, minHeight: '50vh' }}>
-        {msgs.length === 0 && <li className={ui.note} style={{ textAlign: 'center' }}>{t.none}</li>}
+    <div className={ui.page}>
+      <AppHeader
+        title={c.item.name}
+        sub={t.stage[c.stage] ?? ''}
+        align="start"
+        back
+        backTo="/agent"
+        right={
+          <Link to={`/negotiations/${c.negotiation_id}`} className={styles.detail}>
+            {t.detail}
+          </Link>
+        }
+      />
+      {pollError && <InlineNotice message={pollError} />}
+      <ol className={styles.list}>
+        {loadError === null && <li className={styles.system}>{texts.common.loading}</li>}
+        {loadError && (
+          <li>
+            <InlineNotice message={loadError} onRetry={retryFirst} />
+          </li>
+        )}
+        {loadError === '' && msgs.length === 0 && <li className={styles.system}>{t.none}</li>}
         {msgs.map((m) => (
-          <li key={m.id} style={{ display: 'flex', flexDirection: 'column', alignItems: m.mine ? 'flex-end' : 'flex-start', gap: 4 }}>
-            <span
-              style={{
-                maxWidth: '80%',
-                padding: '10px 14px',
-                border: '1px solid var(--color-line-strong)',
-                background: m.mine ? 'var(--color-primary)' : 'var(--color-surface)',
-                color: m.mine ? 'var(--color-on-primary)' : 'var(--color-text)',
-                fontSize: 13,
-                lineHeight: 1.8,
-                whiteSpace: 'pre-wrap',
-                wordBreak: 'break-word',
-              }}
-            >
-              {m.body}
-            </span>
-            <span style={{ fontSize: 9, color: 'var(--color-text-faint)' }}>
-              {new Date(m.created_at).toLocaleString(locale, { month: 'numeric', day: 'numeric', hour: 'numeric', minute: '2-digit' })}
-            </span>
+          <li key={m.id} className={styles.msg} data-mine={m.mine}>
+            <div className={styles.bubble}>{m.body}</div>
+            <time className={styles.time} dateTime={m.created_at}>
+              {chatTime(m.created_at)}
+            </time>
           </li>
         ))}
-        <div ref={bottom} />
+        <li aria-hidden="true">
+          <div ref={bottom} />
+        </li>
       </ol>
-      <BottomAction>
-        {error && (
-          <p className={ui.error} style={{ marginBottom: 8 }}>
-            {error}
-          </p>
-        )}
-        {conv?.stage === 'closed' ? (
-          <p className={ui.note} style={{ textAlign: 'center' }} role="status">
-            {t.closed}
-          </p>
-        ) : (
-        <div style={{ display: 'flex', gap: 8, alignItems: 'flex-end' }}>
-          <textarea
-            className={ui.textarea}
-            aria-label={t.placeholder}
-            placeholder={t.placeholder}
-            value={body}
-            maxLength={1000}
-            rows={1}
-            style={{ flex: 1, minHeight: 48 }}
-            onChange={(e) => setBody(e.target.value)}
-          />
-          <button className={ui.button} style={{ width: 'auto' }} disabled={busy || !body.trim()}>
-            {t.send}
-          </button>
-        </div>
-        )}
-      </BottomAction>
-    </form>
+      <div className={styles.report}>
+        <ReportProblem targetType="conversation" targetId={c.id} />
+      </div>
+      {c.stage === 'closed' ? (
+        <p className={ui.note} style={{ padding: '16px var(--gutter) 28px', textAlign: 'center', borderTop: '1px solid var(--color-line)' }} role="status">
+          {t.closed}
+        </p>
+      ) : (
+        <Composer
+          placeholder={t.placeholder}
+          label={t.label}
+          onSend={send}
+          above={
+            (blocked || sendError) && (
+              <p className={chat.composerAlert} role="alert">
+                {blocked || sendError}
+              </p>
+            )
+          }
+          below={<p className={chat.composerNote}>{t.rule}</p>}
+        />
+      )}
+    </div>
   )
 }

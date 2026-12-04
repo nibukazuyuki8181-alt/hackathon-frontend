@@ -1,80 +1,78 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useState, type FormEvent } from 'react'
 import { useNavigate, useParams } from 'react-router'
-import { ApiError } from '../api/client'
-import { getNegotiation, redoNegotiation, type Negotiation } from '../api/negotiations'
+import { getNegotiation, redoNegotiation } from '../api/negotiations'
 import { AgentLoading } from '../components/agent/Agent'
-import { AppHeader, BottomAction, Empty, SectionBand } from '../components/ui'
+import { AppHeader, BottomAction, ErrorState } from '../components/ui'
 import ui from '../components/ui.module.css'
 import { yen } from '../lib/format'
+import { formatPriceInput, parsePrice } from '../lib/price'
+import { useAction, useResource } from '../lib/useResource'
 import { texts } from '../texts'
 
 const t = texts.redo
 
-/** 交渉し直す。希望金額と伝えたいことを、自分の側の交渉係にだけ伝える（各側1回） */
+/** 交渉し直す（購入者だけ・1回まで）。希望金額と伝えたいことを、自分の側の交渉にだけ伝える */
 export function RedoPage() {
   const { id } = useParams()
   const navigate = useNavigate()
-  const [n, setN] = useState<Negotiation | null>(null)
+  const res = useResource(() => getNegotiation(Number(id)), [id])
   const [price, setPrice] = useState('')
   const [note, setNote] = useState('')
-  const [error, setError] = useState('')
-  const [busy, setBusy] = useState(false)
-
-  useEffect(() => {
-    getNegotiation(Number(id)).then(setN, (e: unknown) => setError(e instanceof Error ? e.message : String(e)))
-  }, [id])
+  const { busy, error, run } = useAction()
+  const n = res.data
+  const back = `/negotiations/${id}`
 
   if (!n)
     return (
-      <>
-        <AppHeader title={t.title} back />
-        {error ? <Empty>{error}</Empty> : <AgentLoading label={texts.common.loading} />}
-      </>
+      <div className={ui.page}>
+        <AppHeader title={t.title} back backTo={back} />
+        {res.error ? <ErrorState message={res.error} onRetry={() => void res.reload()} /> : <AgentLoading label={texts.common.loading} />}
+      </div>
+    )
+  if (n.status !== 'agreed' || n.role !== 'buyer' || !n.redo_available)
+    return (
+      <div className={ui.page}>
+        <AppHeader title={t.title} back backTo={back} />
+        <p className={ui.empty}>{t.unavailable}</p>
+      </div>
     )
 
   const submit = async (e: FormEvent) => {
     e.preventDefault()
-    setError('')
-    const text = price.replace(/[,，\s]/g, '')
-    const target = text === '' ? undefined : Number(text)
-    setBusy(true)
-    try {
-      await redoNegotiation(n.id, { target_price: target, note: note.trim() })
-      navigate(`/negotiations/${n.id}`, { replace: true })
-    } catch (err) {
-      setError(err instanceof ApiError ? err.message : texts.errors.unknown)
-      setBusy(false)
-    }
+    const ok = await run(() => redoNegotiation(n.id, { target_price: parsePrice(price) ?? undefined, note: note.trim() }))
+    if (ok) navigate(back, { replace: true })
   }
 
   return (
-    <form onSubmit={submit} noValidate>
-      <AppHeader title={t.title} back />
-      <div style={{ padding: '32px var(--gutter) 8px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8 }}>
-        <span style={{ fontSize: 10, letterSpacing: '0.24em', color: 'var(--color-text-sub)' }}>{t.current}</span>
-        <span style={{ fontFamily: 'var(--font-serif)', fontSize: 26 }}>{n.agreed_price !== null && yen(n.agreed_price)}</span>
-      </div>
-      <p className={ui.note} style={{ padding: '16px var(--gutter) 0' }}>
-        {t.lead}
-      </p>
-      <SectionBand>{t.title}</SectionBand>
-      <div className={ui.section}>
-        <label className={ui.field}>
+    <form className={ui.page} onSubmit={(e) => void submit(e)} noValidate>
+      <AppHeader title={t.title} back backTo={back} />
+      <section className={ui.section} style={{ paddingTop: 24, gap: 22 }}>
+        <div className={ui.tableRow} style={{ padding: '0 0 16px' }}>
+          <span className={ui.tableKey} style={{ fontSize: 14 }}>
+            {t.current}
+          </span>
+          <span style={{ fontSize: 26, fontWeight: 700 }}>{n.agreed_price !== null && yen(n.agreed_price)}</span>
+        </div>
+        <label className={ui.field} style={{ fontSize: 14, color: 'var(--color-text)' }}>
           {t.target}
+          <span className={ui.fieldHint}>{t.targetHint}</span>
           <span className={ui.priceBox}>
             ¥
-            <input className={ui.input} inputMode="numeric" value={price} onChange={(e) => setPrice(e.target.value.replace(/[^\d,]/g, ''))} />
+            <input inputMode="numeric" value={price} onChange={(e) => setPrice(formatPriceInput(e.target.value))} />
           </span>
-          <span className={ui.fieldHint}>{t.targetHint(n.role)}</span>
         </label>
-        <label className={ui.field}>
+        <label className={ui.field} style={{ fontSize: 14, color: 'var(--color-text)' }}>
           {t.note}
-          <textarea className={ui.textarea} value={note} maxLength={200} placeholder={t.notePlaceholder} onChange={(e) => setNote(e.target.value)} />
+          <span className={ui.fieldHint}>{t.noteHint}</span>
+          <textarea className={ui.textarea} rows={4} value={note} maxLength={200} placeholder={t.notePlaceholder} onChange={(e) => setNote(e.target.value)} />
         </label>
-      </div>
+        <p className={ui.note} style={{ fontSize: 12 }}>
+          {t.rule}
+        </p>
+      </section>
       <BottomAction>
         {error && (
-          <p className={ui.error} style={{ marginBottom: 8 }}>
+          <p className={ui.error} role="alert">
             {error}
           </p>
         )}
