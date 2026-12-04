@@ -163,6 +163,13 @@ export const en: Widen<typeof ja> = {
     deadline: (d: string) => `Until ${d}`,
     negotiating: 'Negotiating',
     round: (r: number, max: number) => `Round ${r} / ${max}`,
+    trading: 'In progress',
+    tradingState: {
+      awaiting_shipment: 'Waiting for shipment',
+      awaiting_receipt: 'Waiting for receipt',
+      awaiting_cancel_reply: 'Waiting for a reply to the cancellation',
+    } as Record<string, string>,
+    tradingOther: 'In progress',
     searching: 'Looking for a match',
     hasRequest: 'Request',
     paused: 'Paused',

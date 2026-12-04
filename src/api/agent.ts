@@ -40,17 +40,27 @@ export type AgentTurn = AgentRefs & {
 
 export type AgentNegotiating = AgentRefs & { side: AgentSide; title: string; image_url: string | null; round: number; max_rounds: number }
 
+/** 相手の番を待っている取引（発送を待つ購入者・受け取りを待つ出品者・取り消しの回答を待つ人） */
+export type AgentTrading = AgentRefs & {
+  state: 'awaiting_shipment' | 'awaiting_receipt' | 'awaiting_cancel_reply' | (string & {})
+  side: AgentSide
+  title: string
+  image_url: string | null
+  price: number
+}
+
 export type AgentSearching = AgentRefs & { side: AgentSide; title: string; image_url: string | null; has_request: boolean; paused: boolean }
 
 export type AgentSummary = {
   notices: AgentNotice[]
   your_turn: AgentTurn[]
   negotiating: AgentNegotiating[]
+  trading: AgentTrading[]
   searching: AgentSearching[]
 }
 
 export async function getAgent(): Promise<AgentSummary> {
   const r = await request<Partial<AgentSummary> | undefined>('/me/agent')
   // 配列が null で返っても画面が落ちないようにする
-  return { notices: r?.notices ?? [], your_turn: r?.your_turn ?? [], negotiating: r?.negotiating ?? [], searching: r?.searching ?? [] }
+  return { notices: r?.notices ?? [], your_turn: r?.your_turn ?? [], negotiating: r?.negotiating ?? [], trading: r?.trading ?? [], searching: r?.searching ?? [] }
 }
