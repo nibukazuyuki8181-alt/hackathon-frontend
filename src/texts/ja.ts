@@ -162,6 +162,13 @@ export const ja = {
     deadline: (d: string) => `${d} まで`,
     negotiating: '金額を相談中',
     round: (r: number, max: number) => `${r} / ${max} 往復`,
+    trading: '取引中',
+    tradingState: {
+      awaiting_shipment: '発送を待っています',
+      awaiting_receipt: '受け取りを待っています',
+      awaiting_cancel_reply: '取り消しの返事を待っています',
+    } as Record<string, string>,
+    tradingOther: '進行中',
     searching: '相手を探している',
     hasRequest: 'お願いあり',
     paused: '止めています',

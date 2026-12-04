@@ -200,6 +200,9 @@ function Purchase({ n, reload, refreshError }: { n: Negotiation; reload: () => P
               {p.redo}
             </Link>
           )}
+          <p className={ui.note} style={{ margin: '12px 0 0' }}>
+            {p.escrow}
+          </p>
         </div>
 
         {problem?.kind === 'priceChanged' && (
@@ -284,10 +287,6 @@ function Purchase({ n, reload, refreshError }: { n: Negotiation; reload: () => P
           </div>
         </dl>
       </details>
-
-      <p className={ui.note} style={{ padding: '16px var(--gutter) 0' }}>
-        {p.escrow}
-      </p>
 
       <BottomAction>
         {error && (
