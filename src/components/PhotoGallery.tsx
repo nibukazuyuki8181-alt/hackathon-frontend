@@ -4,7 +4,7 @@ import styles from './PhotoGallery.module.css'
 
 const t = texts.gallery
 
-/** 商品の写真の並び。押すと大きく表示し、前後に送れる */
+/** 商品の写真。1枚目を大きく、残りを小さく並べる。押すと大きく表示し、前後に送れる */
 export function PhotoGallery({ images }: { images: { url: string; kind?: string }[] }) {
   const [open, setOpen] = useState<number | null>(null)
   const count = images.length
@@ -28,13 +28,19 @@ export function PhotoGallery({ images }: { images: { url: string; kind?: string 
   if (count === 0) return null
   return (
     <>
-      <div className={styles.strip}>
-        {images.map((img, i) => (
-          <button key={img.url} type="button" className={styles.thumb} aria-label={t.open(i + 1, count)} onClick={() => setOpen(i)}>
-            <img src={img.url} alt="" />
-          </button>
-        ))}
-      </div>
+      <button type="button" className={styles.hero} aria-label={t.open(1, count)} onClick={() => setOpen(0)}>
+        <img src={images[0].url} alt="" />
+        {count > 1 && <span className={styles.count}>1 / {count}</span>}
+      </button>
+      {count > 1 && (
+        <div className={styles.strip}>
+          {images.map((img, i) => (
+            <button key={img.url} type="button" className={styles.thumb} aria-label={t.open(i + 1, count)} onClick={() => setOpen(i)}>
+              <img src={img.url} alt="" />
+            </button>
+          ))}
+        </div>
+      )}
       {open !== null && (
         <div className={styles.overlay} role="dialog" aria-modal="true" aria-label={t.title}>
           <div className={styles.bar}>

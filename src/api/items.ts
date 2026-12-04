@@ -31,6 +31,16 @@ export type Category = {
   leaf: boolean
 }
 
+/**
+ * 出品できないもの・確かめてから出品するものの判定（04_要件一覧/出品禁止物のルール.md）。
+ * none のとき code・label・message・ask は空文字。
+ */
+export type RestrictionLevel = 'block' | 'confirm' | 'none'
+export type Restriction = { level: RestrictionLevel; code: string; label: string; message: string; ask: string }
+
+/** 一覧のページ用（GET /restrictions）。block は reason、confirm は ask が入る */
+export type RestrictionRule = { code: string; level: 'block' | 'confirm'; label: string; examples: string | string[]; reason?: string; ask?: string }
+
 export type AnalyzeResult = {
   category_id: number
   name: string
@@ -40,6 +50,7 @@ export type AnalyzeResult = {
   prohibited: boolean
   missing_keys: string[]
   photo_hint: string
+  restriction?: Restriction
 }
 
 export type OwnItemSummary = {
@@ -57,7 +68,7 @@ export type OwnItem = OwnItemSummary & {
   description: string
   images: { kind: ImageKind; url: string }[]
   attributes: Attribute[]
-  /** null は空欄（最後に出品者が金額を確認して決める） */
+  /** null は、金額が必須になる前に空欄で登録された出品（金額を決めるまで相手を探さない） */
   min_price: number | null
   negotiation_style: NegotiationStyle
   shipping_method: ShippingMethod
@@ -74,20 +85,34 @@ export type ItemCreate = {
   condition: Condition
   description: string
   attributes: Attribute[]
-  /** null は空欄 */
-  min_price: number | null
+  /** 「これ以上なら売る」金額（必須） */
+  min_price: number
   negotiation_style: NegotiationStyle
   shipping_method?: ShippingMethod
   shipping_payer?: ShippingPayer
+  /** 「確かめてから出品」の注意を確かめた */
+  restriction_confirmed?: boolean
 }
 
-/** min_price に 0 を送ると空欄に戻す */
 export type ItemUpdate = Partial<Omit<ItemCreate, 'image_ids' | 'category_id' | 'min_price'>> & {
   min_price?: number
   accept_offers?: boolean
 }
 
 export const getCategories = () => request<Category[]>('/categories')
+
+/** 出品できないもの・確かめてから出品するものの一覧（ログインなしで読める） */
+export async function getRestrictions(lang: string): Promise<RestrictionRule[]> {
+  const r = await request<RestrictionRule[] | { restrictions: RestrictionRule[] }>(`/restrictions?lang=${lang}`)
+  return Array.isArray(r) ? r : (r?.restrictions ?? [])
+}
+
+/** エラーの本文に付いてくる判定を取り出す（422 prohibited_item など） */
+export function restrictionOf(data: Record<string, unknown>): Restriction | null {
+  const r = data.restriction as Partial<Restriction> | undefined
+  if (!r || (r.level !== 'block' && r.level !== 'confirm')) return null
+  return { level: r.level, code: r.code ?? '', label: r.label ?? '', message: r.message ?? '', ask: r.ask ?? '' }
+}
 
 export function uploadImage(kind: ImageKind, file: Blob) {
   const form = new FormData()

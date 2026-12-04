@@ -6,15 +6,21 @@
   box-sizing: border-box;
 }
 
+html {
+  color-scheme: dark;
+  background: var(--color-bg);
+}
+
 body {
   margin: 0;
   background: var(--color-bg);
   color: var(--color-text);
   font-family: var(--font-family);
-  font-size: 15px;
+  font-size: var(--fs-md);
   line-height: 1.7;
   letter-spacing: var(--tracking);
   -webkit-font-smoothing: antialiased;
+  overflow-wrap: anywhere;
 }
 
 /* キャラクターなどの動きは、端末の「動きを減らす」設定で止める */
@@ -27,25 +33,36 @@ body {
   }
 }
 
-/* 環境設定（src/lib/prefs.ts）: 動きを止める・文字を大きめにする */
-html[data-motion='reduce'] *,
-html[data-motion='reduce'] *::before,
-html[data-motion='reduce'] *::after {
-  animation: none !important;
-  transition: none !important;
-}
-
-html[data-text='large'] body {
-  zoom: 1.12;
-}
-
 a {
-  color: var(--color-primary);
+  color: var(--color-text);
+}
+
+a:hover {
+  color: var(--color-primary-hover);
 }
 
 img {
   max-width: 100%;
   display: block;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+  letter-spacing: inherit;
+}
+
+::placeholder {
+  color: var(--color-text-faint);
+  opacity: 1;
+}
+
+/* キーボードで動かしたときの輪郭。濃い地でも見える緑にそろえる（outline: none で消さない） */
+:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
 }
 
 /* 横スクロールを出さない（hidden だとスクロールの箱になり、ヘッダーなどの固定表示が効かなくなるので clip） */

@@ -1,93 +1,92 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
-import { AgentPath } from '../components/agent/Agent'
-import { HowDiagram, StepIcon } from '../components/HowTo'
+import { AgentCircle } from '../components/agent/Agent'
+import { CameraIcon, ScanIcon, SearchIcon, SendIcon } from '../components/icons'
 import { Logo } from '../components/Logo'
 import ui from '../components/ui.module.css'
 import { texts } from '../texts'
+import home from './HomePage.module.css'
 import styles from './TopPage.module.css'
 
 const t = texts.top
-
 type Role = 'sell' | 'buy'
-const ICONS: Record<Role, string[]> = {
-  sell: ['camera', 'yen', 'walk', 'check', 'box'],
-  buy: ['pen', 'yen', 'search', 'check', 'box'],
-}
 
-/** ログインしていなくても見られるトップ。説明 →「探しものを登録する」「出品する」→ 使い方（売りたい人・買いたい人） */
+/**
+ * ログインしていなくても見られるトップ。公開しているのは説明だけ（商品の一覧はない）。
+ * 入力欄と2つの入口は、ログインの画面へ進む。
+ */
 export function TopPage() {
   const [role, setRole] = useState<Role>('sell')
   return (
     <div className={styles.page}>
       <header className={styles.header}>
-        <Logo height={18} />
+        <Logo height={24} />
         <Link to="/login" className={styles.login}>
           {texts.login.title}
         </Link>
       </header>
 
-      <section className={styles.hero}>
+      <section className={home.hero} style={{ paddingTop: 40, gap: 14 }}>
+        <AgentCircle label={t.character} blink />
         <h1 className={styles.headline}>{t.headline}</h1>
-        <AgentPath mode="loop" label={t.walking} />
         <p className={styles.lead}>{t.lead}</p>
-        <div className={styles.actions}>
-          <Link to="/login?mode=signup" className={ui.button}>
-            {t.addIntent}
-          </Link>
-          <Link to="/login?mode=signup" className={ui.buttonOutline}>
-            {t.addItem}
-          </Link>
-        </div>
       </section>
 
-      <section className={styles.steps} aria-labelledby="howto-title">
-        <h2 id="howto-title" className={styles.stepsTitle}>
+      <section className={home.entry}>
+        <Link to="/login" className={styles.composer}>
+          <span className={styles.composerText}>{t.composer}</span>
+          <span className={home.composerRow} aria-hidden="true">
+            <span style={{ color: 'var(--color-text-soft)', display: 'flex' }}>
+              <CameraIcon />
+            </span>
+            <span className={home.send}>
+              <SendIcon />
+            </span>
+          </span>
+        </Link>
+        <div className={home.shortcuts}>
+          <Link to="/login" className={home.shortcut}>
+            <SearchIcon />
+            {t.want}
+          </Link>
+          <Link to="/login" className={home.shortcut}>
+            <ScanIcon />
+            {t.sell}
+          </Link>
+        </div>
+        <p className={styles.note} style={{ textAlign: 'center', marginTop: 12 }}>
+          {t.needLogin}
+        </p>
+      </section>
+
+      <section className={styles.how} aria-labelledby="howto-title">
+        <h2 id="howto-title" className={styles.howTitle}>
           {t.howTitle}
         </h2>
-        <p className={styles.howLead}>{t.howLead}</p>
-        <HowDiagram />
-        <div role="tablist" aria-label={t.howTitle} className={styles.roleTabs}>
+        <div role="tablist" aria-label={t.howTitle} className={styles.tabs}>
           {(['sell', 'buy'] as const).map((r) => (
-            <button
-              key={r}
-              id={`howto-tab-${r}`}
-              type="button"
-              role="tab"
-              aria-selected={role === r}
-              aria-controls="howto-panel"
-              className={styles.roleTab}
-              onClick={() => setRole(r)}
-            >
+            <button key={r} id={`howto-tab-${r}`} type="button" role="tab" aria-selected={role === r} aria-controls="howto-panel" className={styles.tab} onClick={() => setRole(r)}>
               {t.roles[r]}
             </button>
           ))}
         </div>
-        <ol id="howto-panel" role="tabpanel" aria-labelledby={`howto-tab-${role}`} className={styles.stepList}>
+        <ol id="howto-panel" role="tabpanel" aria-labelledby={`howto-tab-${role}`} className={styles.steps}>
           {t.howTo[role].map((s, i) => (
-            <li key={s.no} className={styles.step}>
-              <span className={styles.stepIcon}>
-                <StepIcon name={ICONS[role][i]} />
-              </span>
-              <div className={styles.stepText}>
-                <span className={styles.stepNo}>{s.no}</span>
-                <h3 className={styles.stepTitle}>{s.title}</h3>
-                <p className={styles.stepBody}>{s.body}</p>
-              </div>
+            <li key={s.title} className={styles.step}>
+              <span className={styles.stepNo}>{i + 1}</span>
+              <span>{s.title}</span>
             </li>
           ))}
         </ol>
-        <Link to="/login?mode=signup" className={ui.button}>
-          {role === 'sell' ? t.addItem : t.addIntent}
-        </Link>
+        <p className={styles.note}>{t.howMore}</p>
       </section>
 
       <footer className={styles.footer}>
-        <Link to="/guide/sell">{texts.guide.title}</Link>
         <Link to="/help">{texts.help.title}</Link>
         <Link to="/legal/terms">{texts.legal.terms}</Link>
         <Link to="/legal/privacy">{texts.legal.privacy}</Link>
       </footer>
+      <span className={ui.visuallyHidden}>{texts.tagline}</span>
     </div>
   )
 }

@@ -1,197 +1,68 @@
-/*
- * キャラクター（ロゴの「a」の顔を黒い線画にしたもの）の動き。05_UI/UIの原則.md「キャラの動き」
- * 動きは index.css の prefers-reduced-motion で止まる。
- */
+/* キャラクター。色は tokens.css から（濃い地の上で明るい線・緑の目） */
 .agent {
+  flex: none;
   display: block;
-  flex-shrink: 0;
-  overflow: visible;
+}
+
+.stroke {
+  stroke: var(--color-text);
+}
+
+.fill {
+  fill: var(--color-text);
+  stroke: none;
+}
+
+.face {
+  fill: var(--color-bg);
+  stroke: none;
 }
 
 .eye {
-  transform-box: fill-box;
-  transform-origin: center;
+  fill: var(--color-eye);
 }
 
-.blink .eye {
-  animation: blink 3.6s infinite;
+/* まばたきだけ動かす */
+.blink {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: blink 4.2s infinite;
 }
 
 @keyframes blink {
-  0%, 92%, 100% { transform: scaleY(1); }
-  96% { transform: scaleY(0.1); }
+  0%,
+  93%,
+  100% {
+    transform: scaleY(1);
+  }
+  96% {
+    transform: scaleY(0.1);
+  }
 }
 
-.flip {
-  transform: scaleX(-1);
+.circle {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--color-outline);
+  border-radius: 50%;
 }
 
-/* 点線の道 */
-.path {
-  position: relative;
-  width: 100%;
-  height: 72px;
-  container-type: inline-size; /* 歩く距離を道の幅に合わせる（100cqw） */
+.loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 72px var(--gutter);
+  font-size: var(--fs-base);
+  color: var(--color-text-sub);
 }
 
 .line {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 12px;
-  border-top: 1px dashed var(--color-line-strong);
-}
-
-.house {
-  position: absolute;
-  bottom: 12px;
-}
-
-.walker {
-  position: absolute;
-  left: 0;
-  bottom: 12px;
-  animation: walk var(--walk-duration, 6s) linear infinite;
-}
-
-.walkerBack {
-  composes: walker;
-  animation-name: walkBack;
-}
-
-.runner {
-  composes: walker;
-  --walk-duration: 2.4s;
-}
-
-@keyframes walk {
-  from { transform: translateX(0); }
-  to { transform: translateX(calc(100cqw - 40px)); }
-}
-
-@keyframes walkBack {
-  from { transform: translateX(calc(100cqw - 40px)); }
-  to { transform: translateX(0); }
-}
-
-.bob {
-  animation: bob 0.5s ease-in-out infinite;
-}
-
-.bobFast {
-  animation: bob 0.25s ease-in-out infinite;
-}
-
-@keyframes bob {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-3px); }
-}
-
-/* 虫めがね（写真の読み取り中・探しもの） */
-.search {
-  position: relative;
-  display: inline-block;
-}
-
-.lens {
-  position: absolute;
-  left: 8px;
-  top: 8px;
-  animation: look 4s ease-in-out infinite;
-}
-
-@keyframes look {
-  0%, 100% { transform: translate(0, 0); }
-  25% { transform: translate(28px, -6px); }
-  50% { transform: translate(10px, 16px); }
-  75% { transform: translate(36px, 10px); }
-}
-
-.swing {
-  transform-origin: 0 100%;
-  animation: swing 1s ease-in-out infinite;
-}
-
-@keyframes swing {
-  0%, 100% { transform: rotate(-12deg); }
-  50% { transform: rotate(12deg); }
-}
-
-/* 2体（交渉・確認・成立） */
-.pair {
   display: flex;
-  align-items: flex-end;
-  justify-content: center;
-}
-
-.bow {
-  transform-origin: 50% 95%;
-  animation: bow 3s ease-in-out infinite;
-}
-
-@keyframes bow {
-  0%, 40%, 100% { transform: rotate(0); }
-  55%, 80% { transform: rotate(16deg); }
-}
-
-.jump {
-  animation: jump 1.6s ease-in-out infinite;
-}
-
-.jumpLate {
-  composes: jump;
-  animation-delay: 0.25s;
-}
-
-@keyframes jump {
-  0%, 55%, 100% { transform: translateY(0); }
-  70% { transform: translateY(-14px); }
-}
-
-/* 「・・・」 */
-.dots span {
-  animation: dot 1.2s infinite;
-}
-
-.dots span:nth-child(2) {
-  animation-delay: 0.2s;
-}
-
-.dots span:nth-child(3) {
-  animation-delay: 0.4s;
-}
-
-@keyframes dot {
-  0%, 100% { opacity: 0.2; }
-  50% { opacity: 1; }
-}
-
-/* 押すと一回だけ跳ねる。key を変えて描き直すので、押すたびに最初から跳ねる */
-.hopper {
-  display: inline-flex;
-  flex-shrink: 0;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-
-@keyframes hop {
-  0% {
-    transform: translateY(0);
-  }
-  35% {
-    transform: translateY(-35%);
-  }
-  60% {
-    transform: translateY(0);
-  }
-  78% {
-    transform: translateY(-8%);
-  }
-  100% {
-    transform: translateY(0);
-  }
-}
-
-.hopper[data-hop] {
-  animation: hop 0.5s ease-out;
+  align-items: center;
+  gap: 10px;
+  font-size: var(--fs-base);
+  color: var(--color-text-sub);
 }
