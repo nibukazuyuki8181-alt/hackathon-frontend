@@ -3,7 +3,6 @@
   flex-direction: column;
   width: 100%;
   max-width: var(--content-max);
-  min-height: 100dvh;
   margin: 0 auto;
 }
 

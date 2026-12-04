@@ -65,8 +65,21 @@ textarea {
   outline-offset: 2px;
 }
 
-/* 横スクロールを出さない（hidden だとスクロールの箱になり、ヘッダーなどの固定表示が効かなくなるので clip） */
+/*
+ * ページ全体（document）はスクロールさせない。画面の高さに固定した枠（#root）の中で、
+ * 本文の領域（components/ScrollArea）だけをスクロールさせる。
+ * ホーム画面に追加して開いたとき（standalone）は上のステータスバーの下まで描かれるので、その分を上に空ける。
+ */
 html,
 body {
-  overflow-x: clip;
+  height: 100%;
+  overflow: hidden;
+}
+
+#root {
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding-top: var(--safe-top);
 }
