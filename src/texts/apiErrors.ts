@@ -43,6 +43,7 @@ export const apiErrorsEn: Record<string, string> = {
   message_blocked: "This message can't be sent.",
   min_price_required: 'Please enter a "sell at or above" price of ¥300 or more.',
   not_agreed: 'This negotiation can no longer be reviewed.',
+  rating_closed: 'The rating period for this trade has ended.',
   not_delivered: "This trade isn't finished yet, so it can't be rated.",
   not_found: 'Not found.',
   not_registered: 'Registration is not complete.',
