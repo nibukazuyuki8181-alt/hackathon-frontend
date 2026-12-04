@@ -3,43 +3,44 @@ import { useAuth } from './auth/AuthContext'
 import { AuthProvider } from './auth/AuthProvider'
 import { AgentLoading } from './components/agent/Agent'
 import { AppShell } from './components/AppShell'
-import { Empty } from './components/ui'
-import { HomePage } from './pages/HomePage'
-import { IntentDetailPage } from './pages/IntentDetailPage'
-import { IntentListedPage } from './pages/IntentListedPage'
-import { IntentEditPage, IntentNewPage } from './pages/IntentNewPage'
-import { IntentsPage } from './pages/IntentsPage'
-import { ItemDetailPage } from './pages/ItemDetailPage'
-import { NegotiationPage } from './pages/NegotiationPage'
-import { OrdersPage } from './pages/OrdersPage'
-import { RedoPage } from './pages/RedoPage'
-import { MessagesPage } from './pages/MessagesPage'
-import { NotificationsPage } from './pages/NotificationsPage'
+import { ErrorState } from './components/ui'
+import ui from './components/ui.module.css'
+import { AddressPage, PaymentPage } from './pages/AddressPaymentPages'
+import { AgentPage } from './pages/AgentPage'
 import { ChatPage } from './pages/ChatPage'
-import { ProfileEditPage } from './pages/ProfileEditPage'
-import { ReviewPage } from './pages/ReviewPage'
-import { ItemsPage } from './pages/ItemsPage'
+import { HomePage } from './pages/HomePage'
+import { HelpPage, HowToPage, LegalPage, PrivacyPage, PublicFrame, RestrictionsPage, SafetyPage, TermsPage } from './pages/InfoPages'
+import { IntentDetailPage } from './pages/IntentDetailPage'
+import { ItemDetailPage } from './pages/ItemDetailPage'
 import { LoginPage } from './pages/LoginPage'
 import { MyPage } from './pages/MyPage'
+import { NegotiationPage } from './pages/NegotiationPage'
+import { OrdersPage } from './pages/OrdersPage'
 import { NotFound } from './pages/Placeholder'
-import { SellPage } from './pages/SellPage'
+import { ProfileEditPage } from './pages/ProfileEditPage'
+import { PurchaseDonePage } from './pages/PurchaseDonePage'
+import { RedoPage } from './pages/RedoPage'
+import { SellChatPage } from './pages/SellChatPage'
+import { AccountSettingsPage, LanguageSettingsPage } from './pages/SettingsPages'
 import { TopPage } from './pages/TopPage'
-import { ListedPage } from './pages/ListedPage'
-import { AccountSettingsPage, DisplaySettingsPage, FeatureSettingsPage, NotificationSettingsPage } from './pages/SettingsPages'
-import { HelpPage, LegalPage, PrivacyPage, PublicFrame, SellGuidePage, TermsPage } from './pages/InfoPages'
-import { TodosPage } from './pages/TodosPage'
-import { ProfilePage } from './pages/ProfilePage'
-import { VerifyEmailPage } from './pages/VerifyEmailPage'
 import { TradePage } from './pages/TradePage'
-import { AddressPage, PaymentPage } from './pages/AddressPaymentPages'
-import { FeaturePage } from './pages/FeaturePage'
+import { VerifyEmailPage } from './pages/VerifyEmailPage'
+import { WantChatPage, WantEditPage } from './pages/WantChatPage'
 import { texts } from './texts'
 
 function Screens() {
   const a = useAuth()
 
   if (a.status === 'loading') return <AgentLoading label={texts.common.loading} />
-  if (a.status === 'error') return <Empty>{a.message}</Empty>
+  // ログイン直後の読み込みに失敗したとき。やり直すか、ログアウトして入り直せる
+  if (a.status === 'error')
+    return (
+      <ErrorState message={`${texts.errors.startFailed}${a.message}`} onRetry={a.retry}>
+        <button type="button" className={ui.buttonOutline} onClick={() => void a.logout()}>
+          {texts.mypage.logout}
+        </button>
+      </ErrorState>
+    )
   // メールアドレスの確認が済むまでは、確認の案内だけ（規約などは読める）
   if (a.status === 'needsVerification') {
     return (
@@ -56,10 +57,12 @@ function Screens() {
         <Route index element={<TopPage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/help" element={<PublicFrame><HelpPage /></PublicFrame>} />
+        <Route path="/help/restrictions" element={<PublicFrame><RestrictionsPage /></PublicFrame>} />
+        <Route path="/help/safety" element={<PublicFrame><SafetyPage /></PublicFrame>} />
         <Route path="/legal" element={<PublicFrame><LegalPage base="/legal" /></PublicFrame>} />
         <Route path="/legal/terms" element={<PublicFrame><TermsPage /></PublicFrame>} />
         <Route path="/legal/privacy" element={<PublicFrame><PrivacyPage /></PublicFrame>} />
-        <Route path="/guide/sell" element={<PublicFrame><SellGuidePage /></PublicFrame>} />
+        <Route path="/guide" element={<PublicFrame><HowToPage /></PublicFrame>} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     )
@@ -70,39 +73,45 @@ function Screens() {
       <Route path="/login" element={<Navigate to="/" replace />} />
       <Route element={<AppShell />}>
         <Route index element={<HomePage />} />
-        <Route path="intents" element={<IntentsPage />} />
-        <Route path="intents/new" element={<IntentNewPage />} />
+        <Route path="agent" element={<AgentPage />} />
+        <Route path="mypage" element={<MyPage />} />
+
+        <Route path="want/new" element={<WantChatPage />} />
+        <Route path="sell/new" element={<SellChatPage />} />
         <Route path="intents/:id" element={<IntentDetailPage />} />
-        <Route path="intents/:id/edit" element={<IntentEditPage />} />
-        <Route path="intents/:id/listed" element={<IntentListedPage />} />
-        <Route path="items" element={<ItemsPage />} />
-        <Route path="items/new" element={<SellPage />} />
+        <Route path="intents/:id/edit" element={<WantEditPage />} />
         <Route path="items/:id" element={<ItemDetailPage />} />
-        <Route path="items/:id/listed" element={<ListedPage />} />
+
         <Route path="negotiations/:id" element={<NegotiationPage />} />
-        <Route path="negotiations/:id/review" element={<ReviewPage />} />
+        <Route path="negotiations/:id/redo" element={<RedoPage />} />
         <Route path="orders" element={<OrdersPage />} />
         <Route path="orders/:id" element={<TradePage />} />
+        <Route path="orders/:id/done" element={<PurchaseDonePage />} />
+        <Route path="messages/:id" element={<ChatPage />} />
+
+        <Route path="mypage/profile" element={<ProfileEditPage />} />
         <Route path="mypage/address" element={<AddressPage />} />
         <Route path="mypage/payment" element={<PaymentPage />} />
-        <Route path="negotiations/:id/redo" element={<RedoPage />} />
-        <Route path="messages" element={<MessagesPage />} />
-        <Route path="notifications" element={<NotificationsPage />} />
-        <Route path="messages/:id" element={<ChatPage />} />
-        <Route path="mypage/profile" element={<ProfileEditPage />} />
-        <Route path="mypage" element={<MyPage />} />
         <Route path="mypage/settings/account" element={<AccountSettingsPage />} />
-        <Route path="mypage/settings/notifications" element={<NotificationSettingsPage />} />
-        <Route path="mypage/settings/features" element={<FeatureSettingsPage />} />
-        <Route path="mypage/settings/display" element={<DisplaySettingsPage />} />
+        <Route path="mypage/settings/language" element={<LanguageSettingsPage />} />
         <Route path="help" element={<HelpPage />} />
+        <Route path="help/restrictions" element={<RestrictionsPage />} />
+        <Route path="help/safety" element={<SafetyPage />} />
         <Route path="legal" element={<LegalPage base="/legal" />} />
         <Route path="legal/terms" element={<TermsPage />} />
         <Route path="legal/privacy" element={<PrivacyPage />} />
-        <Route path="guide/sell" element={<SellGuidePage />} />
-        <Route path="todos" element={<TodosPage />} />
-        <Route path="profile" element={<ProfilePage />} />
-        <Route path="features/:id" element={<FeaturePage />} />
+        <Route path="guide" element={<HowToPage />} />
+
+        {/* 前の画面の URL（お知らせのメールのリンクなど）から来たときの行き先 */}
+        <Route path="negotiations/:id/review" element={<NegotiationPage />} />
+        <Route path="intents" element={<Navigate to="/agent" replace />} />
+        <Route path="intents/new" element={<Navigate to="/want/new" replace />} />
+        <Route path="items" element={<Navigate to="/agent" replace />} />
+        <Route path="items/new" element={<Navigate to="/sell/new" replace />} />
+        <Route path="notifications" element={<Navigate to="/agent" replace />} />
+        <Route path="messages" element={<Navigate to="/agent" replace />} />
+        <Route path="todos" element={<Navigate to="/agent" replace />} />
+        <Route path="guide/sell" element={<Navigate to="/guide" replace />} />
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>

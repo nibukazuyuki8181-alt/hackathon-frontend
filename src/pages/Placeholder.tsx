@@ -1,24 +1,17 @@
 import { Link } from 'react-router'
-import { AppHeader, Empty } from '../components/ui'
+import { AppHeader } from '../components/ui'
+import ui from '../components/ui.module.css'
 import { texts } from '../texts'
-
-/** まだ作っていない画面。中身は各機能の実装で置き換える */
-export function Placeholder({ title, message = texts.common.comingSoon }: { title: string; message?: string }) {
-  return (
-    <>
-      <AppHeader title={title} />
-      <Empty>{message}</Empty>
-    </>
-  )
-}
 
 export function NotFound() {
   return (
-    <>
+    <div className={ui.page}>
       <AppHeader title={texts.common.notFound} />
-      <Empty>
-        <Link to="/">{texts.common.backHome}</Link>
-      </Empty>
-    </>
+      <div className={ui.state}>
+        <Link to="/" className={ui.buttonSmall}>
+          {texts.common.backHome}
+        </Link>
+      </div>
+    </div>
   )
 }

@@ -37,17 +37,11 @@ export type PublicProfile = {
   display_name: string
   bio: string
   avatar_url: string
-  completed_trades: number
-  /** 受けた評価の平均（小数第1位）と数 */
-  rating_avg: number
-  rating_count: number
 }
 
 export type NegotiationReview = {
   my_approved: boolean
   partner_approved: boolean
-  /** まとまったあと、出品者が金額を変えた */
-  price_changed: boolean
   unconfirmed: string[]
   partner: PublicProfile
   condition: Condition
@@ -70,25 +64,24 @@ export type Order = {
   conversation_id: number
   item: { id: number; name: string; image_url: string }
   partner: PublicProfile
-  /** 自分が相手に付けた評価（まだなら null） */
-  my_stars: number | null
 }
 
 export const getNegotiation = (id: number) => request<Negotiation>(`/negotiations/${id}`)
-export const listMyNegotiations = () => request<Negotiation[]>('/me/negotiations')
 
 /** 画面を開いている間、裏の処理（マッチング・交渉）を少し進める */
 export const runJobs = () => request<{ jobs: number }>('/jobs/run', { method: 'POST' })
 
-export const approveNegotiation = (id: number) =>
-  request<{ completed: boolean; order_id: number }>(`/negotiations/${id}/approve`, { method: 'POST' })
+/**
+ * 購入する（購入者だけ）。見ていた金額を送り、変わっていたら 409 price_changed が返る。
+ * 成功すると支払い済みの取引ができる。
+ */
+export const approveNegotiation = (id: number, expectedPrice: number) =>
+  request<{ order_id: number }>(`/negotiations/${id}/approve`, { method: 'POST', body: { expected_price: expectedPrice } })
+/** 見送る（購入者だけ） */
 export const declineNegotiation = (id: number) => request<void>(`/negotiations/${id}/decline`, { method: 'POST' })
-/** まとまった金額を出品者が変える */
-export const changeAgreedPrice = (id: number, price: number) => request<void>(`/negotiations/${id}/price`, { method: 'POST', body: { price } })
 export const listMyOrders = () => request<Order[]>('/me/orders')
 export const shipOrder = (id: number) => request<void>(`/orders/${id}/ship`, { method: 'POST' })
-export const rateOrder = (id: number, stars: number, comment: string) =>
-  request<void>(`/orders/${id}/rating`, { method: 'POST', body: { stars, comment } })
 
+/** 交渉し直す（購入者だけ。1回まで） */
 export const redoNegotiation = (id: number, body: { target_price?: number; note?: string }) =>
   request<void>(`/negotiations/${id}/redo`, { method: 'POST', body })

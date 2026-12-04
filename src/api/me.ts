@@ -13,9 +13,6 @@ export type Me = {
   email_notify: boolean
   /** お知らせのメールの言語 */
   notify_lang: 'ja' | 'en'
-  completed_trades: number
-  rating_avg: number
-  rating_count: number
   /** 本人の情報（本人にだけ返る。取引の相手には見えない） */
   family_name: string
   given_name: string
