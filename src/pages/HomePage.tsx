@@ -1,13 +1,10 @@
 import { useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router'
-import { useAgent } from '../agent/AgentContext'
-import type { AgentTurn } from '../api/agent'
 import { AgentCircle } from '../components/agent/Agent'
 import { CameraIcon, ScanIcon, SearchIcon, SendIcon } from '../components/icons'
 import { Logo } from '../components/Logo'
+import { TopBar } from '../components/TopIcons'
 import ui from '../components/ui.module.css'
-import { turnLink } from '../lib/agentLinks'
-import { yen } from '../lib/format'
 import { handOffFiles } from '../lib/handoff'
 import { texts } from '../texts'
 import styles from './HomePage.module.css'
@@ -15,14 +12,12 @@ import styles from './HomePage.module.css'
 const t = texts.home
 
 /**
- * ホーム。入力欄（文章を書いて送ると探しもの、写真を選ぶと出品）と、2つの入口、確認が必要なカード（あるときだけ）。
- * カードはエージェントの状況（GET /me/agent）から出す。読めなくても、入口はそのまま使える。
+ * ホーム。対話の入口だけ: 入力欄（文章を書いて送ると探しもの、写真を選ぶと出品）と、2つの入口。
+ * 確認することは、右上の「やることリスト」とエージェントタブで見る。
  */
 export function HomePage() {
   const navigate = useNavigate()
-  const agent = useAgent()
   const [text, setText] = useState('')
-  const turns = agent.data?.your_turn ?? []
 
   const send = (e: FormEvent) => {
     e.preventDefault()
@@ -37,9 +32,11 @@ export function HomePage() {
 
   return (
     <div className={ui.page}>
-      <header className={styles.header}>
-        <Logo height={24} />
-      </header>
+      <TopBar>
+        <span className={styles.logo}>
+          <Logo height={24} />
+        </span>
+      </TopBar>
 
       <section className={styles.hero}>
         <AgentCircle label={texts.top.character} blink />
@@ -93,31 +90,6 @@ export function HomePage() {
         </div>
       </section>
 
-      {turns.length > 0 && (
-        <section className={styles.turns}>
-          <TurnCard turn={turns[0]} />
-          {turns.length > 1 && (
-            <Link to="/agent" className={ui.buttonText}>
-              {t.more(turns.length - 1)} ›
-            </Link>
-          )}
-        </section>
-      )}
     </div>
-  )
-}
-
-function TurnCard({ turn }: { turn: AgentTurn }) {
-  const title = (t.turnTitle[turn.kind] ?? t.turnTitle.request)(turn.title)
-  const action = (texts.agent.turn[turn.kind] ?? texts.agent.turnOther).action
-  return (
-    <article className={styles.card}>
-      <div className={styles.cardLabel}>{t.needConfirm}</div>
-      <h2 className={styles.cardTitle}>{title}</h2>
-      {turn.price != null && <div className={styles.cardPrice}>{yen(turn.price)}</div>}
-      <Link to={turnLink(turn)} className={ui.buttonCard} style={{ minHeight: 50, borderRadius: 14 }}>
-        {action}
-      </Link>
-    </article>
   )
 }

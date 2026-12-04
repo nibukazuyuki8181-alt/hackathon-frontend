@@ -37,7 +37,15 @@ export type PublicProfile = {
   display_name: string
   bio: string
   avatar_url: string
+  /** 受けた評価（公開されたものだけ）の平均（小数1桁。0件なら null）と件数 */
+  rating_avg?: number | null
+  rating_count?: number
+  /** 公開された評価の新しい順5件。評価した人の名前は入らない */
+  recent_ratings?: ReceivedRating[] | null
 }
+
+/** もらった評価。role は、評価された人のその取引での立場。item_name は自分の一覧（GET /me/ratings）にだけ入る */
+export type ReceivedRating = { stars: number; comment: string; role?: Side; item_name?: string; created_at?: string }
 
 export type NegotiationReview = {
   my_approved: boolean

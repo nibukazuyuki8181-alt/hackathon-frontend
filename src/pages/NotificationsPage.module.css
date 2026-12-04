@@ -1,0 +1,41 @@
+.list {
+  margin: 0;
+  padding: 8px var(--gutter) 32px;
+  list-style: none;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--color-line);
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.body {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--fs-md);
+  line-height: 1.6;
+}
+
+.body small {
+  display: block;
+  margin-top: 2px;
+  font-size: var(--fs-xs);
+  color: var(--color-text-sub);
+}
+
+.time {
+  flex: none;
+  font-size: var(--fs-xs);
+  color: var(--color-text-faint);
+}
+
+.chevron {
+  flex: none;
+  color: var(--color-text-faint);
+}

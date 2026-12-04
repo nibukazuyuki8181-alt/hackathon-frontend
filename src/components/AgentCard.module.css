@@ -1,0 +1,120 @@
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+a.card:hover {
+  border-color: var(--color-line-strong);
+  color: var(--color-text);
+}
+
+/* あなたの番のカードは、枠を少し明るくして目立たせる */
+.card[data-turn='true'] {
+  border-color: var(--color-text-faint);
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.text {
+  flex: 1;
+  min-width: 0;
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.turnBadge {
+  flex: none;
+  padding: 1px 8px;
+  border-radius: 10px;
+  background: var(--color-accent);
+  color: var(--color-on-primary);
+  font-size: var(--fs-micro);
+  font-weight: var(--fw-bold);
+  line-height: 1.6;
+}
+
+.title {
+  margin-top: 4px;
+  font-size: var(--fs-md);
+  font-weight: var(--fw-bold);
+  line-height: 1.5;
+}
+
+.price {
+  flex: none;
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-bold);
+}
+
+/* 5段階の進み具合。終わった段は緑、いまの段は明るい色、これからの段は暗い色 */
+.steps {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.steps li {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: var(--fs-micro);
+  line-height: 1.35;
+  color: var(--color-text-faint);
+}
+
+.steps li::before {
+  content: '';
+  height: 4px;
+  border-radius: 2px;
+  background: var(--color-line-strong);
+}
+
+.steps li[data-state='done'] {
+  color: var(--color-text-sub);
+}
+
+.steps li[data-state='done']::before {
+  background: var(--color-accent);
+}
+
+.steps li[data-state='now'] {
+  color: var(--color-text);
+  font-weight: var(--fw-bold);
+}
+
+.steps li[data-state='now']::before {
+  background: var(--color-primary);
+}
+
+.status {
+  margin: 0;
+  font-size: var(--fs-sm);
+  line-height: 1.6;
+  color: var(--color-text-soft);
+}
+
+.deadline {
+  margin: -8px 0 0;
+  font-size: var(--fs-xs);
+  color: var(--color-text-faint);
+}

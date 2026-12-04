@@ -38,7 +38,15 @@ export type AgentTurn = AgentRefs & {
   deadline: string | null
 }
 
-export type AgentNegotiating = AgentRefs & { side: AgentSide; title: string; image_url: string | null; round: number; max_rounds: number }
+export type AgentNegotiating = AgentRefs & {
+  side: AgentSide
+  title: string
+  image_url: string | null
+  round: number
+  max_rounds: number
+  /** 金額がまとまり、購入者の手続きを待っている（出品側だけ true になる）。無ければ false として扱う */
+  agreed?: boolean
+}
 
 /** 相手の番を待っている取引（発送を待つ購入者・受け取りを待つ出品者・取り消しの回答を待つ人） */
 export type AgentTrading = AgentRefs & {

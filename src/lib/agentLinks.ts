@@ -11,6 +11,9 @@ export function turnLink(t: Pick<AgentTurn, 'kind'> & AgentRefs): string {
   switch (t.kind) {
     case 'purchase':
       return t.negotiation_id ? `/negotiations/${t.negotiation_id}` : refLink(t)
+    case 'rate':
+      // 取引の画面を、評価の入力を開いた状態で開く
+      return t.order_id ? `/orders/${t.order_id}?rate=1` : refLink(t)
     case 'set_price':
     case 'request':
       return t.item_id ? `/items/${t.item_id}` : refLink(t)

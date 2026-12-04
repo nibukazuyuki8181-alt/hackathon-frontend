@@ -3,6 +3,7 @@
  * ここにない code は、汎用の文（texts.errors.unknown）にする。
  */
 export const apiErrorsEn: Record<string, string> = {
+  already_rated: 'You have already rated this trade.',
   already_sold: 'This item has already been sold.',
   analyze_failed: "We couldn't read the photo. You can still fill in the fields yourself.",
   address_required: 'Please register a delivery address before buying.',
@@ -28,6 +29,7 @@ export const apiErrorsEn: Record<string, string> = {
   invalid_lang: 'Please choose Japanese or English.',
   invalid_payment: 'Please check the payment method.',
   invalid_personal: 'Please check your personal information.',
+  invalid_rating: 'Please choose 1 to 5 stars and keep the note within 200 characters.',
   invalid_reason: 'Please choose a reason (the note can be up to 500 characters).',
   invalid_redo: 'Please check the instructions for the new negotiation.',
   invalid_shipping: 'Please choose a shipping method and who pays for shipping.',
@@ -41,6 +43,8 @@ export const apiErrorsEn: Record<string, string> = {
   message_blocked: "This message can't be sent.",
   min_price_required: 'Please enter a "sell at or above" price of ¥300 or more.',
   not_agreed: 'This negotiation can no longer be reviewed.',
+  rating_closed: 'The rating period for this trade has ended.',
+  not_delivered: "This trade isn't finished yet, so it can't be rated.",
   not_found: 'Not found.',
   not_registered: 'Registration is not complete.',
   order_state: 'The trade has changed. Please reopen the page.',
