@@ -28,6 +28,8 @@ export type AuthActions = {
   /** 確認が済んだかを確かめる。済んでいれば使える状態にし、true を返す */
   checkVerified: () => Promise<boolean>
   logout: () => Promise<void>
+  /** ログイン直後の読み込みに失敗したとき、もう一度読み込む */
+  retry: () => void
   /** プロフィールを変えたあと、自分の情報を差し替える */
   refresh: (me: Me) => void
 }
