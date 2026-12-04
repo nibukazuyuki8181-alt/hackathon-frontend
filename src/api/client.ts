@@ -6,6 +6,7 @@
 import { auth } from '../lib/firebase'
 import { lang, texts } from '../texts'
 import { apiErrorsEn } from '../texts/apiErrors'
+import { parseBody } from './body'
 
 const baseUrl = (import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8080').replace(/\/$/, '')
 
@@ -13,11 +14,14 @@ const baseUrl = (import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8080').r
 export class ApiError extends Error {
   readonly status: number
   readonly code: string
+  /** エラーの本文（code と message のほかに付いてくるもの。出品できない理由など） */
+  readonly data: Record<string, unknown>
 
-  constructor(status: number, code: string, message: string) {
+  constructor(status: number, code: string, message: string, data: Record<string, unknown> = {}) {
     super(message)
     this.status = status
     this.code = code
+    this.data = data
   }
 }
 
@@ -49,12 +53,17 @@ export async function request<T>(path: string, { method = 'GET', body, signal }:
   }
 
   if (!res.ok) {
-    const data = (await res.json().catch(() => null)) as { code?: string; message?: string } | null
+    const data = parseBody(await res.text().catch(() => '')) as { code?: string; message?: string } | null
     const code = data?.code ?? 'unknown'
     // サーバーの文は日本語なので、英語のときは code から英語の文を引く
     const message = lang === 'en' ? (apiErrorsEn[code] ?? texts.errors.unknown) : (data?.message ?? texts.errors.unknown)
-    throw new ApiError(res.status, code, message)
+    throw new ApiError(res.status, code, message, data ?? {})
   }
-  if (res.status === 204) return undefined as T
-  return (await res.json()) as T
+  // 本文が空の成功（204 や、本文なしの 200）は undefined にする
+  return parseBody(await res.text()) as T
+}
+
+/** 画面に出すエラーの文。ApiError ならその文、ほかは汎用の文 */
+export function errorMessage(e: unknown): string {
+  return e instanceof ApiError ? e.message : texts.errors.unknown
 }

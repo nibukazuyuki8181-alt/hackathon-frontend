@@ -1,220 +1,250 @@
-import { useEffect, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router'
-import { ApiError } from '../api/client'
-import { deleteItem, getItem, updateItem, type NegotiationStyle, type OwnItem } from '../api/items'
-import { AppHeader, Empty, Row, SectionBand } from '../components/ui'
+import { useState } from 'react'
+import { useNavigate, useParams } from 'react-router'
+import { useAgent } from '../agent/AgentContext'
+import { deleteItem, getItem, updateItem, type Attribute, type ItemUpdate, type OwnItem } from '../api/items'
+import { AgentLine, AgentLoading } from '../components/agent/Agent'
+import { PhotoGallery } from '../components/PhotoGallery'
+import { ShippingFields } from '../components/ShippingFields'
+import { AppHeader, ErrorState, StyleChoice, Switch } from '../components/ui'
+import { useConfirm } from '../components/useConfirm'
 import ui from '../components/ui.module.css'
 import { yen } from '../lib/format'
-import { AgentLoading, AgentStatus } from '../components/agent/Agent'
-import { itemStatusKey } from '../lib/itemStatus'
-import { ShippingFields } from '../components/ShippingFields'
+import { formatPriceInput, isValidPrice, parsePrice } from '../lib/price'
+import { useAction, useResource } from '../lib/useResource'
 import { texts } from '../texts'
-import styles from './ItemDetailPage.module.css'
 
 const t = texts.itemDetail
-const STYLES = Object.keys(texts.styles) as NegotiationStyle[]
 
-/** 出品した商品の詳細（本人だけが見られる） */
+const statusKey = (item: OwnItem): keyof typeof t.status =>
+  item.status === 'sold' ? 'sold' : item.status === 'negotiating' ? 'negotiating' : item.min_price === null ? 'needPrice' : item.accept_offers ? 'active' : 'paused'
+
+/** 出品した商品の詳細（本人だけが見られる）。金額・交渉の進め方・打診を受けるかを変えられる */
 export function ItemDetailPage() {
   const { id } = useParams()
   const navigate = useNavigate()
-  const [item, setItem] = useState<OwnItem | null>(null)
-  const [error, setError] = useState('')
-  const [message, setMessage] = useState('')
-  const [price, setPrice] = useState('')
-  const [busy, setBusy] = useState(false)
+  const agent = useAgent()
+  const res = useResource(() => getItem(Number(id)), [id])
+  const { busy, error, run } = useAction()
+  const [saved, setSaved] = useState(false)
+  const [priceEdit, setPriceEdit] = useState<string | null>(null)
+  const [attrEdit, setAttrEdit] = useState<Record<string, string> | null>(null)
+  const [requestLater, setRequestLater] = useState(false)
+  const [confirm, dialog] = useConfirm()
+  const item = res.data
 
-  useEffect(() => {
-    getItem(Number(id)).then(
-      (it) => {
-        setItem(it)
-        setPrice(it.min_price === null ? '' : String(it.min_price))
-      },
-      (e: unknown) => setError(e instanceof Error ? e.message : String(e)),
-    )
-  }, [id])
-
-  if (error)
-    return (
-      <>
-        <AppHeader title={texts.items.title} back />
-        <Empty>{error}</Empty>
-      </>
-    )
   if (!item)
     return (
-      <>
-        <AppHeader title={texts.items.title} back />
-        <AgentLoading label={texts.common.loading} />
-      </>
+      <div className={ui.page}>
+        <AppHeader title={t.title} back backTo="/agent" />
+        {res.error ? <ErrorState message={res.error} onRetry={() => void res.reload()} /> : <AgentLoading label={texts.common.loading} />}
+      </div>
     )
 
-  const key = itemStatusKey(item)
   const locked = item.status !== 'active'
+  const needPrice = item.min_price === null && item.status === 'active'
+  const missing = item.attributes.filter((a) => !a.value)
 
-  const save = async (body: Parameters<typeof updateItem>[1]) => {
+  /** 押した時点で表示を変え、保存できなければ元に戻す */
+  const save = async (body: ItemUpdate, optimistic: Partial<OwnItem> = {}) => {
     const before = item
-    // 押した瞬間に表示を変え、失敗したら戻す（min_price の 0 は空欄）
-    setItem({ ...item, ...body, min_price: body.min_price === undefined ? item.min_price : body.min_price || null })
-    setBusy(true)
-    setMessage('')
-    try {
-      const it = await updateItem(item.id, body)
-      setItem(it)
-      setPrice(it.min_price === null ? '' : String(it.min_price))
-      setMessage(t.saved)
-    } catch (e) {
-      setItem(before)
-      setMessage(e instanceof ApiError ? e.message : texts.errors.unknown)
-    } finally {
-      setBusy(false)
-    }
+    setSaved(false)
+    res.setData({ ...item, ...optimistic })
+    const ok = await run(async () => res.setData(await updateItem(item.id, body)))
+    if (ok) {
+      setSaved(true)
+      void agent.reload()
+    } else res.setData(before)
+    return ok
   }
 
+  const savePrice = async () => {
+    const price = parsePrice(priceEdit ?? '')
+    if (!isValidPrice(price)) return
+    if (await save({ min_price: price }, { min_price: price })) setPriceEdit(null)
+  }
+  const saveAttrs = async () => {
+    if (!attrEdit) return
+    const attributes: Attribute[] = item.attributes.map((a) => {
+      const v = attrEdit[a.key]
+      if (v === undefined || v === (a.value ?? '')) return a
+      return v.trim() ? { key: a.key, value: v, verification_status: 'user_confirmed', source: 'user' } : { key: a.key, value: null, verification_status: 'unknown', source: null }
+    })
+    if (await save({ attributes }, { attributes })) setAttrEdit(null)
+  }
   const remove = async () => {
-    if (!window.confirm(t.deleteConfirm)) return
-    setBusy(true)
-    try {
-      await deleteItem(item.id)
-      navigate('/items', { replace: true })
-    } catch (e) {
-      setMessage(e instanceof ApiError ? e.message : texts.errors.unknown)
-      setBusy(false)
+    if (!(await confirm(t.deleteConfirm, { ok: t.deleteOk }))) return
+    const ok = await run(() => deleteItem(item.id))
+    if (ok) {
+      void agent.reload()
+      navigate('/agent', { replace: true })
     }
   }
 
-  const priceText = price.replace(/[,，\s]/g, '')
-  /** 入力中の金額。空欄なら null */
-  const priceNum = priceText === '' ? null : Number(priceText)
+  const editingPrice = priceEdit !== null || needPrice
+  const priceText = priceEdit ?? ''
+  const priceNum = parsePrice(priceText)
 
   return (
-    <>
-      <AppHeader title={item.name} back />
-      <div className={styles.layout}>
-        <div>
-          <div className={styles.photos}>
-            {item.images.map((img) => (
-              <img key={img.url} src={img.url} alt={texts.sell.photoKinds[img.kind]} />
-            ))}
+    <div className={ui.page}>
+      <AppHeader title={t.title} back backTo="/agent" />
+      <section className={ui.section} style={{ gap: 0 }}>
+        <PhotoGallery images={item.images} />
+        <h2 style={{ margin: '16px 0 10px', fontSize: 20, fontWeight: 700, lineHeight: 1.5 }}>{item.name}</h2>
+        <AgentLine>{t.status[statusKey(item)]}</AgentLine>
+      </section>
+
+      {needPrice && (
+        <section className={ui.section} style={{ paddingTop: 0 }}>
+          <div className={ui.cardOutline}>
+            <strong>{t.setPriceTitle}</strong>
+            <span style={{ fontSize: 14 }}>{t.setPriceBody}</span>
           </div>
-          <SectionBand>{t.situation}</SectionBand>
-          <div className={styles.situation}>
-            <AgentStatus
-              state={key === 'active' ? 'searching' : key === 'negotiating' ? 'negotiating' : key === 'sold' ? 'sold' : 'paused'}
-              label={texts.items.status[key]}
-            />
-            {texts.items.status[key]}
-            {item.negotiation_id && (
-              <Link to={`/negotiations/${item.negotiation_id}`} className={ui.row} style={{ justifyContent: 'center', borderBottom: 'none', fontSize: 12 }}>
-                {texts.negotiation.open}
-              </Link>
+        </section>
+      )}
+
+      {item.has_request && missing.length > 0 && !requestLater && !attrEdit && item.status !== 'sold' && (
+        <section className={ui.section} style={{ paddingTop: 0 }}>
+          <div className={ui.cardOutline}>
+            <strong style={{ fontSize: 14 }}>{t.requestTitle}</strong>
+            <span style={{ fontSize: 14, lineHeight: 1.7 }}>{t.requestBody(missing.map((a) => texts.attributes[a.key] ?? a.key).join(texts.common.sep))}</span>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+              <button type="button" className={ui.buttonCard} style={{ width: 'auto', borderRadius: 22, padding: '6px 18px' }} onClick={() => setAttrEdit({})}>
+                {t.requestOpen}
+              </button>
+              <button type="button" className={ui.buttonText} style={{ width: 'auto' }} onClick={() => setRequestLater(true)}>
+                {t.requestLater}
+              </button>
+            </div>
+          </div>
+        </section>
+      )}
+
+      <section className={ui.section} style={{ gap: 0, paddingTop: 0 }}>
+        {locked && item.status === 'negotiating' && <p className={ui.note}>{t.negotiatingLocked}</p>}
+
+        <div style={{ padding: '14px 0', borderBottom: '1px solid var(--color-line)' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
+            <div>
+              <div style={{ fontSize: 14 }}>{t.minPrice}</div>
+              <div className={ui.fieldHint}>{t.hidden}</div>
+            </div>
+            {!editingPrice && (
+              <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+                <span className={ui.priceMid}>{item.min_price === null ? t.notSet : yen(item.min_price)}</span>
+                {!locked && (
+                  <button type="button" className={ui.buttonText} style={{ width: 'auto', color: 'var(--color-accent)' }} onClick={() => setPriceEdit(formatPriceInput(String(item.min_price ?? '')))}>
+                    {t.change}
+                  </button>
+                )}
+              </div>
             )}
           </div>
-          <SectionBand>{t.details}</SectionBand>
-          <Row label={texts.sell.condition} value={texts.conditions[item.condition]} />
-          {item.attributes.map((a) => (
-            <Row
-              key={a.key}
-              label={texts.attributes[a.key] ?? a.key}
-              value={
-                a.value ? (
-                  <>
-                    {a.value}
-                    {a.source && a.source !== 'user' && <span className={ui.tag}>{texts.sell.sources[a.source]}</span>}
-                  </>
-                ) : (
-                  <span style={{ color: 'var(--color-danger)' }}>{texts.sell.notEntered}</span>
-                )
-              }
-            />
-          ))}
-          <details className={ui.details} style={{ padding: '16px var(--gutter)' }}>
-            <summary>{t.knowledge}</summary>
-            <p className={ui.note} style={{ whiteSpace: 'pre-wrap', lineHeight: 2, marginTop: 12 }}>{item.knowledge || t.knowledgeNone}</p>
-          </details>
-        </div>
-
-        <div>
-          <SectionBand>{t.settings}</SectionBand>
-          <div className={ui.section}>
-            {locked && item.status === 'negotiating' && <p className={ui.note}>{t.negotiatingLocked}</p>}
-            <label className={ui.field}>
-              <span className={ui.labelRow}>
-                {texts.sell.minPrice}
-                <span className={ui.tag}>{texts.sell.minPriceOptional}</span>
-              </span>
+          {editingPrice && !locked && (
+            <div className={ui.fieldGroup} style={{ marginTop: 12, gap: 10 }}>
               <span className={ui.priceBox}>
                 ¥
-                <input
-                  className={ui.input}
-                  inputMode="numeric"
-                  value={price}
-                  placeholder={t.priceNotSet}
-                  disabled={locked}
-                  onChange={(e) => setPrice(e.target.value.replace(/[^\d,]/g, ''))}
-                />
+                <input inputMode="numeric" aria-label={t.minPrice} value={priceText} onChange={(e) => setPriceEdit(formatPriceInput(e.target.value))} />
               </span>
-            </label>
-            {!locked && priceNum !== item.min_price && (
-              <button
-                type="button"
-                className={ui.buttonOutline}
-                disabled={busy}
-                onClick={() => void save({ min_price: priceNum ?? 0 })}
-              >
-                {t.save}（{priceNum === null ? t.priceNotSet : yen(priceNum)}）
+              <p className={ui.note} style={{ fontSize: 12 }}>
+                {isValidPrice(priceNum) ? t.priceConsent(yen(priceNum)) : t.needPrice}
+              </p>
+              <div className={ui.dialogActions}>
+                {!needPrice ? (
+                  <button type="button" className={ui.buttonOutline} disabled={busy} onClick={() => setPriceEdit(null)}>
+                    {t.cancel}
+                  </button>
+                ) : (
+                  <span />
+                )}
+                <button type="button" className={ui.button} disabled={busy || !isValidPrice(priceNum)} onClick={() => void savePrice()}>
+                  {t.save}
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+
+        <div style={{ padding: '14px 0', borderBottom: '1px solid var(--color-line)' }}>
+          <div style={{ fontSize: 14, marginBottom: 10 }}>{texts.sell.style}</div>
+          <StyleChoice value={item.negotiation_style} disabled={locked || busy} onChange={(s) => void save({ negotiation_style: s }, { negotiation_style: s })} />
+        </div>
+
+        {item.status !== 'sold' && (
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, padding: '7px 0', borderBottom: '1px solid var(--color-line)' }}>
+            <span style={{ fontSize: 14 }}>{t.acceptOffers}</span>
+            <Switch label={t.acceptOffers} checked={item.accept_offers} disabled={busy} onChange={(v) => void save({ accept_offers: v }, { accept_offers: v })} />
+          </div>
+        )}
+
+        <details className={ui.details} style={{ borderBottom: '1px solid var(--color-line)' }} open={!!attrEdit || undefined}>
+          <summary style={{ color: 'var(--color-text)', minHeight: 52 }}>{t.info}</summary>
+          <dl style={{ margin: '0 0 12px' }}>
+            <div className={ui.tableRow}>
+              <dt>{texts.sell.condition}</dt>
+              <dd>{texts.conditions[item.condition]}</dd>
+            </div>
+            {item.attributes.map((a) => (
+              <div key={a.key} className={ui.tableRow} style={attrEdit ? { alignItems: 'center' } : undefined}>
+                <dt>{texts.attributes[a.key] ?? a.key}</dt>
+                <dd style={attrEdit ? { flex: 1 } : undefined}>
+                  {attrEdit ? (
+                    <input
+                      className={ui.input}
+                      style={{ minHeight: 44 }}
+                      aria-label={texts.attributes[a.key] ?? a.key}
+                      value={attrEdit[a.key] ?? a.value ?? ''}
+                      maxLength={255}
+                      onChange={(e) => setAttrEdit({ ...attrEdit, [a.key]: e.target.value })}
+                    />
+                  ) : (
+                    (a.value ?? <span style={{ color: 'var(--color-danger)' }}>{t.unconfirmed}</span>)
+                  )}
+                </dd>
+              </div>
+            ))}
+          </dl>
+          {attrEdit ? (
+            <div className={ui.dialogActions} style={{ marginBottom: 14 }}>
+              <button type="button" className={ui.buttonOutline} disabled={busy} onClick={() => setAttrEdit(null)}>
+                {t.cancel}
               </button>
-            )}
-            <label className={ui.field}>
-              {texts.sell.style}
-              <select
-                className={ui.select}
-                value={item.negotiation_style}
-                disabled={locked || busy}
-                onChange={(e) =>
-                  void save({
-                    negotiation_style: e.target.value as NegotiationStyle,
-                  })
-                }
-              >
-                {STYLES.map((s) => (
-                  <option key={s} value={s}>
-                    {texts.styles[s].label}
-                  </option>
-                ))}
-              </select>
-            </label>
+              <button type="button" className={ui.button} disabled={busy} onClick={() => void saveAttrs()}>
+                {t.save}
+              </button>
+            </div>
+          ) : (
+            !locked && (
+              <button type="button" className={ui.buttonSmall} style={{ marginBottom: 14 }} onClick={() => setAttrEdit({})}>
+                {texts.sell.edit}
+              </button>
+            )
+          )}
+          <div className={ui.fieldGroup} style={{ marginBottom: 14 }}>
             <ShippingFields
               method={item.shipping_method}
               payer={item.shipping_payer}
               disabled={locked || busy}
-              onChange={(m, p) => void save({ shipping_method: m, shipping_payer: p })}
+              onChange={(m, p) => void save({ shipping_method: m, shipping_payer: p }, { shipping_method: m, shipping_payer: p })}
             />
           </div>
-          {item.status !== 'sold' && (
-            <label className={ui.row}>
-              <span>{t.acceptOffers}</span>
-              <input
-                type="checkbox"
-                className={ui.toggle}
-                checked={item.accept_offers}
-                disabled={busy}
-                onChange={(e) => void save({ accept_offers: e.target.checked })}
-              />
-            </label>
-          )}
-          {message && (
-            <p className={ui.note} style={{ padding: '8px var(--gutter)' }} role="status">
-              {message}
-            </p>
-          )}
-          {item.status !== 'sold' && (
-            <button type="button" className={styles.danger} disabled={busy} onClick={() => void remove()}>
-              {t.delete}
-            </button>
-          )}
-        </div>
-      </div>
-    </>
+          <p className={ui.note} style={{ fontSize: 12 }}>
+            {t.knowledge}
+          </p>
+          <p className={ui.note} style={{ whiteSpace: 'pre-wrap', margin: '4px 0 14px' }}>
+            {item.knowledge || t.knowledgeNone}
+          </p>
+        </details>
+
+        <p className={error ? ui.error : ui.note} style={{ minHeight: '1.7em', marginTop: 8 }} role="status">
+          {error || (saved ? t.saved : '')}
+        </p>
+        {item.status !== 'sold' && (
+          <button type="button" className={ui.buttonText} data-tone="danger" disabled={busy} style={{ marginBottom: 24 }} onClick={() => void remove()}>
+            {t.delete}
+          </button>
+        )}
+      </section>
+      {dialog}
+    </div>
   )
 }

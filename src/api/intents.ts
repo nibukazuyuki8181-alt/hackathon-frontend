@@ -1,6 +1,6 @@
 /** 探しもの（X1）の API。型は docs/openapi.yaml に合わせる */
 import { request } from './client'
-import type { Condition, NegotiationStyle } from './items'
+import type { Condition, NegotiationStyle, Restriction } from './items'
 
 export type CriterionOp = 'eq' | 'gte' | 'lte' | 'contains'
 /** key が 'custom' のときは、カテゴリの項目にない自由項目。label が項目名 */
@@ -24,16 +24,17 @@ export type OwnIntent = {
   negotiation_style: NegotiationStyle
   status: IntentStatus
   negotiation_id: number | null
+  created_at?: string
 }
 
 export const parseIntent = (text: string) =>
-  request<{ conditions: IntentConditions; budget_hint: number | null }>('/intents/parse', { method: 'POST', body: { text } })
+  request<{ conditions: IntentConditions; budget_hint: number | null; restriction?: Restriction }>('/intents/parse', { method: 'POST', body: { text } })
 
 export const createIntent = (body: {
   text: string
   conditions: IntentConditions
   max_price: number
-  negotiation_style: NegotiationStyle
+  negotiation_style?: NegotiationStyle
 }) => request<OwnIntent>('/intents', { method: 'POST', body })
 
 export const listMyIntents = () => request<OwnIntent[]>('/me/intents')

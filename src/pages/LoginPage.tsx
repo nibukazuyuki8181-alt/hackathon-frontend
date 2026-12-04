@@ -62,13 +62,13 @@ export function LoginPage() {
       <div className={styles.page}>
         <AppHeader title={t.profileTitle} />
         <form className={`${styles.body} ${styles.form}`} onSubmit={onSubmit} noValidate>
-          <p className={styles.tagline}>{t.profileLead}</p>
+          <p className={ui.note}>{t.profileLead}</p>
           <RegistrationFields value={reg} onChange={setReg} />
           {error && <p className={ui.error}>{error}</p>}
           <button className={ui.button} disabled={busy}>
             {t.signupSubmit}
           </button>
-          <button type="button" className={styles.linkButton} onClick={() => window.confirm(texts.mypage.logoutConfirm) && void a.logout()}>
+          <button type="button" className={styles.linkButton} onClick={() => void a.logout()}>
             {texts.mypage.logout}
           </button>
         </form>
@@ -90,14 +90,14 @@ export function LoginPage() {
       <div className={styles.page}>
         <AppHeader title={t.resetTitle} />
         <form className={`${styles.body} ${styles.form}`} onSubmit={onReset} noValidate>
-          <p className={styles.tagline}>{t.resetLead}</p>
+          <p className={ui.note}>{t.resetLead}</p>
           <label className={ui.field}>
             {t.email}
             <input className={ui.input} type="email" autoComplete="email" inputMode="email" value={email} onChange={(e) => setEmail(e.target.value)} />
           </label>
           {error && <p className={ui.error}>{error}</p>}
           {resetSent && (
-            <p className={ui.note} role="status" style={{ margin: 0, color: 'var(--color-text)' }}>
+            <p className={ui.note} role="status" style={{ color: 'var(--color-text)' }}>
               {t.resetSent(email.trim())}
             </p>
           )}
@@ -124,71 +124,50 @@ export function LoginPage() {
   }
   return (
     <div className={styles.page}>
-      <AppHeader title={isSignup ? t.signupTitle : t.title} />
       <div className={styles.body}>
         <div className={styles.brand}>
-          <Logo height={28} />
-          <span role="img" aria-label={t.waiting}>
-            <Agent size={48} blink />
-          </span>
+          <Agent size={56} blink />
+          <Logo height={34} />
         </div>
-        <p className={styles.tagline}>{texts.tagline}</p>
+        <h1 className={ui.visuallyHidden}>{isSignup ? t.signupTitle : t.title}</h1>
 
         <form className={styles.form} onSubmit={onSubmit} noValidate>
           <label className={ui.field}>
             {t.email}
-            <input
-              className={ui.input}
-              type="email"
-              autoComplete="email"
-              inputMode="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-            />
+            <input className={ui.input} type="email" autoComplete="email" inputMode="email" placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} />
           </label>
           <label className={ui.field}>
             {t.password}
-            <PasswordInput
-              autoComplete={isSignup ? 'new-password' : 'current-password'}
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-            />
-            {isSignup && <span className={ui.fieldHint}>{t.passwordHint}</span>}
+            <PasswordInput autoComplete={isSignup ? 'new-password' : 'current-password'} placeholder={t.passwordHint} value={password} onChange={(e) => setPassword(e.target.value)} />
           </label>
           {isSignup && <RegistrationFields value={reg} onChange={setReg} />}
-          {error && <p className={ui.error}>{error}</p>}
-          <button className={ui.button} disabled={busy}>
+          {error && (
+            <p className={ui.error} role="alert">
+              {error}
+            </p>
+          )}
+          <button className={ui.button} style={{ marginTop: 8 }} disabled={busy}>
             {isSignup ? t.signupSubmit : t.submit}
           </button>
+          {demoEmail && demoPassword && !isSignup && (
+            <button type="button" className={ui.buttonOutline} disabled={busy} onClick={() => void run(() => a.login(demoEmail, demoPassword))}>
+              {t.demo}
+            </button>
+          )}
+          <p className={styles.switch}>
+            {isSignup ? t.haveAccount : t.firstTime}
+            <button type="button" className={styles.linkButton} onClick={() => switchMode(isSignup ? 'login' : 'signup')}>
+              {isSignup ? t.toLogin : t.toSignup}
+            </button>
+          </p>
           {!isSignup && (
-            <button type="button" className={styles.linkButton} onClick={() => switchMode('reset')}>
+            <button type="button" className={styles.linkButton} style={{ alignSelf: 'center' }} onClick={() => switchMode('reset')}>
               {t.forgot}
             </button>
           )}
         </form>
-
-        <div className={styles.divider}>{isSignup ? t.haveAccount : t.firstTime}</div>
-        <button
-          type="button"
-          className={ui.buttonOutline}
-          onClick={() => switchMode(isSignup ? 'login' : 'signup')}
-        >
-          {isSignup ? t.toLogin : t.toSignup}
-        </button>
-
-        {demoEmail && demoPassword && !isSignup && (
-          <div className={styles.demo}>
-            <button
-              type="button"
-              className={styles.linkButton}
-              disabled={busy}
-              onClick={() => void run(() => a.login(demoEmail, demoPassword))}
-            >
-              {t.demo}
-            </button>
-          </div>
-        )}
       </div>
+      <p className={styles.tagline}>{texts.tagline}</p>
     </div>
   )
 }

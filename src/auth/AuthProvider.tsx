@@ -8,7 +8,7 @@ import {
   type User,
 } from 'firebase/auth'
 import { auth } from '../lib/firebase'
-import { ApiError } from '../api/client'
+import { ApiError, errorMessage } from '../api/client'
 import { getMe, registerMe, type Me, type Registration } from '../api/me'
 import { AuthContext, type AuthState } from './AuthContext'
 
@@ -48,7 +48,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           setState({ status: 'needsProfile', firebaseUser: user })
           return
         }
-        setState({ status: 'error', message: e instanceof Error ? e.message : String(e) })
+        setState({ status: 'error', message: errorMessage(e) })
       }
     },
     [settle],
@@ -109,13 +109,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await signOut(auth)
   }, [])
 
+  const retry = useCallback(() => {
+    const user = auth.currentUser
+    if (!user) {
+      setState({ status: 'signedOut' })
+      return
+    }
+    setState({ status: 'loading' })
+    void load(user)
+  }, [load])
+
   const refresh = useCallback((me: Me) => {
     setState((s) => (s.status === 'ready' ? { ...s, me } : s))
   }, [])
 
   const value = useMemo(
-    () => ({ ...state, login, signup, completeProfile, resendVerification, checkVerified, logout, refresh }),
-    [state, login, signup, completeProfile, resendVerification, checkVerified, logout, refresh],
+    () => ({ ...state, login, signup, completeProfile, resendVerification, checkVerified, logout, retry, refresh }),
+    [state, login, signup, completeProfile, resendVerification, checkVerified, logout, retry, refresh],
   )
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }
