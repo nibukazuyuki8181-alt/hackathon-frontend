@@ -29,7 +29,7 @@ export function AgentPage() {
       </div>
     )
 
-  const empty = notices.list.length + data.your_turn.length + data.negotiating.length + data.searching.length === 0
+  const empty = notices.list.length + data.your_turn.length + data.negotiating.length + data.trading.length + data.searching.length === 0
   return (
     <div className={ui.page}>
       <Heading />
@@ -66,6 +66,22 @@ export function AgentPage() {
               <SideTag side={n.side} />
               <span className={styles.rowTitle}>{n.title}</span>
               <span className={styles.rowSub}>{t.round(n.round, n.max_rounds)}</span>
+            </Link>
+          ))}
+        </section>
+      )}
+
+      {data.trading.length > 0 && (
+        <section className={styles.list}>
+          <h2 className={styles.h2}>
+            {t.trading}
+            <span className={styles.countPlain}>{data.trading.length}</span>
+          </h2>
+          {data.trading.map((x, i) => (
+            <Link key={`${x.order_id ?? i}-${x.side}`} to={x.order_id ? `/orders/${x.order_id}` : ownLink(x)} className={styles.row}>
+              <SideTag side={x.side} />
+              <span className={styles.rowTitle}>{x.title}</span>
+              <span className={styles.rowSub}>{t.tradingState[x.state] ?? t.tradingOther}</span>
             </Link>
           ))}
         </section>
