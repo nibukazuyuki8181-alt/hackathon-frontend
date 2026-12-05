@@ -35,7 +35,7 @@ export function TopIcons() {
   )
 }
 
-/** タブの先頭の画面（チャット・探す・売る・マイページ）のいちばん上の帯。左に任意の中身、右に3つのアイコン */
+/** タブの先頭の画面（bot・探す・売る・マイページ）のいちばん上の帯。左に任意の中身、右に3つのアイコン */
 export function TopBar({ children }: { children?: ReactNode }) {
   return (
     <div className={styles.bar}>

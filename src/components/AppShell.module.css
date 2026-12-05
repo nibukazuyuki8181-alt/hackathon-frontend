@@ -3,10 +3,15 @@
  * 〜599px: 下のタブ、横幅いっぱい / 600px〜: 下のタブ、本文を中央（最大 640px） / 1024px〜: 左の縦メニューと本文（最大 720px）
  *
  * 外枠は画面の高さに固定して縦に並べ、本文の領域（ScrollArea）だけをスクロールさせる。
- * 下のタブは position: fixed にせず、外枠の下の段に置く（ページ全体がスクロールしないので、
+ * 下のタブは、下端から少し浮いたカプセル。position: fixed にはせず、スクロールしない外枠（.shell）を基準に
+ * position: absolute で下端に置き、本文の上に重ねる（ページ全体がスクロールしないので、
  * iPhone の Safari で下端のタップがブラウザのバーに取られない）。
+ * 本文の下には、タブに隠れない分の余白（タブの高さ＋上下の余白＋iPhone の下端の余白）を足す。
  */
 .shell {
+  --tab-height: 64px;
+  --tab-bottom: calc(var(--safe-bottom) + 10px); /* カプセルの下の余白 */
+  position: relative;
   flex: 1;
   min-height: 0;
   display: flex;
@@ -20,16 +25,22 @@
   flex-direction: column;
 }
 
+/* 本文の最後が、浮いたタブに隠れないようにする */
+.shell[data-tabs='true'] .content {
+  padding-bottom: calc(var(--tab-height) + var(--tab-bottom) + 12px);
+}
+
+/* カプセルの外側（左右と下の余白）は、下の本文を触れるようにする */
 .nav {
-  flex: none;
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(0, 1fr);
-  height: calc(64px + var(--safe-bottom));
-  /* iPhone の下端の余白は、タブの下に足す */
-  padding-bottom: var(--safe-bottom);
-  border-top: 1px solid var(--color-line);
-  background: var(--color-bg);
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 10;
+  display: flex;
+  justify-content: center;
+  padding: 0 14px var(--tab-bottom);
+  pointer-events: none;
 }
 
 .shell[data-tabs='false'] .nav {
@@ -40,26 +51,55 @@
   display: none;
 }
 
-/* 押せる範囲は、項目ごとにタブの高さいっぱい・横は等分 */
+/* カプセル。ぼかしが使えない環境でも読めるよう、地の色はほとんど透かさない */
+.pill {
+  flex: 1;
+  min-width: 0;
+  max-width: 460px;
+  height: var(--tab-height);
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 2px;
+  padding: 5px;
+  border: 1px solid var(--color-float-line);
+  border-radius: var(--radius-pill);
+  background: var(--color-float);
+  -webkit-backdrop-filter: blur(20px) saturate(1.4);
+  backdrop-filter: blur(20px) saturate(1.4);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  pointer-events: auto;
+}
+
+/* 押せる範囲は、項目ごとにカプセルの中の高さいっぱい（52px）・横は等分 */
 .navLink {
+  min-width: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 4px;
+  gap: 1px;
   height: 100%;
-  font-size: var(--fs-micro);
+  border-radius: var(--radius-pill);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-bold);
   line-height: 1.3;
-  color: var(--color-text-faint);
+  white-space: nowrap;
+  color: var(--color-text);
   text-decoration: none;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
 }
 
-.navLink:hover,
+.navLink:hover {
+  color: var(--color-primary-hover);
+}
+
+/* 選ばれているタブ: 一段明るい丸い面と、緑のアイコン・名前 */
 .navLink[aria-current='page'],
 .navLink[data-current='true'] {
-  color: var(--color-primary-hover);
+  background: var(--color-float-on);
+  color: var(--color-accent);
 }
 
 .icon {
@@ -69,8 +109,8 @@
 
 .badge {
   position: absolute;
-  top: -6px;
-  left: 14px;
+  top: -4px;
+  left: 17px;
   min-width: 16px;
   height: 16px;
   padding: 0 4px;
@@ -81,6 +121,12 @@
   font-weight: var(--fw-bold);
   line-height: 16px;
   text-align: center;
+}
+
+/* 緑のアイコンの上では、件数の印を地の色の輪で切り分ける */
+.navLink[aria-current='page'] .badge,
+.navLink[data-current='true'] .badge {
+  box-shadow: 0 0 0 2px var(--color-thumb);
 }
 
 @media (min-width: 600px) {
@@ -100,22 +146,44 @@
     max-width: var(--content-max-wide);
   }
 
+  .shell[data-tabs='true'] .content {
+    padding-bottom: 0;
+  }
+
   .nav,
   .shell[data-tabs='false'] .nav {
+    position: static;
+    flex: none;
     width: var(--side-nav-width);
-    height: auto;
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    justify-content: flex-start;
     padding: 20px 12px;
-    border-top: none;
     border-right: 1px solid var(--color-line);
     overflow-y: auto;
+    pointer-events: auto;
   }
 
   .brand {
     display: block;
     padding: 8px 12px 28px;
+  }
+
+  /* 左メニューでは、カプセルの形をやめて縦に並べる */
+  .pill {
+    flex: none;
+    max-width: none;
+    height: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 0;
+    border: none;
+    border-radius: 0;
+    background: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: none;
   }
 
   .navLink {
@@ -127,10 +195,21 @@
     padding: 0 12px;
     border-radius: 12px;
     font-size: var(--fs-md);
+    font-weight: var(--fw-normal);
   }
 
   .navLink[aria-current='page'],
   .navLink[data-current='true'] {
     background: var(--color-surface);
+  }
+
+  .icon svg {
+    width: 22px;
+    height: 22px;
+  }
+
+  .badge {
+    top: -6px;
+    left: 14px;
   }
 }

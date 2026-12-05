@@ -1,8 +1,9 @@
 import { useCallback, useRef, useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router'
+import { useAgent } from '../agent/AgentContext'
 import { AgentCircle } from '../components/agent/Agent'
 import { Thinking } from '../components/Chat'
-import { CameraIcon, HelpIcon, MicIcon, ScanIcon, SearchIcon, SendIcon, StopIcon } from '../components/icons'
+import { CameraIcon, ChecklistIcon, HelpIcon, MicIcon, ScanIcon, SearchIcon, SendIcon, StopIcon } from '../components/icons'
 import { Logo } from '../components/Logo'
 import { TopBar } from '../components/TopIcons'
 import ui from '../components/ui.module.css'
@@ -16,11 +17,12 @@ const t = texts.home
 const MAX_LENGTH = 1000
 
 /**
- * ホーム。対話の入口だけ: 入力欄（文章を書いて送ると探しもの、写真を選ぶと出品）と、3つの入口（探しもの・出品・使い方を聞く）。
- * 確認することは、右上の「やることリスト」と「探す」「売る」タブで見る。
+ * ホーム。対話の入口だけ: 入力欄（文章を書いて送ると探しもの、写真を選ぶと出品）と、4つの入口（探しもの・出品・アプリの使い方・やることの確認）。
+ * やることの件数は、右上の「やることリスト」と同じ数（GET /me/agent の your_turn）。
  */
 export function HomePage() {
   const navigate = useNavigate()
+  const todos = useAgent().data?.your_turn.length ?? 0
   const [text, setText] = useState('')
   const textarea = useRef<HTMLTextAreaElement>(null)
 
@@ -150,6 +152,13 @@ export function HomePage() {
           <Link to="/ask" className={styles.shortcut}>
             <HelpIcon />
             {t.ask}
+          </Link>
+          <Link to="/todos" className={styles.shortcut} aria-label={todos > 0 ? t.todosCount(todos) : undefined}>
+            <span className={styles.shortcutIcon}>
+              <ChecklistIcon size={17} />
+              {todos > 0 && <span className={styles.badge}>{todos}</span>}
+            </span>
+            {t.todos}
           </Link>
         </div>
       </section>
