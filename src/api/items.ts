@@ -51,6 +51,8 @@ export type AnalyzeResult = {
   missing_keys: string[]
   photo_hint: string
   restriction?: Restriction
+  /** AI が写真と入力から作った説明文（80〜200字ほど）。作れなかったときは空。古いサーバーは返さない */
+  generated_description?: string
 }
 
 export type OwnItemSummary = {
@@ -74,6 +76,8 @@ export type OwnItem = OwnItemSummary & {
   shipping_method: ShippingMethod
   shipping_payer: ShippingPayer
   negotiation_id: number | null
+  /** 金額がまとまった相手とのメッセージ。なければ null（古いサーバーは返さない） */
+  conversation_id?: number | null
   /** 下調べ（その商品の公開情報の要約）。空なら、まだ調べていないか特定できなかった */
   knowledge: string
 }

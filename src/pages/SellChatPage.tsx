@@ -11,7 +11,7 @@ import ui from '../components/ui.module.css'
 import { yen } from '../lib/format'
 import { takeFiles } from '../lib/handoff'
 import { isValidPrice, parsePrice } from '../lib/price'
-import { initialSell, NO_RETURN_CLAUSE, PERSONAL_INFO, sellReducer, unknownAttr, type SellAction, type SellContext, type SellState } from '../lib/sellFlow'
+import { DESCRIPTION_MAX, initialSell, listingDescription, NO_RETURN_CLAUSE, PERSONAL_INFO, sellReducer, unknownAttr, type SellAction, type SellContext, type SellState } from '../lib/sellFlow'
 import { MAX_PHOTOS, useListingDraft, type Photo } from '../lib/useListingDraft'
 import { texts } from '../texts'
 import { SellConfirm } from './SellConfirm'
@@ -69,7 +69,8 @@ export function SellChatPage() {
         category_id: form.categoryId,
         name: form.name.trim(),
         condition: form.condition,
-        description: form.description.trim(),
+        // 「商品の説明」（AI が作り、出品者が直した文）を載せる。欄が空なら、出品者が書いた文
+        description: listingDescription(form),
         attributes: keys.map((k) => form.attrs[k] ?? unknownAttr(k)),
         min_price: parsePrice(form.minPrice) ?? 0,
         negotiation_style: form.style,
@@ -177,10 +178,18 @@ export function SellChatPage() {
               <Link to="/help/restrictions">{t.seeRestrictions}</Link>
             </Alert>
             {noReturn ? (
-              <label className={ui.field}>
-                {t.description}
-                <textarea className={ui.textarea} value={form.description} maxLength={2000} onChange={(e) => dispatch({ type: 'edit', field: 'description', value: e.target.value })} />
-              </label>
+              // 出品に載るほうの文を直す（「商品の説明」があればそれ、なければ出品者が書いた文）
+              form.listing.trim() ? (
+                <label className={ui.field}>
+                  {t.listing}
+                  <textarea className={ui.textarea} value={form.listing} maxLength={DESCRIPTION_MAX} onChange={(e) => dispatch({ type: 'edit', field: 'listing', value: e.target.value })} />
+                </label>
+              ) : (
+                <label className={ui.field}>
+                  {t.description}
+                  <textarea className={ui.textarea} value={form.description} maxLength={DESCRIPTION_MAX} onChange={(e) => dispatch({ type: 'edit', field: 'description', value: e.target.value })} />
+                </label>
+              )
             ) : (
               <SayActions>
                 <button type="button" className={ui.buttonOutline} onClick={draft.clear}>

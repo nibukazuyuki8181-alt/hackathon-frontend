@@ -63,15 +63,7 @@ export function MyPage() {
             <RatingSummary avg={me.rating_avg} count={me.rating_count} />
             {texts.common.gap}›
           </Link>
-          <div className={ui.note}>{me.email}</div>
         </div>
-      </section>
-      <section style={{ padding: '0 var(--gutter) 12px' }}>
-        {me.bio && <p style={{ margin: 0, fontSize: 15, lineHeight: 1.7, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{me.bio}</p>}
-        <Link to="/mypage/profile" className={ui.note} style={{ display: 'inline-flex', alignItems: 'center', minHeight: 44 }}>
-          {me.bio ? t.bioEdit : t.bioAdd}
-          {texts.common.gap}›
-        </Link>
       </section>
 
       <Row label={t.account} to="/mypage/settings/account" />

@@ -1,4 +1,20 @@
-import type { AgentRefs, AgentTurn } from '../api/agent'
+import type { AgentRefs, AgentSide, AgentTurn } from '../api/agent'
+
+/** 下のタブのうち、探す側・売る側の先頭の画面 */
+export const WANTS_TAB = '/wants'
+export const SELLS_TAB = '/sells'
+
+/** その側（buy / sell）のタブ。どちらか分からないときは「探す」 */
+export function sideTab(side?: AgentSide | (string & {}) | null): string {
+  return side === 'sell' ? SELLS_TAB : WANTS_TAB
+}
+
+/** 取引・交渉・メッセージでの立場（buyer / seller）から、戻る先のタブを決める。読み込む前は「探す」 */
+export function roleTab(role?: 'buyer' | 'seller' | null): string {
+  return role === 'seller' ? SELLS_TAB : WANTS_TAB
+}
+
+type Sided = AgentRefs & { side?: AgentSide | (string & {}) | null }
 
 /** お知らせを押したときに開く画面。メッセージは会話、取引があれば取引、なければ交渉・出品・探しものの順 */
 export function noticeLink(n: AgentRefs & { type: string }): string {
@@ -6,8 +22,8 @@ export function noticeLink(n: AgentRefs & { type: string }): string {
   return refLink(n)
 }
 
-/** 「あなたの番」のカードのボタンで開く画面 */
-export function turnLink(t: Pick<AgentTurn, 'kind'> & AgentRefs): string {
+/** 「やること」のカードで開く画面 */
+export function turnLink(t: Pick<AgentTurn, 'kind'> & Sided): string {
   switch (t.kind) {
     case 'purchase':
       return t.negotiation_id ? `/negotiations/${t.negotiation_id}` : refLink(t)
@@ -22,14 +38,14 @@ export function turnLink(t: Pick<AgentTurn, 'kind'> & AgentRefs): string {
   }
 }
 
-/** 一覧の行（相談中・相手を探している）で開く画面。自分の出品か探しものの詳細 */
-export function ownLink(r: AgentRefs): string {
+/** 一覧の行（相談中・相手を探している）で開く画面。自分の出品か探しものの詳細。どちらの ID もなければ、その側のタブ */
+export function ownLink(r: Sided): string {
   if (r.item_id) return `/items/${r.item_id}`
   if (r.intent_id) return `/intents/${r.intent_id}`
-  return '/agent'
+  return sideTab(r.side)
 }
 
-function refLink(r: AgentRefs): string {
+function refLink(r: Sided): string {
   if (r.order_id) return `/orders/${r.order_id}`
   if (r.negotiation_id) return `/negotiations/${r.negotiation_id}`
   return ownLink(r)
