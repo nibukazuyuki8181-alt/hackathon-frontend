@@ -22,45 +22,67 @@ const solid = (size: number) => ({
   'aria-hidden': true,
 })
 
-/** bot のタブ（キャラクターの顔を塗りにした形: アンテナ・顔・2つの目） */
-export const BotTabIcon = ({ size = 22 }: Props) => (
-  <svg {...solid(size)}>
-    <circle cx="12" cy="2.2" r="1.7" />
-    <rect x="11.2" y="2.8" width="1.6" height="2.8" />
-    <path
-      fillRule="evenodd"
-      d="M21.4 23v-9.4a9.4 9.4 0 1 0-9.4 9.4zM7.5 12.4a1.55 1.55 0 0 1 3.1 0v2.6a1.55 1.55 0 0 1-3.1 0zM13.4 12.4a1.55 1.55 0 0 1 3.1 0v2.6a1.55 1.55 0 0 1-3.1 0z"
-    />
-  </svg>
-)
+type TabProps = Props & { filled?: boolean }
+
+/** タブのアイコンは、選ばれていないときは線、選ばれているときは面で描く */
+
+/** bot のタブ（キャラクターの顔: アンテナ・顔・2つの目） */
+export const BotTabIcon = ({ size = 24, filled }: TabProps) =>
+  filled ? (
+    <svg {...solid(size)}>
+      <circle cx="12" cy="2.2" r="1.7" />
+      <rect x="11.2" y="2.8" width="1.6" height="2.8" />
+      <path
+        fillRule="evenodd"
+        d="M21.4 23v-9.4a9.4 9.4 0 1 0-9.4 9.4zM7.5 12.4a1.55 1.55 0 0 1 3.1 0v2.6a1.55 1.55 0 0 1-3.1 0zM13.4 12.4a1.55 1.55 0 0 1 3.1 0v2.6a1.55 1.55 0 0 1-3.1 0z"
+      />
+    </svg>
+  ) : (
+    <svg {...base(size, 1.7)}>
+      <circle cx="12" cy="2.3" r="1" />
+      <path d="M12 3.3v2" />
+      <path d="M20.5 22.2v-8.4a8.5 8.5 0 1 0-8.5 8.4z" />
+      <path d="M9.2 12.5v2.6M14.8 12.5v2.6" strokeWidth={2.2} />
+    </svg>
+  )
 
 /** 探すのタブ（虫めがね） */
-export const SearchTabIcon = ({ size = 22 }: Props) => (
-  <svg {...solid(size)}>
-    <path
-      fillRule="evenodd"
-      d="M10.5 2a8.5 8.5 0 0 1 6.9 13.5l4.3 4.3a1.2 1.2 0 0 1-1.7 1.7l-4.3-4.3A8.5 8.5 0 1 1 10.5 2zm0 2.3a6.2 6.2 0 1 0 0 12.4 6.2 6.2 0 0 0 0-12.4z"
-    />
+export const SearchTabIcon = ({ size = 24, filled }: TabProps) => (
+  <svg {...base(size, filled ? 2.6 : 1.7)}>
+    <circle cx="10.6" cy="10.6" r="6.9" />
+    <path d="M15.8 15.8l5 5" />
   </svg>
 )
 
 /** 売るのタブ（値札） */
-export const TagTabIcon = ({ size = 22 }: Props) => (
-  <svg {...solid(size)}>
-    <path
-      fillRule="evenodd"
-      d="M4.6 2.5h6.6a2 2 0 0 1 1.4.6l8.6 8.6a2 2 0 0 1 0 2.8l-6.7 6.7a2 2 0 0 1-2.8 0l-8.6-8.6a2 2 0 0 1-.6-1.4V4.6a2.1 2.1 0 0 1 2.1-2.1zM7.9 6a1.9 1.9 0 1 0 0 3.8 1.9 1.9 0 0 0 0-3.8z"
-    />
-  </svg>
-)
+export const TagTabIcon = ({ size = 24, filled }: TabProps) =>
+  filled ? (
+    <svg {...solid(size)}>
+      <path
+        fillRule="evenodd"
+        d="M4.6 2.5h6.6a2 2 0 0 1 1.4.6l8.6 8.6a2 2 0 0 1 0 2.8l-6.7 6.7a2 2 0 0 1-2.8 0l-8.6-8.6a2 2 0 0 1-.6-1.4V4.6a2.1 2.1 0 0 1 2.1-2.1zM7.9 6a1.9 1.9 0 1 0 0 3.8 1.9 1.9 0 0 0 0-3.8z"
+      />
+    </svg>
+  ) : (
+    <svg {...base(size, 1.7)}>
+      <path d="M4.8 3.3h6.3a1.6 1.6 0 0 1 1.1.5l8.3 8.3a1.6 1.6 0 0 1 0 2.3l-6.1 6.1a1.6 1.6 0 0 1-2.3 0l-8.3-8.3a1.6 1.6 0 0 1-.5-1.1V4.8a1.5 1.5 0 0 1 1.5-1.5z" />
+      <circle cx="8" cy="8" r="1.2" />
+    </svg>
+  )
 
 /** マイページのタブ（人） */
-export const PersonTabIcon = ({ size = 22 }: Props) => (
-  <svg {...solid(size)}>
-    <circle cx="12" cy="7.2" r="4.7" />
-    <path d="M12 13.6c-4.6 0-8.2 2.5-9.1 6.3a1.7 1.7 0 0 0 1.7 2.1h14.8a1.7 1.7 0 0 0 1.7-2.1c-.9-3.8-4.5-6.3-9.1-6.3z" />
-  </svg>
-)
+export const PersonTabIcon = ({ size = 24, filled }: TabProps) =>
+  filled ? (
+    <svg {...solid(size)}>
+      <circle cx="12" cy="7.2" r="4.7" />
+      <path d="M12 13.6c-4.6 0-8.2 2.5-9.1 6.3a1.7 1.7 0 0 0 1.7 2.1h14.8a1.7 1.7 0 0 0 1.7-2.1c-.9-3.8-4.5-6.3-9.1-6.3z" />
+    </svg>
+  ) : (
+    <svg {...base(size, 1.7)}>
+      <circle cx="12" cy="7.6" r="4.1" />
+      <path d="M3.8 21c.9-3.9 4.2-6.1 8.2-6.1s7.3 2.2 8.2 6.1" />
+    </svg>
+  )
 
 export const BackIcon = ({ size = 22 }: Props) => (
   <svg {...base(size)}>
