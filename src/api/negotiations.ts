@@ -33,6 +33,13 @@ export type Negotiation = {
   redo_available: boolean
   /** 出品者が、まだ売れていない交渉を見ている（金額・経過・期限・review は入らない）。古いサーバーは返さない */
   hidden?: boolean
+  /** 購入者が見るときだけ入る、自分の探しもの（候補の一覧へ戻るのに使う）。出品者・古いサーバーは null / なし */
+  intent_id?: number | null
+  /**
+   * 取り消された（cancelled）交渉の、終わった理由。購入者が見るときだけ入る。
+   * sold_out: ほかの人が先に買った / bought_other: 同じ探しものでほかの商品を買った / changed: 出品か探しものの内容が変わった・止めた・削除した
+   */
+  end_reason?: 'sold_out' | 'bought_other' | 'changed' | (string & {}) | null
 }
 
 export type PublicProfile = {

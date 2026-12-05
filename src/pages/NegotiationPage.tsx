@@ -41,15 +41,9 @@ export function NegotiationPage() {
   // ほかの人が先に購入した（購入のボタンを押したときに分かった）
   const [soldOut, setSoldOut] = useState(false)
 
-  // どの探しものの候補か。候補の一覧から来たときは URL に付いている。なければ「やること」から探す
-  // （売り切れなどで「やること」から消えたあとも戻れるように、一度分かったら覚えておく）
+  // どの探しものの候補か。交渉の返事（購入者には intent_id が入る）を優先し、読み込む前や古いサーバーでは URL の ?intent= を使う
   const [params] = useSearchParams()
-  const fromUrl = Number(params.get('intent')) || null
-  const fromTurn = agent.data?.your_turn.find((x) => x.negotiation_id === nid)?.intent_id ?? null
-  const [known, setKnown] = useState<{ nid: number; intentId: number } | null>(null)
-  const found = fromUrl ?? fromTurn
-  if (found && (known?.nid !== nid || known.intentId !== found)) setKnown({ nid, intentId: found })
-  const intentId = found ?? (known?.nid === nid ? known.intentId : null)
+  const intentId = n?.intent_id ?? (Number(params.get('intent')) || null)
   /** 購入者の戻る先（候補の一覧。分からなければ「探す」タブ） */
   const buyerBack = intentId ? `/intents/${intentId}` : roleTab('buyer')
   // 相談中・相手の手続き待ちの間だけ、数秒ごとに読み直す（裏の処理も少し進める）
@@ -120,7 +114,8 @@ export function NegotiationPage() {
               ? { title: t.failed.title, body: seller ? t.failed.sell : t.failed.buy }
               : seller
                 ? t.goneSeller
-                : t.gone
+                : // 取り消された理由が分かれば、理由ごとの文（分からなければ、まとめた文）
+                  ((n.status === 'cancelled' && t.ended[n.end_reason ?? '']) || t.gone)
   const back = seller ? roleTab('seller') : buyerBack
 
   return (
@@ -139,7 +134,8 @@ export function NegotiationPage() {
           )}
           {!seller && intentId && n.status !== 'completed' && (
             <Link to={buyerBack} className={ui.buttonOutline}>
-              {t.toCandidates}
+              {/* ほかの商品を買った探しものには、もう候補がない */}
+              {n.end_reason === 'bought_other' ? t.toIntent : t.toCandidates}
             </Link>
           )}
           <Link to={roleTab(n.role)} className={seller || intentId ? ui.buttonText : ui.buttonOutline}>

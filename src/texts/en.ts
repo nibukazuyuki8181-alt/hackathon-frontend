@@ -445,12 +445,18 @@ export const en: Widen<typeof ja> = {
     waitingBuyer: { title: 'A price is settled', body: "Waiting for the buyer to complete the purchase. You'll be notified when they do." },
     failed: { title: 'No price was settled', sell: 'Still looking for a buyer.', buy: 'Your want is still looking for listings.' },
     gone: { title: 'This item can no longer be purchased', body: 'The deadline passed, someone else purchased it first, or the listing changed. Your want is still looking for listings.' },
+    ended: {
+      sold_out: { title: 'Sold out', body: 'Someone else purchased it first. Your want is still looking for other items.' },
+      bought_other: { title: 'This item can no longer be purchased', body: 'You bought another item for this want.' },
+      changed: { title: 'This item can no longer be purchased', body: 'It was cancelled because the listing or your want changed.' },
+    } as Record<string, { title: string; body: string }>,
     goneSeller: { title: 'This negotiation has ended', body: 'Your item is still looking for a buyer.' },
     sellerHidden: { title: 'Negotiating the price with an interested buyer', body: "Each buyer's price stays hidden until the item sells. When it sells, we'll tell you the price it sold for." },
     completed: { title: 'The trade is set', toOrder: 'See the trade' },
     toTab: { buyer: 'Go to the Buy tab', seller: 'Go to the Sell tab' },
     toItem: 'View your listing',
     toCandidates: 'Back to the list of items',
+    toIntent: 'View your want',
   },
 
   purchase: {
