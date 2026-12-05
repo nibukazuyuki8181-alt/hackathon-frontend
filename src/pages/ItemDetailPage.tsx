@@ -42,7 +42,7 @@ export function ItemDetailPage() {
   const [confirm, dialog] = useConfirm()
   const item = res.data
 
-  // エージェントタブの「お願いあり」から来たときは、お願いの位置まで下げる
+  // 「売る」タブの「お願いあり」から来たときは、お願いの位置まで下げる
   const loaded = !!item
   useEffect(() => {
     if (loaded && hash === REQUEST_HASH) document.getElementById(REQUEST_HASH.slice(1))?.scrollIntoView({ block: 'center' })
@@ -51,7 +51,7 @@ export function ItemDetailPage() {
   if (!item)
     return (
       <div className={ui.page}>
-        <AppHeader title={t.title} back backTo="/agent" />
+        <AppHeader title={t.title} back backTo="/sells" />
         {res.error ? <ErrorState message={res.error} onRetry={() => void res.reload()} /> : <AgentLoading label={texts.common.loading} />}
       </div>
     )
@@ -100,7 +100,7 @@ export function ItemDetailPage() {
     const ok = await run(() => deleteItem(item.id))
     if (ok) {
       void agent.reload()
-      navigate('/agent', { replace: true })
+      navigate('/sells', { replace: true })
     }
   }
 
@@ -110,7 +110,7 @@ export function ItemDetailPage() {
 
   return (
     <div className={ui.page}>
-      <AppHeader title={t.title} back backTo="/agent" />
+      <AppHeader title={t.title} back backTo="/sells" />
       <section id="photos" className={ui.section} style={{ gap: 0 }}>
         <PhotoGallery
           images={item.images}

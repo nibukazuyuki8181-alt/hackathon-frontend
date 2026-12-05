@@ -27,19 +27,24 @@ export const PersonIcon = ({ size = 22 }: Props) => (
   </svg>
 )
 
-/** エージェントのタブ（キャラクターの輪郭） */
-export const AgentTabIcon = ({ size = 22 }: Props) => (
-  <svg width={size} height={size} viewBox="0 0 56 56" fill="none" stroke="currentColor" strokeWidth={3.5} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <circle cx="28" cy="6" r="3" />
-    <path d="M28 9v6" />
-    <path d="M46 51V33a18 18 0 1 0-18 18z" />
-    <rect x="16.5" y="26" width="23" height="14" rx="7" />
+/** 売るのタブ（値札） */
+export const TagIcon = ({ size = 22 }: Props) => (
+  <svg {...base(size, 1.7)}>
+    <path d="M3.5 12.5V4.5h8l9 9-8 8z" />
+    <circle cx="8" cy="9" r="1.3" />
   </svg>
 )
 
 export const BackIcon = ({ size = 22 }: Props) => (
   <svg {...base(size)}>
     <path d="M15 6l-6 6 6 6" />
+  </svg>
+)
+
+/** 行の右端の「開く」の印 */
+export const ChevronIcon = ({ size = 16 }: Props) => (
+  <svg {...base(size, 2)}>
+    <path d="M9 6l6 6-6 6" />
   </svg>
 )
 

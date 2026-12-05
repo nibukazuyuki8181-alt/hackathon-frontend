@@ -9,6 +9,7 @@ import { RatingForm, RatingSummary, Stars } from '../components/Stars'
 import { AppHeader, BottomAction, ErrorState, InlineNotice, Row, Thumb, TradeProgress } from '../components/ui'
 import { useConfirm } from '../components/useConfirm'
 import ui from '../components/ui.module.css'
+import { roleTab } from '../lib/agentLinks'
 import { dateOnly, dateTime, yen } from '../lib/format'
 import { tr } from '../lib/tr'
 import { useConfig } from '../lib/useConfig'
@@ -43,7 +44,7 @@ export function TradePage() {
   if (!trade)
     return (
       <div className={ui.page}>
-        <AppHeader title={t.title} back backTo="/agent" />
+        <AppHeader title={t.title} back backTo={roleTab()} />
         {res.error ? <ErrorState message={res.error} onRetry={() => void res.reload()} /> : <AgentLoading label={texts.common.loading} />}
       </div>
     )
@@ -110,7 +111,7 @@ export function TradePage() {
 
   return (
     <div className={ui.page}>
-      <AppHeader title={toShip ? t.shipTitle : toReceive ? t.receiveTitle : t.title} back backTo="/agent" />
+      <AppHeader title={toShip ? t.shipTitle : toReceive ? t.receiveTitle : t.title} back backTo={roleTab(trade.role)} />
       {res.refreshError && <InlineNotice message={res.refreshError} onRetry={() => void res.reload()} />}
       {!cancelled && <TradeProgress now={progressOf(trade.stage)} />}
 

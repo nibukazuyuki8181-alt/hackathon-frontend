@@ -11,7 +11,8 @@ export const en: Widen<typeof ja> = {
 
   tabs: {
     chat: 'Chat',
-    agent: 'Agent',
+    wants: 'Buy',
+    sells: 'Sell',
     mypage: 'My page',
   },
 
@@ -94,7 +95,7 @@ export const en: Widen<typeof ja> = {
         { title: 'Take photos', body: 'Shoot the item and, if it has one, the model label. The name and condition are read from the photos, so you only fix what is wrong.' },
         { title: 'Set your "sell at or above" price', body: 'Neither the other person nor their side of the negotiation can see it. You list the item agreeing that it sells without your confirmation once a buyer is found at or above this price.' },
         { title: 'Your item goes out to find a buyer', body: "When it matches someone's want, your item negotiates the price for you. It keeps going while the app is closed." },
-        { title: 'Check and sell', body: 'Once the price is settled and the buyer purchases, the item is sold. You get a notice and can check it in the Agent tab.' },
+        { title: 'Check and sell', body: 'Once the price is settled and the buyer purchases, the item is sold. You get a notice and can check it in the Sell tab.' },
         { title: 'Ship it and rate', body: 'Check the address, ship the item and tap "Shipped". When the buyer receives it the trade ends, and you rate your partner with stars.' },
       ],
       buy: [
@@ -141,10 +142,25 @@ export const en: Widen<typeof ja> = {
   },
 
   agent: {
-    title: 'Agent',
     name: 'Agent',
-    lead: 'Your listings and wants are working on your behalf.',
-    side: { buy: 'Buy', sell: 'Sell' },
+    tab: {
+      buy: {
+        title: 'Buy',
+        lead: 'Your wants find matching items and negotiate the price.',
+        list: 'Your wants',
+        add: 'Add a want',
+        emptyTitle: 'No wants yet',
+        emptyBody: 'Describe what you want, and your want starts looking for matching items.',
+      },
+      sell: {
+        title: 'Sell',
+        lead: 'Your listings find buyers and negotiate the price.',
+        list: 'Your listings',
+        add: 'List an item',
+        emptyTitle: 'No listings yet',
+        emptyBody: 'Take a photo and list an item, and it starts looking for a buyer.',
+      },
+    },
     noticeTypes: {
       message: { text: () => 'You have a new message', sub: '' },
       agreed: { text: (name: string) => `A price is settled for ${name}`, sub: 'Please complete the purchase.' },
@@ -159,62 +175,49 @@ export const en: Widen<typeof ja> = {
       request: { text: (name: string) => `${name} has a request for you`, sub: '' },
     } as Record<string, { text: (name: string) => string; sub: string }>,
     noticeOther: 'You have a notice',
-    yourTurn: 'Your turn',
+    todoTitle: 'To do',
     turn: {
-      purchase: 'Go to purchase',
+      purchase: 'Purchase',
       ship: 'Ship',
-      receive: 'Confirm receipt',
-      cancel_respond: 'Respond to the cancellation',
+      receive: 'Receive',
+      cancel_respond: 'Respond',
       set_price: 'Set the price',
       rate: 'Rate',
       request: 'See the request',
     } as Record<string, string>,
     turnOther: 'Open',
+    todo: {
+      purchase: (p: string) => (p ? `Settled at ${p}` : 'A price is settled'),
+      ship: (p: string) => (p ? `Sold for ${p}` : 'Sold'),
+      receive: () => 'Shipped',
+      rate: () => 'The trade is complete',
+      cancelAsked: () => 'A cancellation has been requested',
+      setPrice: () => 'No price is set yet',
+      request: () => 'Your item has a request for you',
+    } as Record<string, (p: string) => string>,
+    todoOther: 'Something needs your attention',
     deadline: (d: string) => `Until ${d}`,
-    counts: { turn: 'To confirm', progress: 'In progress', searching: 'Looking for a match' },
-    progressLabel: (now: string) => `Progress: ${now}`,
-    allDone: 'All done',
-    steps: {
-      sell: ['Find a buyer', 'Negotiate', 'Await purchase', 'Ship', 'Await receipt'],
-      buy: ['Find an item', 'Negotiate', 'Purchase', 'Await shipment', 'Receive'],
-    },
-    status: {
+    row: {
       sell: {
         searching: 'Looking for a buyer',
-        paused: 'The search for a buyer is paused',
-        waitingPurchase: 'A price is settled. Waiting for the buyer to complete the purchase',
-        ship: 'Sold. Please ship it',
-        awaitingShipment: 'Waiting for shipment',
-        awaitingReceipt: 'Shipped. Waiting for the buyer to receive it',
-        setPrice: 'Please set a price',
-        rate: 'The trade is complete. Please rate your partner',
-        request: 'It has a request for you',
+        paused: 'Paused',
+        negotiating: 'Negotiating',
+        waitingPurchase: 'Awaiting purchase',
+        awaitingShipment: 'Awaiting shipment',
+        awaitingReceipt: 'Awaiting receipt',
+        cancelWaiting: 'Awaiting cancellation reply',
       },
       buy: {
-        searching: 'Looking for an item',
-        paused: 'The search is paused',
-        purchase: 'A price is settled. Please complete the purchase',
-        awaitingShipment: 'Waiting for shipment',
-        awaitingReceipt: 'Waiting for receipt',
-        receive: 'Shipped. Confirm receipt when it arrives',
-        rate: 'The trade is complete. Please rate your partner',
-        request: 'It has a request for you',
+        searching: 'Searching',
+        paused: 'Paused',
+        negotiating: 'Negotiating',
+        awaitingShipment: 'Awaiting shipment',
+        awaitingReceipt: 'Awaiting receipt',
+        cancelWaiting: 'Awaiting cancellation reply',
       },
-      negotiating: (r: number, max: number) => `Negotiating the price (round ${r} / ${max})`,
-      cancelAsked: 'A cancellation has been requested',
-      cancelWaiting: 'Waiting for a reply to the cancellation',
       other: 'In progress',
-    } as {
-      sell: Record<string, string>
-      buy: Record<string, string>
-      negotiating: (r: number, max: number) => string
-      cancelAsked: string
-      cancelWaiting: string
-      other: string
-    },
+    } as { sell: Record<string, string>; buy: Record<string, string>; other: string },
     hasRequest: 'Request',
-    emptyTitle: 'Nothing is in motion yet',
-    emptyBody: 'Register a want or list an item, and your agent starts looking for a match.',
     refreshFailed: "Couldn't load the latest status.",
   },
 
@@ -261,7 +264,7 @@ export const en: Widen<typeof ja> = {
     editSubmit: 'Change to these conditions',
     done: "Searching. Your agent will notify you when something is found. It's fine to close the app.",
     doneStatus: 'Looking for a match',
-    toAgent: 'See in the Agent tab',
+    toTab: 'See in the Buy tab',
     doneNote: "If a negotiation doesn't work out, your want keeps looking for new listings.",
     needText: 'Please write what you want',
     needPrice: 'Enter a "buy at or below" price of ¥300 or more',
@@ -422,7 +425,7 @@ export const en: Widen<typeof ja> = {
     gone: { title: 'This item can no longer be purchased', body: 'The deadline passed or the listing was withdrawn. Your want is still looking for listings.' },
     goneSeller: { title: 'This negotiation has ended', body: "It wasn't purchased before the deadline, or the buyer passed. Your item is still looking for a buyer." },
     completed: { title: 'The trade is set', toOrder: 'See the trade' },
-    toAgent: 'Go to the Agent tab',
+    toTab: { buyer: 'Go to the Buy tab', seller: 'Go to the Sell tab' },
   },
 
   purchase: {
@@ -464,8 +467,8 @@ export const en: Widen<typeof ja> = {
     done: {
       title: 'Purchased',
       paid: (p: string) => `Payment of ${p} is complete`,
-      next: 'We\'ll notify you when the seller ships. When it arrives, tap "Received" from the Agent tab.',
-      toAgent: 'Go to the Agent tab',
+      next: 'We\'ll notify you when the seller ships. When it arrives, tap "Received" from the Buy tab.',
+      toTab: 'Go to the Buy tab',
       message: 'Message the seller',
     },
     partner: 'Seller',
@@ -494,6 +497,13 @@ export const en: Widen<typeof ja> = {
     label: 'Message',
     none: 'No messages yet',
     detail: 'Trade details',
+    partnerName: (name: string) => name,
+    partnerFallback: 'Your trade partner',
+    toProfile: (name: string) => `See ${name}'s profile`,
+    profile: {
+      title: 'Profile',
+      recent: 'Recent ratings',
+    },
     open: 'Message the other person',
     assist: {
       button: 'Reply assist',
@@ -1144,12 +1154,12 @@ export const en: Widen<typeof ja> = {
         ],
       },
       {
-        h: 'Reading the Agent tab',
+        h: 'Reading the Buy and Sell tabs',
         list: [
-          'Notices: new messages, and news such as sold or shipped',
-          'Your turn: things for you to do, such as purchasing, shipping and receiving',
-          'Negotiating: items and wants whose price is being negotiated now',
-          'Looking for a match: items and wants waiting for a partner',
+          'Buy tab: where each of your wants stands (searching, negotiating, awaiting shipment and so on)',
+          'Sell tab: where each of your listings stands (looking for a buyer, negotiating, awaiting receipt and so on)',
+          'To do: things for you to do, such as purchasing, shipping and receiving. They are also gathered in the to-do list at the top right',
+          'Notices (the bell at the top right): new messages, and news such as sold or shipped',
         ],
       },
       {

@@ -9,6 +9,7 @@ import { CloseIcon } from '../components/icons'
 import { ReportProblem } from '../components/ReportProblem'
 import { AppHeader, ErrorState, InlineNotice } from '../components/ui'
 import ui from '../components/ui.module.css'
+import { roleTab } from '../lib/agentLinks'
 import { mergeMessages, nextCursor } from '../lib/chatMessages'
 import { chatTime } from '../lib/format'
 import { assistReducer, initialAssist, MESSAGE_MAX } from '../lib/replyAssist'
@@ -106,7 +107,7 @@ function Thread({ cid }: { cid: number }) {
   if (!c)
     return (
       <div className={ui.page}>
-        <AppHeader title={t.title} back backTo="/agent" />
+        <AppHeader title={t.title} back backTo={roleTab()} />
         {conv.error ? <ErrorState message={conv.error} onRetry={() => void conv.reload()} /> : <AgentLoading label={texts.common.loading} />}
       </div>
     )
@@ -118,7 +119,7 @@ function Thread({ cid }: { cid: number }) {
         sub={t.stage[c.stage] ?? ''}
         align="start"
         back
-        backTo="/agent"
+        backTo={roleTab(c.role)}
         right={
           <Link to={`/negotiations/${c.negotiation_id}`} className={styles.detail}>
             {t.detail}

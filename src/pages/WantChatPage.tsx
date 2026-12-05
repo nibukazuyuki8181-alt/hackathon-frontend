@@ -186,9 +186,9 @@ function WantChat({ existing }: { existing?: OwnIntent }) {
         {state.step === 'done' && (
           <AgentSay>
             <p>{t.done}</p>
-            <Link to="/agent" className={chat.statusLink}>
+            <Link to="/wants" className={chat.statusLink}>
               <span>{t.doneStatus}</span>
-              <span>{t.toAgent} ›</span>
+              <span>{t.toTab} ›</span>
             </Link>
             <p className={chat.small}>{t.doneNote}</p>
           </AgentSay>

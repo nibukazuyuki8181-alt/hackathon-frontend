@@ -7,7 +7,6 @@ import { ScrollArea } from './components/ScrollArea'
 import { ErrorState } from './components/ui'
 import ui from './components/ui.module.css'
 import { AddressPage, PaymentPage } from './pages/AddressPaymentPages'
-import { AgentPage } from './pages/AgentPage'
 import { AskPage } from './pages/AskPage'
 import { ChatPage } from './pages/ChatPage'
 import { HomePage } from './pages/HomePage'
@@ -25,6 +24,7 @@ import { PurchaseDonePage } from './pages/PurchaseDonePage'
 import { RatingsPage } from './pages/RatingsPage'
 import { RedoPage } from './pages/RedoPage'
 import { SellChatPage } from './pages/SellChatPage'
+import { SellsPage, WantsPage } from './pages/SideTabPage'
 import { AccountSettingsPage, LanguageSettingsPage } from './pages/SettingsPages'
 import { TodosPage } from './pages/TodosPage'
 import { TopPage } from './pages/TopPage'
@@ -89,7 +89,8 @@ function Screens() {
       <Route path="/login" element={<Navigate to="/" replace />} />
       <Route element={<AppShell />}>
         <Route index element={<HomePage />} />
-        <Route path="agent" element={<AgentPage />} />
+        <Route path="wants" element={<WantsPage />} />
+        <Route path="sells" element={<SellsPage />} />
         <Route path="mypage" element={<MyPage />} />
 
         <Route path="want/new" element={<WantChatPage />} />
@@ -122,12 +123,13 @@ function Screens() {
 
         {/* 前の画面の URL（お知らせのメールのリンクなど）から来たときの行き先 */}
         <Route path="negotiations/:id/review" element={<NegotiationPage />} />
-        <Route path="intents" element={<Navigate to="/agent" replace />} />
+        <Route path="agent" element={<Navigate to="/wants" replace />} />
+        <Route path="intents" element={<Navigate to="/wants" replace />} />
         <Route path="intents/new" element={<Navigate to="/want/new" replace />} />
-        <Route path="items" element={<Navigate to="/agent" replace />} />
+        <Route path="items" element={<Navigate to="/sells" replace />} />
         <Route path="items/new" element={<Navigate to="/sell/new" replace />} />
         <Route path="notifications" element={<NotificationsPage />} />
-        <Route path="messages" element={<Navigate to="/agent" replace />} />
+        <Route path="messages" element={<Navigate to="/wants" replace />} />
         <Route path="todos" element={<TodosPage />} />
         <Route path="guide/sell" element={<Navigate to="/guide" replace />} />
         <Route path="*" element={<NotFound />} />
