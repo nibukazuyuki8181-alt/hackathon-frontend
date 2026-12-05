@@ -16,6 +16,19 @@ export type IntentConditions = {
 
 export type IntentStatus = 'active' | 'negotiating' | 'paused' | 'fulfilled'
 
+/**
+ * 探しものに並んでいる候補（3件まで）。金額がまとまったもの（matched）→ 相談中（negotiating）の順。
+ * 相談中の候補は、商品名・金額・写真・期限が null（商品は、金額がまとまるまで見せない）
+ */
+export type IntentCandidate = {
+  negotiation_id: number
+  status: 'matched' | 'negotiating' | (string & {})
+  item_name: string | null
+  agreed_price: number | null
+  image_url: string | null
+  expires_at: string | null
+}
+
 export type OwnIntent = {
   id: number
   original_text: string
@@ -26,6 +39,10 @@ export type OwnIntent = {
   negotiation_id: number | null
   /** 金額がまとまった相手とのメッセージ。なければ null（古いサーバーは返さない） */
   conversation_id?: number | null
+  /** 金額がまとまっている候補・相談中の候補の件数（古いサーバーは返さない） */
+  matched_count?: number
+  negotiating_count?: number
+  candidates?: IntentCandidate[] | null
   created_at?: string
 }
 

@@ -9,6 +9,10 @@ describe('タブ・お知らせ・やることから開く画面', () => {
     expect(noticeLink({ type: 'sold', order_id: 12, negotiation_id: 5 })).toBe('/orders/12')
     expect(noticeLink({ type: 'agreed', order_id: null, negotiation_id: 5 })).toBe('/negotiations/5')
   })
+  it('売り切れのお知らせは、探しものの候補の一覧へ（探しものが分からなければ交渉へ）', () => {
+    expect(noticeLink({ type: 'sold_out', negotiation_id: 5, intent_id: 9 })).toBe('/intents/9')
+    expect(noticeLink({ type: 'sold_out', negotiation_id: 5 })).toBe('/negotiations/5')
+  })
   it('まとまらなかったお知らせで交渉がなければ、自分の出品・探しものへ', () => {
     expect(noticeLink({ type: 'negotiation_failed', item_id: 21 })).toBe('/items/21')
     expect(noticeLink({ type: 'expired', intent_id: 9 })).toBe('/intents/9')

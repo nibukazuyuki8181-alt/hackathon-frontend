@@ -22,7 +22,7 @@ export function WantChatPage() {
   return <WantChat />
 }
 
-/** 探しものの条件を変える。同じ対話を、今の条件から始める（金額の相談中は変えられない） */
+/** 探しものの条件を変える。同じ対話を、今の条件から始める（候補が並んでいても変えられる。見つかった探しものだけ変えられない） */
 export function WantEditPage() {
   const { id } = useParams()
   const res = useResource(() => getIntent(Number(id)), [id])
@@ -34,7 +34,7 @@ export function WantEditPage() {
         {res.error ? <ErrorState message={res.error} onRetry={() => void res.reload()} /> : <AgentLoading label={texts.common.loading} />}
       </div>
     )
-  if (it.status !== 'active' && it.status !== 'paused')
+  if (it.status === 'fulfilled')
     return (
       <div className={ui.page}>
         <AppHeader title={t.editTitle} back backTo={`/intents/${id}`} />
@@ -154,6 +154,7 @@ function WantChat({ existing }: { existing?: OwnIntent }) {
             <p>{existing ? t.editLead : t.conditionsLead}</p>
             <ConditionsCard state={state} dispatch={step} disabled={busy} />
             <p className={chat.small}>{t.addHint}</p>
+            {existing && (existing.candidates?.length ?? 0) > 0 && <p className={chat.small}>{t.editCancels}</p>}
             {error && (
               <p className={ui.error} role="alert">
                 {errorText}

@@ -1,8 +1,10 @@
+import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { useAgent } from '../agent/AgentContext'
 import { deleteIntent, getIntent, updateIntent } from '../api/intents'
 import { AgentLine, AgentLoading } from '../components/agent/Agent'
-import { AppHeader, ErrorState, Row, StyleChoice } from '../components/ui'
+import { CandidateList } from '../components/CandidateList'
+import { AppHeader, ErrorState, InlineNotice, Row, StyleChoice } from '../components/ui'
 import { useConfirm } from '../components/useConfirm'
 import ui from '../components/ui.module.css'
 import { dateOnly, yen } from '../lib/format'
@@ -12,12 +14,18 @@ import { texts } from '../texts'
 
 const t = texts.want
 
-/** 探しものの詳細（本人だけが見られる）。条件を確かめ、交渉の進め方を変えたり、探すのを止めたりできる */
+/**
+ * 探しものの詳細（本人だけが見られる）。
+ * 上に、並んでいる候補（金額がまとまった商品は、写真・商品名・金額・期限。押すと購入の確認。相談中は件数だけ）。
+ * その下で条件を確かめ、交渉の進め方を変えたり、探すのを止めたりできる（候補が並んでいても変えられる。条件を変える・止めると、候補は取り消される）。
+ */
 export function IntentDetailPage() {
   const { id } = useParams()
   const navigate = useNavigate()
   const agent = useAgent()
-  const res = useResource(() => getIntent(Number(id)), [id])
+  // 候補は裏で増えたり減ったりするので、開いている間は読み直す（操作の途中は止める）
+  const [polling, setPolling] = useState(true)
+  const res = useResource(() => getIntent(Number(id)), [id], { pollMs: 8000, active: polling })
   const { busy, error, run } = useAction()
   const [confirm, dialog] = useConfirm()
   const it = res.data
@@ -30,13 +38,33 @@ export function IntentDetailPage() {
       </div>
     )
 
-  const editable = it.status === 'active' || it.status === 'paused'
+  // 見つかった（買った）探しもの以外は、候補が並んでいても変えられる
+  const editable = it.status !== 'fulfilled'
+  const candidates = it.candidates ?? []
+  const matched = candidates.filter((x) => x.status === 'matched').length
+  const negotiating = candidates.length - matched
+  const statusText = matched > 0 ? t.candidates.matched(matched) : negotiating > 0 ? t.candidates.negotiating(negotiating) : t.status[it.status]
+
+  /** 読み直しと重ならないように、操作の間は読み直しを止める */
+  const act = async (fn: () => Promise<unknown>) => {
+    setPolling(false)
+    try {
+      return await run(fn)
+    } finally {
+      setPolling(true)
+    }
+  }
   const update = async (body: Parameters<typeof updateIntent>[1]) => {
-    if (await run(async () => res.setData(await updateIntent(it.id, body)))) void agent.reload()
+    if (await act(async () => res.setData(await updateIntent(it.id, body)))) void agent.reload()
+  }
+  const pause = async () => {
+    // 止めると、並んでいる候補と進行中の相談は取り消される
+    if (candidates.length > 0 && !(await confirm(t.pauseConfirm, { ok: t.pauseOk }))) return
+    await update({ paused: true })
   }
   const remove = async () => {
     if (!(await confirm(t.deleteConfirm, { ok: t.deleteOk }))) return
-    if (await run(() => deleteIntent(it.id))) {
+    if (await act(() => deleteIntent(it.id))) {
       void agent.reload()
       navigate('/wants', { replace: true })
     }
@@ -49,9 +77,19 @@ export function IntentDetailPage() {
       <section className={ui.section} style={{ paddingTop: 20, gap: 0 }}>
         {it.created_at && <p className={ui.fieldHint} style={{ margin: 0 }}>{t.registered(dateOnly(it.created_at))}</p>}
         <h2 style={{ margin: '6px 0 14px', fontSize: 21, lineHeight: 1.6, fontWeight: 700, whiteSpace: 'pre-wrap' }}>{it.original_text}</h2>
-        <AgentLine flip>{t.status[it.status]}</AgentLine>
+        <AgentLine flip>{statusText}</AgentLine>
       </section>
-      {!!it.conversation_id && <Row label={texts.messages.open} to={`/messages/${it.conversation_id}`} />}
+      {res.refreshError && <InlineNotice message={texts.agent.refreshFailed} onRetry={() => void res.reload()} />}
+      {matched > 0 && (
+        <section className={ui.section} style={{ paddingTop: 0, gap: 0 }} aria-label={t.candidates.title}>
+          <p className={ui.note} style={{ marginBottom: 12 }}>
+            {t.candidates.lead}
+          </p>
+          <CandidateList intentId={it.id} candidates={candidates} />
+        </section>
+      )}
+      {/* 候補が並んでいる間は、どの出品者あてか分からないので出さない（質問は、候補ごとの購入の確認から） */}
+      {!!it.conversation_id && matched === 0 && <Row label={texts.messages.open} to={`/messages/${it.conversation_id}`} />}
 
       <section className={ui.section} style={{ gap: 0 }}>
         <dl className={ui.table} style={{ padding: '4px 16px' }}>
@@ -84,14 +122,13 @@ export function IntentDetailPage() {
             {error}
           </p>
         )}
-        {it.status === 'negotiating' && <p className={ui.note}>{t.editLocked}</p>}
         {editable && (
           <>
             <Link to={`/intents/${it.id}/edit`} className={ui.buttonOutline} style={{ minHeight: 48, fontSize: 14 }}>
               {t.edit}
             </Link>
-            <button type="button" className={ui.buttonText} disabled={busy} onClick={() => void update({ paused: it.status === 'active' })}>
-              {it.status === 'active' ? t.pause : t.resume}
+            <button type="button" className={ui.buttonText} disabled={busy} onClick={() => void (it.status === 'paused' ? update({ paused: false }) : pause())}>
+              {it.status === 'paused' ? t.resume : t.pause}
             </button>
           </>
         )}

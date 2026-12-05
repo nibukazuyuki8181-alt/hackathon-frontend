@@ -7,6 +7,7 @@ import { CameraIcon, ChecklistIcon, HelpIcon, MicIcon, ScanIcon, SearchIcon, Sen
 import { Logo } from '../components/Logo'
 import { TopBar } from '../components/TopIcons'
 import ui from '../components/ui.module.css'
+import { todoCount } from '../lib/agentCards'
 import { handOffFiles } from '../lib/handoff'
 import { useVoiceInput } from '../lib/useVoiceInput'
 import { appendTranscript, formatElapsed } from '../lib/voice'
@@ -22,7 +23,7 @@ const MAX_LENGTH = 1000
  */
 export function HomePage() {
   const navigate = useNavigate()
-  const todos = useAgent().data?.your_turn.length ?? 0
+  const todos = todoCount(useAgent().data)
   const [text, setText] = useState('')
   const textarea = useRef<HTMLTextAreaElement>(null)
 

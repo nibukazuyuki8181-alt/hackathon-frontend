@@ -16,6 +16,7 @@ export type CardStatus =
   | 'paused'
   | 'negotiating'
   | 'waitingPurchase'
+  | 'matched'
   | 'purchase'
   | 'ship'
   | 'awaitingShipment'
@@ -42,6 +43,10 @@ export type AgentCard = {
   /** やることだけ: ボタンの種類（texts.agent.turn のキー）と期限 */
   turnKind: string | null
   deadline: string | null
+  /** 金額がまとまっている件数（探す側は候補の数、売る側は購入を待っている人数）。なければ 0 */
+  matchedCount: number
+  /** 金額を相談中の件数（売る側は人数）。なければ 0 */
+  negotiatingCount: number
   /** 押したときに開く画面 */
   link: string
 }
@@ -90,6 +95,8 @@ export function turnCard(t: AgentTurn, index = 0): AgentCard {
     hasRequest: t.kind === 'request',
     turnKind: t.kind,
     deadline: t.deadline ?? null,
+    matchedCount: 0,
+    negotiatingCount: 0,
     link: t.kind === 'request' ? `${turnLink(t)}${REQUEST_HASH}` : turnLink(t),
   }
 }
@@ -107,14 +114,17 @@ function tradingCard(x: AgentTrading, index: number): AgentCard {
     hasRequest: false,
     turnKind: null,
     deadline: null,
+    matchedCount: 0,
+    negotiatingCount: 0,
     link: x.order_id ? `/orders/${x.order_id}` : ownLink(x),
   }
 }
 
 function negotiatingCard(n: AgentNegotiating, index: number): AgentCard {
   const side = sideOf(n.side)
-  // 金額がまとまって購入を待つのは、出品側だけ（購入者の側は「やること」の購入手続きになる）
-  const waiting = n.agreed === true && side === 'sell'
+  const matchedCount = n.matched_count ?? 0
+  // 金額がまとまって購入を待つのは、出品側だけ（購入者の側は「やること」にまとめて出る）
+  const waiting = side === 'sell' && (n.agreed === true || matchedCount > 0)
   return {
     key: subjectKey(side, n, `negotiating:${index}`),
     group: 'negotiating',
@@ -126,6 +136,8 @@ function negotiatingCard(n: AgentNegotiating, index: number): AgentCard {
     hasRequest: false,
     turnKind: null,
     deadline: null,
+    matchedCount,
+    negotiatingCount: n.negotiating_count ?? 0,
     link: ownLink(n),
   }
 }
@@ -143,14 +155,53 @@ function searchingCard(s: AgentSearching, index: number): AgentCard {
     hasRequest: !!s.has_request,
     turnKind: null,
     deadline: null,
+    matchedCount: 0,
+    negotiatingCount: 0,
     // お願いがあるときは、詳細のお願いの位置まで下げる
     link: s.has_request ? `${ownLink(s)}${REQUEST_HASH}` : ownLink(s),
   }
 }
 
-/** やること（your_turn）を、返ってきた順にすべて。右上の「やることリスト」と同じ数になる */
-export function todoCards(a: AgentSummary): AgentCard[] {
-  return a.your_turn.map(turnCard)
+/** 金額がまとまった商品がある探しもの（1つの探しものにつき1枚）。押すと、その探しものの候補の一覧（探しものの詳細の上部）を開く */
+function matchedCard(first: AgentTurn, count: number): AgentCard {
+  return {
+    key: `intent:${first.intent_id}`,
+    group: 'turn',
+    side: 'buy',
+    title: first.title,
+    imageUrl: null,
+    price: null,
+    status: 'matched',
+    hasRequest: false,
+    turnKind: 'matched',
+    deadline: null,
+    matchedCount: count,
+    negotiatingCount: 0,
+    link: `/intents/${first.intent_id}`,
+  }
+}
+
+/** 探しものに並んだ、金額がまとまった候補（your_turn の purchase。同じ探しものに3件まで）かどうか */
+const isCandidate = (t: AgentTurn) => t.kind === 'purchase' && sideOf(t.side) === 'buy' && !!t.intent_id
+
+/**
+ * やること。右上の「やることリスト」・タブのバッジと同じ数になる。
+ * 金額がまとまった候補は、探しものごとに1枚にまとめて先頭に置く（1つの探しものに3件まで並ぶ。選んで買うのは1つ）。
+ * 残りは、返ってきた順にすべて。
+ */
+export function todoCards(a: Pick<AgentSummary, 'your_turn'>): AgentCard[] {
+  const counts = new Map<number, number>()
+  for (const t of a.your_turn) if (isCandidate(t)) counts.set(t.intent_id!, (counts.get(t.intent_id!) ?? 0) + 1)
+  const matched: AgentCard[] = []
+  const rest: AgentCard[] = []
+  a.your_turn.forEach((t, i) => {
+    if (!isCandidate(t)) return void rest.push(turnCard(t, i))
+    const count = counts.get(t.intent_id!)
+    if (count === undefined) return
+    counts.delete(t.intent_id!)
+    matched.push(matchedCard(t, count))
+  })
+  return [...matched, ...rest]
 }
 
 export type SideView = {
@@ -179,6 +230,11 @@ export function sideView(a: AgentSummary, side: AgentSide): SideView {
 /** 下のタブのバッジの数: その側の「やること」の件数 */
 export function turnCounts(a: Pick<AgentSummary, 'your_turn'> | null | undefined): Record<AgentSide, number> {
   const counts = { buy: 0, sell: 0 }
-  for (const t of a?.your_turn ?? []) counts[sideOf(t.side)]++
+  if (a) for (const c of todoCards(a)) counts[c.side]++
   return counts
+}
+
+/** 右上の「やることリスト」とホームに出す数（2つのタブのバッジの合計と同じ） */
+export function todoCount(a: Pick<AgentSummary, 'your_turn'> | null | undefined): number {
+  return a ? todoCards(a).length : 0
 }

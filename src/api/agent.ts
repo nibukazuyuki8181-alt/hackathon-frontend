@@ -12,6 +12,7 @@ export type NoticeType =
   | 'delivered'
   | 'negotiation_failed'
   | 'expired'
+  | 'sold_out'
   | 'cancel_requested'
   | 'cancelled'
   | 'request'
@@ -44,8 +45,12 @@ export type AgentNegotiating = AgentRefs & {
   image_url: string | null
   round: number
   max_rounds: number
-  /** 金額がまとまり、購入者の手続きを待っている（出品側だけ true になる）。無ければ false として扱う */
+  /** 金額がまとまり、購入を待っている人がいる（出品側だけ true になる）。無ければ false として扱う */
   agreed?: boolean
+  /** 金額を相談中の件数（出品側は人数）。古いサーバーは返さない */
+  negotiating_count?: number
+  /** 金額がまとまっている件数（出品側は人数）。古いサーバーは返さない */
+  matched_count?: number
 }
 
 /** 相手の番を待っている取引（発送を待つ購入者・受け取りを待つ出品者・取り消しの回答を待つ人） */
