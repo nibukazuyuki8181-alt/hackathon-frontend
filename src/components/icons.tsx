@@ -13,9 +13,10 @@ const base = (size: number, width = 1.8) => ({
   'aria-hidden': true,
 })
 
-export const HomeIcon = ({ size = 22 }: Props) => (
+/** チャットのタブ（吹き出し） */
+export const ChatIcon = ({ size = 22 }: Props) => (
   <svg {...base(size, 1.7)}>
-    <path d="M4 10.5L12 4l8 6.5V20h-5v-6H9v6H4z" />
+    <path d="M20 11.5a8 8 0 0 1-11.7 7.1L4 20l1.3-4.1A8 8 0 1 1 20 11.5z" />
   </svg>
 )
 

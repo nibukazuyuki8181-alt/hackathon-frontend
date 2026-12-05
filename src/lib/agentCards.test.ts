@@ -12,7 +12,7 @@ describe('どの段にいるか（G-3 の表）', () => {
     expect(one({ searching: [{ side: 'buy', title: 'a', image_url: null, intent_id: 2, has_request: false, paused: false }] })).toMatchObject({ step: 1, status: 'searching', link: '/intents/2' })
   })
   it('止めているときは「止めています」、お願いがあれば印を付ける', () => {
-    expect(one({ searching: [{ side: 'sell', title: 'a', image_url: null, item_id: 1, has_request: true, paused: true }] })).toMatchObject({ step: 1, status: 'paused', hasRequest: true })
+    expect(one({ searching: [{ side: 'sell', title: 'a', image_url: null, item_id: 1, has_request: true, paused: true }] })).toMatchObject({ step: 1, status: 'paused', hasRequest: true, link: '/items/1#request' })
   })
   it('相談中（agreed が false・無い）は 2。往復を持つ', () => {
     const base = { title: 'a', image_url: null, round: 2, max_rounds: 4, negotiation_id: 6 }

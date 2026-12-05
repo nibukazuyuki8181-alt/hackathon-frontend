@@ -2,13 +2,13 @@ import { NavLink, Outlet, useLocation } from 'react-router'
 import { AgentProvider } from '../agent/AgentProvider'
 import { useAgent } from '../agent/AgentContext'
 import { texts } from '../texts'
-import { AgentTabIcon, HomeIcon, PersonIcon } from './icons'
+import { AgentTabIcon, ChatIcon, PersonIcon } from './icons'
 import { Logo } from './Logo'
 import { ScrollArea } from './ScrollArea'
 import styles from './AppShell.module.css'
 
 const tabs = [
-  { to: '/', label: texts.tabs.home, icon: HomeIcon },
+  { to: '/', label: texts.tabs.chat, icon: ChatIcon },
   { to: '/agent', label: texts.tabs.agent, icon: AgentTabIcon },
   { to: '/mypage', label: texts.tabs.mypage, icon: PersonIcon },
 ] as const

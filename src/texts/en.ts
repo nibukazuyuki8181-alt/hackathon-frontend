@@ -10,7 +10,7 @@ export const en: Widen<typeof ja> = {
   tagline: 'Your item finds its own buyer and works out the price',
 
   tabs: {
-    home: 'Home',
+    chat: 'Chat',
     agent: 'Agent',
     mypage: 'My page',
   },
@@ -652,8 +652,22 @@ export const en: Widen<typeof ja> = {
     setPriceTitle: 'Please set a price',
     setPriceBody: 'Once the "sell at or above" price is set, the item starts looking for a buyer.',
     requestTitle: 'A request from this item',
-    requestBody: (names: string) => `Not yet confirmed: ${names}. Telling us what you know helps it find a buyer.`,
+    requestBody: (names: string) => `Not yet confirmed: ${names}.`,
+    requestPhoto: (photo: string) => ['', `A photo of the ${photo.toLowerCase()}`, ' helps it find a buyer.'] as const,
+    requestAddPhoto: 'Add a photo',
     requestOpen: 'Fill in',
+    addPhoto: 'Add photo',
+    addPhotoKind: 'Type of photo to add',
+    pickPhoto: 'Choose photos',
+    uploading: 'Sending the photos…',
+    reading: 'Looking at the photos…',
+    photoFilled: (names: string) => [names, ' confirmed'] as const,
+    photoNothing: 'Photo added. Nothing new was found',
+    photoNotAnalyzed: 'Photo added. You can try reading it again later',
+    photoConflict: (label: string, photo: string, current: string) => `The photo reads "${photo}", but the current ${label} is "${current}". Please choose the correct one`,
+    photoNegotiating: "Photos can't be added while a settled price is waiting for the buyer to check out",
+    photoTooMany: 'Up to 20 photos',
+    photoUnavailable: "Photos can no longer be added to this listing",
     requestLater: 'Not now',
     minPrice: 'Sell at or above',
     hidden: 'Hidden from the other person',
@@ -779,7 +793,7 @@ export const en: Widen<typeof ja> = {
       },
       {
         q: 'How do I list an item?',
-        a: 'Tap "Sell an item" on Home and send photos. Your agent reads the name and condition. Fix anything wrong, set your "sell at or above" price, and agree on the confirmation screen to list it.',
+        a: 'Tap "Sell an item" in Chat and send photos. Your agent reads the name and condition. Fix anything wrong, set your "sell at or above" price, and agree on the confirmation screen to list it.',
       },
       {
         q: 'Can the other person see my "sell at or above" / "buy at or below" price?',
@@ -1048,7 +1062,7 @@ export const en: Widen<typeof ja> = {
       {
         h: 'Selling',
         list: [
-          'Tap "Sell an item" on Home and send photos (at least one of the item itself)',
+          'Tap "Sell an item" in Chat and send photos (at least one of the item itself)',
           "Check the name and condition that were read, and fix only what's wrong",
           'Set your "sell at or above" price (required; hidden from the other person)',
           'On the confirmation screen, agree that it sells without confirmation at or above that price, and list it',
@@ -1059,7 +1073,7 @@ export const en: Widen<typeof ja> = {
       {
         h: 'Buying',
         list: [
-          'Write what you want in the box on Home and send it',
+          'Write what you want in the box in Chat and send it',
           'Check the conditions (must have / nice to have) and your "buy at or below" price, then tap "Search with these conditions"',
           'When a matching item is found, your want negotiates the price',
           'When the price is settled, check the photos and details and purchase (within 3 days)',
@@ -1118,7 +1132,7 @@ export const en: Widen<typeof ja> = {
     toc: 'Contents',
     loading: 'Loading',
     notFound: 'Page not found',
-    backHome: 'Back to Home',
+    backToChat: 'Back to Chat',
     back: 'Back',
     mainMenu: 'Main',
     gap: ' · ',

@@ -128,4 +128,17 @@ export const createItem = (body: ItemCreate) => request<OwnItem>('/items', { met
 export const listMyItems = () => request<OwnItemSummary[]>('/me/items')
 export const getItem = (id: number) => request<OwnItem>(`/items/${id}`)
 export const updateItem = (id: number, body: ItemUpdate) => request<OwnItem>(`/items/${id}`, { method: 'PATCH', body })
+/**
+ * 出品した商品に、あとから写真を足す（POST /items/images で送った写真の ID。1回に8枚まで）。
+ * 足した写真だけを読み取り、未確認・推定の項目を埋める。食い違った値は書き換えずに conflicts に入る。
+ * 読み取りに失敗しても写真は足され、analyzed が false になる。
+ */
+export async function addItemImages(id: number, imageIds: string[]) {
+  const r = await request<{ item: OwnItem; filled?: string[] | null; conflicts?: { key: string; current: string; photo: string }[] | null; analyzed?: boolean }>(`/items/${id}/images`, {
+    method: 'POST',
+    body: { image_ids: imageIds },
+  })
+  return { item: r.item, filled: r.filled ?? [], conflicts: r.conflicts ?? [], analyzed: r.analyzed ?? true }
+}
+
 export const deleteItem = (id: number) => request<void>(`/items/${id}`, { method: 'DELETE' })
