@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
 import { useAgent } from '../agent/AgentContext'
 import { ApiError, errorMessage } from '../api/client'
 import { listConversations } from '../api/conversations'
@@ -12,7 +12,7 @@ import { PartnerBio, PartnerRatings } from '../components/Stars'
 import { Alert, AppHeader, BottomAction, ErrorState, InlineNotice, Row } from '../components/ui'
 import { useConfirm } from '../components/useConfirm'
 import ui from '../components/ui.module.css'
-import { roleTab } from '../lib/agentLinks'
+import { candidateLink, roleTab } from '../lib/agentLinks'
 import { dateTime, yen } from '../lib/format'
 import { tr } from '../lib/tr'
 import { usePolling } from '../lib/usePolling'
@@ -24,17 +24,34 @@ const p = texts.purchase
 
 /**
  * 金額の相談の画面。状態で中身が変わる。
- * - まとまった（agreed）・自分が購入者: 購入の確認
- * - 相談中・購入者の手続き待ち・まとまらなかった・期限切れ: いまの状況だけ（経過の一覧は出さない）
+ * - まとまった（agreed）・自分が購入者: 購入の確認（探しものの候補の1つ。買えるのは、いちばん早く購入した人）
+ * - 相談中・まとまらなかった・期限切れ・売り切れ: いまの状況だけ（経過の一覧は出さない）
+ * - 出品者が、まだ売れていない交渉を開いたとき（hidden）: 金額は出さず、出品した商品の詳細（人数だけ）へ案内する
+ * 購入者の「戻る」は、どの探しものの候補か分かれば、その候補の一覧へ。
  * 全面のエラーは最初の読み込みだけ。読めたあとの失敗は画面の中に出し、次に成功したら消える。
  */
 export function NegotiationPage() {
   const { id } = useParams()
   const nid = Number(id)
   const navigate = useNavigate()
+  const agent = useAgent()
   const res = useResource(() => getNegotiation(nid), [nid])
   const n = res.data
   const waiting = n?.status === 'running' || (n?.status === 'agreed' && n.role === 'seller')
+  // ほかの人が先に購入した（購入のボタンを押したときに分かった）
+  const [soldOut, setSoldOut] = useState(false)
+
+  // どの探しものの候補か。候補の一覧から来たときは URL に付いている。なければ「やること」から探す
+  // （売り切れなどで「やること」から消えたあとも戻れるように、一度分かったら覚えておく）
+  const [params] = useSearchParams()
+  const fromUrl = Number(params.get('intent')) || null
+  const fromTurn = agent.data?.your_turn.find((x) => x.negotiation_id === nid)?.intent_id ?? null
+  const [known, setKnown] = useState<{ nid: number; intentId: number } | null>(null)
+  const found = fromUrl ?? fromTurn
+  if (found && (known?.nid !== nid || known.intentId !== found)) setKnown({ nid, intentId: found })
+  const intentId = found ?? (known?.nid === nid ? known.intentId : null)
+  /** 購入者の戻る先（候補の一覧。分からなければ「探す」タブ） */
+  const buyerBack = intentId ? `/intents/${intentId}` : roleTab('buyer')
   // 相談中・相手の手続き待ちの間だけ、数秒ごとに読み直す（裏の処理も少し進める）
   usePolling(
     () => {
@@ -70,32 +87,62 @@ export function NegotiationPage() {
       </div>
     )
 
-  if (n.status === 'agreed' && n.role === 'buyer' && n.review)
-    return <Purchase n={n} reload={res.reload} refreshError={res.refreshError} />
+  if (n.status === 'agreed' && n.role === 'buyer' && n.review && !soldOut)
+    return (
+      <Purchase
+        n={n}
+        back={buyerBack}
+        intentId={intentId}
+        reload={res.reload}
+        refreshError={res.refreshError}
+        onSoldOut={() => {
+          setSoldOut(true)
+          void res.reload()
+          void agent.reload()
+        }}
+      />
+    )
 
-  const state =
-    n.status === 'running'
-      ? { title: t.running.title, body: `${t.round(n.round, n.max_rounds)}${texts.common.gap}${t.running.body}` }
-      : n.status === 'agreed'
-        ? { title: `${t.waitingBuyer.title}${texts.common.gap}${n.agreed_price != null ? yen(n.agreed_price) : ''}`, body: t.waitingBuyer.body }
-        : n.status === 'completed'
-          ? { title: t.completed.title, body: '' }
-          : n.status === 'failed'
-            ? { title: t.failed.title, body: n.role === 'seller' ? t.failed.sell : t.failed.buy }
-            : n.role === 'buyer'
-              ? t.gone
-              : t.goneSeller
+  const seller = n.role === 'seller'
+  // 出品者には、売れるまで金額を見せない（まとまっていても、金額は出さない）
+  const active = n.status === 'running' || n.status === 'agreed'
+  const state = soldOut
+    ? p.soldOut
+    : seller && active
+      ? t.sellerHidden
+      : n.status === 'running'
+        ? { title: t.running.title, body: `${t.round(n.round, n.max_rounds)}${texts.common.gap}${t.running.body}` }
+        : n.status === 'agreed'
+          ? { title: `${t.waitingBuyer.title}${texts.common.gap}${n.agreed_price != null ? yen(n.agreed_price) : ''}`, body: t.waitingBuyer.body }
+          : n.status === 'completed'
+            ? { title: t.completed.title, body: '' }
+            : n.status === 'failed'
+              ? { title: t.failed.title, body: seller ? t.failed.sell : t.failed.buy }
+              : seller
+                ? t.goneSeller
+                : t.gone
+  const back = seller ? roleTab('seller') : buyerBack
 
   return (
     <div className={ui.page}>
-      <AppHeader title={n.item.name || t.title} back backTo={roleTab(n.role)} />
+      <AppHeader title={n.item.name || t.title} back backTo={back} />
       {res.refreshError && waiting && <InlineNotice message={res.refreshError} onRetry={() => void res.reload()} />}
       <div className={ui.state} role="status">
-        {waiting && <AgentCircle size={72} blink />}
+        {waiting && !soldOut && <AgentCircle size={72} blink />}
         <h2 className={ui.stateTitle}>{state.title}</h2>
         {state.body && <p className={ui.stateBody}>{state.body}</p>}
         <div className={ui.stateActions}>
-          <Link to={roleTab(n.role)} className={ui.buttonOutline}>
+          {seller && n.status !== 'completed' && (
+            <Link to={`/items/${n.item.id}`} className={ui.buttonOutline}>
+              {t.toItem}
+            </Link>
+          )}
+          {!seller && intentId && n.status !== 'completed' && (
+            <Link to={buyerBack} className={ui.buttonOutline}>
+              {t.toCandidates}
+            </Link>
+          )}
+          <Link to={roleTab(n.role)} className={seller || intentId ? ui.buttonText : ui.buttonOutline}>
             {t.toTab[n.role]}
           </Link>
         </div>
@@ -107,10 +154,27 @@ export function NegotiationPage() {
 type Problem = { kind: 'priceChanged'; from: number } | { kind: 'address' } | { kind: 'payment' } | { kind: 'payFailed'; message: string } | null
 
 /** 購入の確認。押すと、見ていた金額（expected_price）で支払いが確定し、購入が決まる */
-function Purchase({ n, reload, refreshError }: { n: Negotiation; reload: () => Promise<void>; refreshError: string }) {
+function Purchase({
+  n,
+  back,
+  intentId,
+  reload,
+  refreshError,
+  onSoldOut,
+}: {
+  n: Negotiation
+  /** 戻る先（探しものの候補の一覧。分からなければ「探す」タブ） */
+  back: string
+  intentId: number | null
+  reload: () => Promise<void>
+  refreshError: string
+  /** 409 already_sold: ほかの人が先に購入した */
+  onSoldOut: () => void
+}) {
   const navigate = useNavigate()
   const agent = useAgent()
-  const here = `/negotiations/${n.id}`
+  // 住所・支払い方法の登録から戻ったときも、候補の一覧へ戻れるようにする
+  const here = intentId ? candidateLink(n.id, intentId) : `/negotiations/${n.id}`
   const address = useResource(getAddress, [])
   const payment = useResource(getPayment, [])
   const conv = useResource(async () => (await listConversations()).find((c) => c.negotiation_id === n.id) ?? null, [n.id])
@@ -138,6 +202,8 @@ function Purchase({ n, reload, refreshError }: { n: Negotiation; reload: () => P
       },
       (e) => {
         const code = e instanceof ApiError ? e.code : ''
+        // ほかの人が先に購入した（買えるのは、いちばん早く購入した人）。支払いはされていない。候補の一覧へ戻れる画面に変える
+        if (code === 'already_sold') return onSoldOut(), true
         if (code === 'price_changed') {
           // 読み込み直して、新しい金額を見せる。支払いはまだされていない
           setProblem({ kind: 'priceChanged', from: expected })
@@ -147,8 +213,9 @@ function Purchase({ n, reload, refreshError }: { n: Negotiation; reload: () => P
         if (code === 'address_required') return setProblem({ kind: 'address' }), true
         if (code === 'payment_required') return setProblem({ kind: 'payment' }), true
         if (e instanceof ApiError && e.status >= 400 && e.status < 500) {
-          // 売り切れ・期限切れなどは、読み込み直すと状況の表示に変わる
+          // 期限切れ・取り消し（not_agreed）などは、読み込み直すと状況の表示に変わる
           void reload()
+          void agent.reload()
           return false
         }
         setProblem({ kind: 'payFailed', message: errorMessage(e) })
@@ -166,7 +233,8 @@ function Purchase({ n, reload, refreshError }: { n: Negotiation; reload: () => P
     const ok = await run(() => declineNegotiation(n.id))
     if (ok) {
       void agent.reload()
-      navigate(roleTab(n.role), { replace: true })
+      // 見送るのは、この商品だけ。ほかの候補が並んでいる一覧へ戻る
+      navigate(back, { replace: true })
     }
   }
 
@@ -175,7 +243,7 @@ function Purchase({ n, reload, refreshError }: { n: Negotiation; reload: () => P
 
   return (
     <div className={ui.page}>
-      <AppHeader title={p.title} back backTo={roleTab(n.role)} />
+      <AppHeader title={p.title} back backTo={back} />
       {refreshError && <InlineNotice message={refreshError} onRetry={() => void reload()} />}
 
       <section className={ui.section} style={{ gap: 0 }}>

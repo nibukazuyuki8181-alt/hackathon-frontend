@@ -14,11 +14,16 @@ export function roleTab(role?: 'buyer' | 'seller' | null): string {
   return role === 'seller' ? SELLS_TAB : WANTS_TAB
 }
 
+/** 探しものの候補の、購入の確認（交渉の画面）。戻る先（候補の一覧）が分かるように、探しものの ID を付ける */
+export const candidateLink = (negotiationId: number, intentId: number) => `/negotiations/${negotiationId}?intent=${intentId}`
+
 type Sided = AgentRefs & { side?: AgentSide | (string & {}) | null }
 
-/** お知らせを押したときに開く画面。メッセージは会話、取引があれば取引、なければ交渉・出品・探しものの順 */
+/** お知らせを押したときに開く画面。メッセージは会話、売り切れは探しもの、取引があれば取引、なければ交渉・出品・探しものの順 */
 export function noticeLink(n: AgentRefs & { type: string }): string {
   if (n.type === 'message' && n.conversation_id) return `/messages/${n.conversation_id}`
+  // 売り切れ: その交渉はもう終わっているので、探しものの候補の一覧（残りの候補）を開く
+  if (n.type === 'sold_out' && n.intent_id) return `/intents/${n.intent_id}`
   return refLink(n)
 }
 

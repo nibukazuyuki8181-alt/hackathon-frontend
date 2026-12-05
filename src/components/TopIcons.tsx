@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import { useAgent } from '../agent/AgentContext'
 import { useMe } from '../auth/AuthContext'
+import { todoCount } from '../lib/agentCards'
 import { texts } from '../texts'
 import { Avatar } from './Avatar'
 import { BellIcon, ChecklistIcon } from './icons'
@@ -11,12 +12,12 @@ const t = texts.topIcons
 
 /**
  * 右上の3つのアイコン（左から、やることリスト・お知らせ・アカウント）。
- * 数は GET /me/agent から: やることリストは your_turn、お知らせは notices（未読）の件数。
+ * 数は GET /me/agent から: やることリストは your_turn（金額がまとまった候補は、探しものごとに1つと数える）、お知らせは notices（未読）の件数。
  */
 export function TopIcons() {
   const me = useMe()
   const agent = useAgent().data
-  const todos = agent?.your_turn.length ?? 0
+  const todos = todoCount(agent)
   const notices = agent?.notices.length ?? 0
   return (
     <nav className={styles.icons} aria-label={t.label}>

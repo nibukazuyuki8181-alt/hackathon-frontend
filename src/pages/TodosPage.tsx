@@ -8,18 +8,19 @@ import { texts } from '../texts'
 
 const t = texts.todos
 
-/** やることリスト。GET /me/agent の your_turn を、「探す」「売る」タブと同じカード（ボタン1つ）で、両方の側をまとめて並べる */
+/** やることリスト。GET /me/agent の your_turn（金額がまとまった候補は、探しものごとに1枚）を、「探す」「売る」タブと同じカード（ボタン1つ）で、両方の側をまとめて並べる */
 export function TodosPage() {
   const { data, error, refreshError, reload } = useAgent()
+  const cards = data ? todoCards(data) : null
   return (
     <div className={ui.page}>
       <AppHeader title={t.title} back />
       {!data && (error ? <ErrorState message={error} onRetry={() => void reload()} /> : <AgentLoading label={texts.common.loading} />)}
       {data && refreshError && <InlineNotice message={texts.agent.refreshFailed} onRetry={() => void reload()} />}
-      {data && data.your_turn.length === 0 && <Empty>{t.empty}</Empty>}
-      {data && data.your_turn.length > 0 && (
+      {cards && cards.length === 0 && <Empty>{t.empty}</Empty>}
+      {cards && cards.length > 0 && (
         <section className={ui.section} style={{ gap: 10 }}>
-          {todoCards(data).map((c, i) => (
+          {cards.map((c, i) => (
             <TodoCard key={`${c.turnKind}-${c.key}-${i}`} card={c} />
           ))}
         </section>

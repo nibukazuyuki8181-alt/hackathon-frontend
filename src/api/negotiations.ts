@@ -31,6 +31,8 @@ export type Negotiation = {
   review?: NegotiationReview
   /** 見ている人がまだ「交渉し直す」を使えるか */
   redo_available: boolean
+  /** 出品者が、まだ売れていない交渉を見ている（金額・経過・期限・review は入らない）。古いサーバーは返さない */
+  hidden?: boolean
 }
 
 export type PublicProfile = {

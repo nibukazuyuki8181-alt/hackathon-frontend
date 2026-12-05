@@ -62,6 +62,9 @@ export type OwnItemSummary = {
   status: ItemStatus
   accept_offers: boolean
   has_request: boolean
+  /** 金額を相談中の人数・金額がまとまって購入を待っている人数（出品者に返るのは人数だけ。古いサーバーは返さない） */
+  negotiating_count?: number
+  matched_count?: number
 }
 
 export type OwnItem = OwnItemSummary & {
