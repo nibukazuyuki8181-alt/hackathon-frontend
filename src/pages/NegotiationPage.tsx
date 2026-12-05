@@ -8,7 +8,7 @@ import { getAddress, getPayment } from '../api/trade'
 import { AgentCircle, AgentLoading } from '../components/agent/Agent'
 import { PhotoGallery } from '../components/PhotoGallery'
 import { ReportProblem } from '../components/ReportProblem'
-import { PartnerRatings } from '../components/Stars'
+import { PartnerBio, PartnerRatings } from '../components/Stars'
 import { Alert, AppHeader, BottomAction, ErrorState, InlineNotice, Row } from '../components/ui'
 import { useConfirm } from '../components/useConfirm'
 import ui from '../components/ui.module.css'
@@ -268,6 +268,7 @@ function Purchase({ n, reload, refreshError }: { n: Negotiation; reload: () => P
       />
       {conv.data && conv.data.stage !== 'closed' && <Row label={p.ask} to={`/messages/${conv.data.id}`} />}
       <PartnerRatings label={texts.rating.partnerRating('buyer')} profile={r.partner} />
+      <PartnerBio bio={r.partner.bio} />
       {n.expires_at && <Row label={<span className={ui.rowSub}>{p.deadline}</span>} value={<span style={{ color: 'var(--color-text)' }}>{p.until(dateTime(n.expires_at))}</span>} />}
       <details className={ui.details} style={{ margin: '0 var(--gutter)', borderBottom: '1px solid var(--color-line)' }}>
         <summary style={{ color: 'var(--color-text)', minHeight: 52 }}>{p.details}</summary>

@@ -5,7 +5,7 @@ import { shipOrder } from '../api/negotiations'
 import { getTrade, receiveOrder, requestCancel, respondCancel, type CancelReasonCode, type Trade } from '../api/trade'
 import { AgentLoading } from '../components/agent/Agent'
 import { ReportProblem } from '../components/ReportProblem'
-import { RatingForm, RatingSummary, Stars } from '../components/Stars'
+import { PartnerBio, RatingForm, RatingSummary, Stars } from '../components/Stars'
 import { AppHeader, BottomAction, ErrorState, InlineNotice, Row, Thumb, TradeProgress } from '../components/ui'
 import { useConfirm } from '../components/useConfirm'
 import ui from '../components/ui.module.css'
@@ -251,6 +251,7 @@ export function TradePage() {
         }
         value={<RatingSummary avg={trade.partner.rating_avg} count={trade.partner.rating_count} />}
       />
+      <PartnerBio bio={trade.partner.bio} />
       {trade.conversation_id > 0 && <Row label={t.messageTo(trade.role)} to={`/messages/${trade.conversation_id}`} />}
       <details className={ui.details} style={{ margin: '0 var(--gutter)', borderBottom: '1px solid var(--color-line)' }}>
         <summary style={{ color: 'var(--color-text)', minHeight: 52, fontSize: 15 }}>{t.info}</summary>
