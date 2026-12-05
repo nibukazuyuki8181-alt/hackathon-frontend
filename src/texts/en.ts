@@ -10,7 +10,7 @@ export const en: Widen<typeof ja> = {
   tagline: 'Your item finds its own buyer and works out the price',
 
   tabs: {
-    home: 'Home',
+    chat: 'Chat',
     agent: 'Agent',
     mypage: 'My page',
   },
@@ -779,7 +779,7 @@ export const en: Widen<typeof ja> = {
       },
       {
         q: 'How do I list an item?',
-        a: 'Tap "Sell an item" on Home and send photos. Your agent reads the name and condition. Fix anything wrong, set your "sell at or above" price, and agree on the confirmation screen to list it.',
+        a: 'Tap "Sell an item" in Chat and send photos. Your agent reads the name and condition. Fix anything wrong, set your "sell at or above" price, and agree on the confirmation screen to list it.',
       },
       {
         q: 'Can the other person see my "sell at or above" / "buy at or below" price?',
@@ -1048,7 +1048,7 @@ export const en: Widen<typeof ja> = {
       {
         h: 'Selling',
         list: [
-          'Tap "Sell an item" on Home and send photos (at least one of the item itself)',
+          'Tap "Sell an item" in Chat and send photos (at least one of the item itself)',
           "Check the name and condition that were read, and fix only what's wrong",
           'Set your "sell at or above" price (required; hidden from the other person)',
           'On the confirmation screen, agree that it sells without confirmation at or above that price, and list it',
@@ -1059,7 +1059,7 @@ export const en: Widen<typeof ja> = {
       {
         h: 'Buying',
         list: [
-          'Write what you want in the box on Home and send it',
+          'Write what you want in the box in Chat and send it',
           'Check the conditions (must have / nice to have) and your "buy at or below" price, then tap "Search with these conditions"',
           'When a matching item is found, your want negotiates the price',
           'When the price is settled, check the photos and details and purchase (within 3 days)',
@@ -1118,7 +1118,7 @@ export const en: Widen<typeof ja> = {
     toc: 'Contents',
     loading: 'Loading',
     notFound: 'Page not found',
-    backHome: 'Back to Home',
+    backToChat: 'Back to Chat',
     back: 'Back',
     mainMenu: 'Main',
     gap: ' · ',

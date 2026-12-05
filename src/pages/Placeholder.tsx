@@ -9,7 +9,7 @@ export function NotFound() {
       <AppHeader title={texts.common.notFound} />
       <div className={ui.state}>
         <Link to="/" className={ui.buttonSmall}>
-          {texts.common.backHome}
+          {texts.common.backToChat}
         </Link>
       </div>
     </div>
