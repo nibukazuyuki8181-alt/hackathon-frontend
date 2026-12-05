@@ -3,20 +3,20 @@
  * 見た目は 12/4 に決めた濃い地の案（05_UI/UIの原則.md「12/4 の決定」）: 濃い地、明るい文字、ゴシックの見出し、角の丸い面。
  */
 :root {
-  --color-bg: #262624;          /* 画面の地 */
-  --color-surface: #30302e;     /* 面（カード・入力欄） */
-  --color-surface-low: #2e2e2c; /* 入力の枠の中 */
-  --color-thumb: #3a3a37;       /* 写真が入る前の四角 */
+  --color-bg: #222222;          /* 画面の地 */
+  --color-surface: #303030;     /* 面（カード・入力欄） */
+  --color-surface-low: #2c2c2c; /* 入力の枠の中 */
+  --color-thumb: #3a3a3a;       /* 写真が入る前の四角 */
   --color-text: #f2f0ea;        /* 本文 */
   --color-text-soft: #d6d3cb;   /* 少し控えめな本文 */
   --color-text-sub: #b5b2aa;    /* 補足 */
   --color-text-faint: #9e9b93;  /* さらに控えめな文字（地の上で 4.5:1 以上） */
-  --color-line: #3d3c39;        /* 細い区切り線 */
-  --color-line-strong: #4a4945; /* 枠 */
-  --color-outline: #5a5954;     /* 押せる枠（線だけのボタンなど） */
+  --color-line: #3a3a3a;        /* 細い区切り線 */
+  --color-line-strong: #484848; /* 枠 */
+  --color-outline: #5a5a5a;     /* 押せる枠（線だけのボタンなど） */
   --color-primary: #f2f0ea;     /* 主な操作ボタン（明るい地に暗い文字） */
   --color-primary-hover: #ffffff;
-  --color-on-primary: #262624;
+  --color-on-primary: #222222;
   --color-accent: #5eeeb0;      /* 緑（キャラクターの目・進んだこと・オンの印） */
   --color-accent-soft: rgba(94, 238, 176, 0.15);
   --color-danger: #ff9a8f;      /* 赤（注意・未確認・取り消し） */
@@ -24,7 +24,8 @@
   --color-success: #5eeeb0;
   --color-eye: #5eeeb0;
   --color-focus: #5eeeb0;       /* フォーカスの輪郭（濃い地でも見える色） */
-  --color-float: rgba(52, 52, 49, 0.82);          /* 本文の上に浮かせる面（下のタブ）。地より少し明るい */
+  --color-float: rgba(56, 56, 56, 0.82);          /* 本文の上に浮かせる面（下のタブ）。地より少し明るい */
+  --color-float-glass: rgba(56, 56, 56, 0.28);    /* ぼかしが使えるときの浮かせる面。後ろが透けて見える */
   --color-float-line: rgba(255, 255, 255, 0.1);    /* 浮かせる面の薄い縁 */
   --color-float-on: rgba(255, 255, 255, 0.11);     /* 浮かせる面の中で、選ばれている項目の面 */
 

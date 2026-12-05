@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { AgentSummary } from '../api/agent'
-import { sideView, todoCards, turnCard, turnCounts } from './agentCards'
+import { sideView, todoCards, todoCount, turnCard, turnCounts } from './agentCards'
 
 const empty: AgentSummary = { notices: [], your_turn: [], negotiating: [], trading: [], searching: [] }
 const turn = (kind: string, side: 'buy' | 'sell', extra = {}) => ({ kind, side, title: 't', image_url: null, price: null, deadline: null, ...extra })
@@ -88,7 +88,8 @@ describe('側ごとの振り分け', () => {
   }
   it('探す側: やることは buy の your_turn、行は buy の残り', () => {
     const v = sideView(summary, 'buy')
-    expect(v.todos.map((c) => c.turnKind)).toEqual(['purchase', 'rate'])
+    // 金額がまとまった候補（purchase）は、探しものごとの1枚（matched）になる
+    expect(v.todos.map((c) => c.turnKind)).toEqual(['matched', 'rate'])
     expect(v.rows.map((c) => c.key)).toEqual(['intent:10', 'intent:12'])
     expect([...v.todos, ...v.rows].every((c) => c.side === 'buy')).toBe(true)
   })
@@ -124,6 +125,47 @@ describe('側ごとの振り分け', () => {
   it('何もなければ、どちらも空', () => {
     expect(sideView(empty, 'buy')).toEqual({ todos: [], rows: [] })
     expect(sideView(empty, 'sell')).toEqual({ todos: [], rows: [] })
+  })
+})
+
+describe('複数の候補（1つの探しものに、金額がまとまった商品が3件まで）', () => {
+  const purchase = (negotiation_id: number, intent_id: number, price: number) => turn('purchase', 'buy', { title: `探しもの${intent_id}`, negotiation_id, intent_id, price, deadline: '2026-12-08T00:40:00Z' })
+  const a: AgentSummary = {
+    ...empty,
+    your_turn: [purchase(5, 9, 18000), purchase(6, 9, 17000), purchase(8, 11, 3000), turn('receive', 'buy', { order_id: 12, intent_id: 10 }), purchase(7, 9, 16500), turn('ship', 'sell', { order_id: 13, item_id: 1 })],
+    negotiating: [
+      // 探しもの 11 には、相談中の候補もある（やることに出ているので、行には出さない）
+      { side: 'buy', title: '探しもの11', image_url: null, round: 1, max_rounds: 4, negotiation_id: 20, intent_id: 11, negotiating_count: 2, matched_count: 1 },
+      { side: 'sell', title: '売る商品', image_url: null, round: 2, max_rounds: 4, negotiation_id: null, item_id: 30, agreed: true, negotiating_count: 2, matched_count: 1 },
+      { side: 'sell', title: '相談だけ', image_url: null, round: 2, max_rounds: 4, negotiation_id: null, item_id: 31, agreed: false, negotiating_count: 3, matched_count: 0 },
+    ],
+  }
+  it('探す側: 同じ探しものの候補は1枚にまとめ、件数を持つ。いちばん上に並び、押すと探しものの候補の一覧を開く', () => {
+    const v = sideView(a, 'buy')
+    expect(v.todos.map((c) => [c.status, c.key, c.matchedCount, c.link])).toEqual([
+      ['matched', 'intent:9', 3, '/intents/9'],
+      ['matched', 'intent:11', 1, '/intents/11'],
+      ['receive', 'intent:10', 0, '/orders/12'],
+    ])
+    // まとめた1枚には、1件ごとの金額・期限を出さない
+    expect(v.todos[0]).toMatchObject({ title: '探しもの9', price: null, deadline: null, turnKind: 'matched' })
+    expect(v.rows).toEqual([])
+  })
+  it('探しものの ID がない購入手続きは、まとめずに交渉を開く', () => {
+    const cards = todoCards({ your_turn: [turn('purchase', 'buy', { negotiation_id: 5 }), turn('purchase', 'buy', { negotiation_id: 6 })] })
+    expect(cards.map((c) => [c.status, c.link])).toEqual([['purchase', '/negotiations/5'], ['purchase', '/negotiations/6']])
+  })
+  it('バッジ・やることリストの数は、まとめたあとの枚数', () => {
+    expect(turnCounts(a)).toEqual({ buy: 3, sell: 1 })
+    expect(todoCount(a)).toBe(4)
+    expect(todoCount(null)).toBe(0)
+  })
+  it('売る側: 1つの出品につき1行。人数を持ち、出品の詳細を開く（交渉の画面は開かない）', () => {
+    const rows = sideView(a, 'sell').rows
+    expect(rows.map((c) => [c.key, c.status, c.matchedCount, c.negotiatingCount, c.link])).toEqual([
+      ['item:30', 'waitingPurchase', 1, 2, '/items/30'],
+      ['item:31', 'negotiating', 0, 3, '/items/31'],
+    ])
   })
 })
 

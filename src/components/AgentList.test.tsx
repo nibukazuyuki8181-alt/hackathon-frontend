@@ -41,6 +41,31 @@ describe('やることのカードの表示', () => {
   })
 })
 
+describe('複数の候補の表示', () => {
+  it('探す側: 探しものの名前と「◯件 見つかりました」「見る」。金額は出さず、候補の一覧へ', () => {
+    const purchase = (negotiation_id: number, price: number) => ({ kind: 'purchase', side: 'buy' as const, title: 'ダウンジャケット', image_url: 'https://x/p.jpg', price, deadline: '2026-12-07T00:40:00Z', negotiation_id, intent_id: 9 })
+    const todos = sideView({ ...empty, your_turn: [purchase(5, 18000), purchase(6, 17000)] }, 'buy').todos
+    expect(todos).toHaveLength(1)
+    const out = html(<TodoCard card={todos[0]} />)
+    expect(out).toContain('ダウンジャケット')
+    expect(out).toContain('2件 見つかりました')
+    expect(out).toContain('見る')
+    expect(out).toContain('href="/intents/9"')
+    expect(out).not.toContain('¥')
+  })
+  it('売る側: 名前の下に人数だけ（金額は出さない）。出品の詳細へ', () => {
+    const row = (negotiating_count: number, matched_count: number) =>
+      html(<StatusRow card={sideView({ ...empty, negotiating: [{ side: 'sell', title: 'スニーカー', image_url: null, round: 2, max_rounds: 4, negotiation_id: null, item_id: 21, agreed: matched_count > 0, negotiating_count, matched_count }] }, 'sell').rows[0]} />)
+    expect(row(2, 0)).toContain('2人と金額を相談中')
+    expect(row(0, 1)).toContain('1人と金額がまとまっています')
+    const both = row(2, 1)
+    expect(both).toContain('1人と金額がまとまっています・2人と金額を相談中')
+    expect(both).toContain('href="/items/21"')
+    expect(both).not.toContain('negotiations')
+    expect(both).not.toContain('¥')
+  })
+})
+
 describe('一覧の行の表示', () => {
   const rowOf = (side: 'buy' | 'sell', a: Partial<AgentSummary>) => html(<StatusRow card={sideView({ ...empty, ...a }, side).rows[0]} />)
   it('探す側: 名前と状態の一言だけ（写真なし）', () => {

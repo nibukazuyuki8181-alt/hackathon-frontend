@@ -23,7 +23,10 @@ const t = texts.itemDetail
 const statusKey = (item: OwnItem): keyof typeof t.status =>
   item.status === 'sold' ? 'sold' : item.status === 'negotiating' ? 'negotiating' : item.min_price === null ? 'needPrice' : item.accept_offers ? 'active' : 'paused'
 
-/** 出品した商品の詳細（本人だけが見られる）。金額・交渉の進め方・打診を受けるかを変えられる */
+/**
+ * 出品した商品の詳細（本人だけが見られる）。金額・交渉の進め方・打診を受けるかを変えられる（金額の相談中でも変えられる）。
+ * 進行中の相談は、人数だけを出す（それぞれの金額は、売れるまで出品者には見せない。交渉の画面への入口も置かない）。
+ */
 export function ItemDetailPage() {
   const { id } = useParams()
   const navigate = useNavigate()
@@ -56,7 +59,15 @@ export function ItemDetailPage() {
       </div>
     )
 
-  const locked = item.status !== 'active'
+  // 売れた商品だけ変えられない。金額の相談中でも変えられる（内容を変える・止めると、進行中の相談は取り消される）
+  const locked = item.status === 'sold'
+  const negotiating = item.negotiating_count ?? 0
+  const matched = item.matched_count ?? 0
+  // 人数の文（金額は出さない）。人数が返らない古いサーバーでは、状態の文だけ
+  const people = item.status === 'sold' ? [] : [matched > 0 ? t.people.matched(matched) : '', negotiating > 0 ? t.people.negotiating(negotiating) : ''].filter(Boolean)
+  const ongoing = item.status === 'negotiating' || people.length > 0
+  /** 進行中の相談があるときは、取り消されることを確かめてから進める */
+  const sure = async (message: string, ok: string = t.changeOk) => !ongoing || (await confirm(message, { ok }))
   const needPrice = item.min_price === null && item.status === 'active'
   const missing = item.attributes.filter((a) => !a.value)
   // お願いに答えるには、どの写真を撮ればよいか
@@ -79,6 +90,8 @@ export function ItemDetailPage() {
   const savePrice = async () => {
     const price = parsePrice(priceEdit ?? '')
     if (!isValidPrice(price)) return
+    // 上げると、新しい金額に届かずにまとまっていた相談だけ取り消される（下げたときは何も取り消されない）
+    if (matched > 0 && item.min_price !== null && price > item.min_price && !(await sure(t.raiseConfirm))) return
     if (await save({ min_price: price }, { min_price: price })) setPriceEdit(null)
   }
   const saveAttrs = async () => {
@@ -88,12 +101,20 @@ export function ItemDetailPage() {
       if (v === undefined || v === (a.value ?? '')) return a
       return v.trim() ? { key: a.key, value: v, verification_status: 'user_confirmed', source: 'user' } : { key: a.key, value: null, verification_status: 'unknown', source: null }
     })
+    if (attributes.every((a, i) => a === item.attributes[i])) return setAttrEdit(null)
+    if (!(await sure(t.changeConfirm))) return
     if (await save({ attributes }, { attributes })) setAttrEdit(null)
   }
   const saveDescription = async () => {
     if (descEdit === null) return
     const description = descEdit.trim()
-    if (description === item.description || (await save({ description }, { description }))) setDescEdit(null)
+    if (description === item.description) return setDescEdit(null)
+    if (!(await sure(t.changeConfirm))) return
+    if (await save({ description }, { description })) setDescEdit(null)
+  }
+  const setAcceptOffers = async (v: boolean) => {
+    if (!v && !(await sure(t.stopConfirm, t.stopOk))) return
+    await save({ accept_offers: v }, { accept_offers: v })
   }
   const remove = async () => {
     if (!(await confirm(t.deleteConfirm, { ok: t.deleteOk }))) return
@@ -135,8 +156,19 @@ export function ItemDetailPage() {
         />
         <h2 style={{ margin: '16px 0 10px', fontSize: 20, fontWeight: 700, lineHeight: 1.5 }}>{item.name}</h2>
         <AgentLine>{t.status[statusKey(item)]}</AgentLine>
+        {people.length > 0 && (
+          <div className={ui.cardOutline} style={{ marginTop: 14, gap: 4 }}>
+            {people.map((line) => (
+              <strong key={line} style={{ fontSize: 15 }}>
+                {line}
+              </strong>
+            ))}
+            <span className={ui.fieldHint}>{t.people.note}</span>
+          </div>
+        )}
       </section>
-      {!!item.conversation_id && <Row label={texts.messages.open} to={`/messages/${item.conversation_id}`} />}
+      {/* 金額がまとまった相手が2人以上いる間は、どの相手あてか分からないので出さない */}
+      {!!item.conversation_id && matched <= 1 && <Row label={texts.messages.open} to={`/messages/${item.conversation_id}`} />}
 
       {needPrice && (
         <section className={ui.section} style={{ paddingTop: 0 }}>
@@ -182,8 +214,6 @@ export function ItemDetailPage() {
       )}
 
       <section className={ui.section} style={{ gap: 0, paddingTop: 0 }}>
-        {locked && item.status === 'negotiating' && <p className={ui.note}>{t.negotiatingLocked}</p>}
-
         <div style={{ padding: '14px 0', borderBottom: '1px solid var(--color-line)' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
             <div>
@@ -234,7 +264,7 @@ export function ItemDetailPage() {
         {item.status !== 'sold' && (
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, padding: '7px 0', borderBottom: '1px solid var(--color-line)' }}>
             <span style={{ fontSize: 14 }}>{t.acceptOffers}</span>
-            <Switch label={t.acceptOffers} checked={item.accept_offers} disabled={busy} onChange={(v) => void save({ accept_offers: v }, { accept_offers: v })} />
+            <Switch label={t.acceptOffers} checked={item.accept_offers} disabled={busy} onChange={(v) => void setAcceptOffers(v)} />
           </div>
         )}
 

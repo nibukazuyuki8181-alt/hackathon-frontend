@@ -51,7 +51,7 @@
   display: none;
 }
 
-/* カプセル。ぼかしが使えない環境でも読めるよう、地の色はほとんど透かさない */
+/* カプセル。ぼかしが使えない環境では、読めるように地の色をほとんど透かさない */
 .pill {
   flex: 1;
   min-width: 0;
@@ -69,6 +69,15 @@
   backdrop-filter: blur(20px) saturate(1.4);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
   pointer-events: auto;
+}
+
+/* ぼかしが使える環境では、地を大きく透かして、後ろの文字がぼやけて見えるようにする */
+@supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+  .pill {
+    background: var(--color-float-glass);
+    -webkit-backdrop-filter: blur(5px) saturate(1.4);
+    backdrop-filter: blur(5px) saturate(1.4);
+  }
 }
 
 /* 押せる範囲は、項目ごとにカプセルの中の高さいっぱい（52px）・横は等分 */

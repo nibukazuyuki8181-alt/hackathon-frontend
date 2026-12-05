@@ -125,9 +125,12 @@ function Thread({ cid }: { cid: number }) {
         back
         backTo={roleTab(c.role)}
         right={
-          <Link to={`/negotiations/${c.negotiation_id}`} className={styles.detail}>
-            {t.detail}
-          </Link>
+          // 出品者は、売れるまで交渉の中身（金額）を見られないので、入口を出さない
+          (c.role === 'buyer' || c.stage === 'ordered') && (
+            <Link to={`/negotiations/${c.negotiation_id}`} className={styles.detail}>
+              {t.detail}
+            </Link>
+          )
         }
       />
       {pollError && <InlineNotice message={pollError} />}

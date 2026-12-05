@@ -1,0 +1,81 @@
+/* 探しものに並んだ候補（金額がまとまった商品）。写真・商品名・金額・期限 */
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.card:hover {
+  border-color: var(--color-line-strong);
+  color: var(--color-text);
+}
+
+.pic {
+  flex: none;
+  width: 72px;
+  height: 72px;
+  border-radius: 10px;
+  background: var(--color-thumb);
+  object-fit: cover;
+}
+
+.text {
+  flex: 1;
+  min-width: 0;
+}
+
+.name {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: var(--fs-md);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+.price {
+  display: block;
+  margin-top: 2px;
+  font-size: 18px;
+  font-weight: var(--fw-bold);
+  line-height: 1.4;
+}
+
+.until {
+  display: block;
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+  color: var(--color-text-sub);
+}
+
+.chevron {
+  flex: none;
+  display: flex;
+  color: var(--color-text-faint);
+}
+
+/* 相談中の候補（商品はまだ見せない）の件数 */
+.more {
+  margin: 12px 0 0;
+  font-size: var(--fs-sm);
+  line-height: 1.6;
+  color: var(--color-text-sub);
+}
