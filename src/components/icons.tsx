@@ -23,7 +23,7 @@ const solid = (size: number) => ({
 })
 
 /** bot のタブ（キャラクターの顔を塗りにした形: アンテナ・顔・2つの目） */
-export const BotTabIcon = ({ size = 26 }: Props) => (
+export const BotTabIcon = ({ size = 22 }: Props) => (
   <svg {...solid(size)}>
     <circle cx="12" cy="2.2" r="1.7" />
     <rect x="11.2" y="2.8" width="1.6" height="2.8" />
@@ -35,17 +35,17 @@ export const BotTabIcon = ({ size = 26 }: Props) => (
 )
 
 /** 探すのタブ（虫めがね） */
-export const SearchTabIcon = ({ size = 26 }: Props) => (
+export const SearchTabIcon = ({ size = 22 }: Props) => (
   <svg {...solid(size)}>
     <path
       fillRule="evenodd"
-      d="M10.5 2a8.5 8.5 0 0 1 6.9 13.5l4.1 4.1a1.6 1.6 0 0 1-2.3 2.3l-4.1-4.1A8.5 8.5 0 1 1 10.5 2zm0 3.2a5.3 5.3 0 1 0 0 10.6 5.3 5.3 0 0 0 0-10.6z"
+      d="M10.5 2a8.5 8.5 0 0 1 6.9 13.5l4.3 4.3a1.2 1.2 0 0 1-1.7 1.7l-4.3-4.3A8.5 8.5 0 1 1 10.5 2zm0 2.3a6.2 6.2 0 1 0 0 12.4 6.2 6.2 0 0 0 0-12.4z"
     />
   </svg>
 )
 
 /** 売るのタブ（値札） */
-export const TagTabIcon = ({ size = 26 }: Props) => (
+export const TagTabIcon = ({ size = 22 }: Props) => (
   <svg {...solid(size)}>
     <path
       fillRule="evenodd"
@@ -55,7 +55,7 @@ export const TagTabIcon = ({ size = 26 }: Props) => (
 )
 
 /** マイページのタブ（人） */
-export const PersonTabIcon = ({ size = 26 }: Props) => (
+export const PersonTabIcon = ({ size = 22 }: Props) => (
   <svg {...solid(size)}>
     <circle cx="12" cy="7.2" r="4.7" />
     <path d="M12 13.6c-4.6 0-8.2 2.5-9.1 6.3a1.7 1.7 0 0 0 1.7 2.1h14.8a1.7 1.7 0 0 0 1.7-2.1c-.9-3.8-4.5-6.3-9.1-6.3z" />
