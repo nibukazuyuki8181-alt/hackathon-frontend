@@ -665,7 +665,7 @@ export const en: Widen<typeof ja> = {
     photoNothing: 'Photo added. Nothing new was found',
     photoNotAnalyzed: 'Photo added. You can try reading it again later',
     photoConflict: (label: string, photo: string, current: string) => `The photo reads "${photo}", but the current ${label} is "${current}". Please choose the correct one`,
-    photoNegotiating: "Photos can't be added during a negotiation. Please add them after it ends",
+    photoNegotiating: "Photos can't be added while a settled price is waiting for the buyer to check out",
     photoTooMany: 'Up to 20 photos',
     photoUnavailable: "Photos can no longer be added to this listing",
     requestLater: 'Not now',

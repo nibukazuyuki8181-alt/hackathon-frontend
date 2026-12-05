@@ -674,7 +674,7 @@ export const ja = {
     photoNothing: '写真を足しました。新しく分かったことはありませんでした',
     photoNotAnalyzed: '写真を足しました。読み取りは、あとでもう一度試せます',
     photoConflict: (label: string, photo: string, current: string) => `写真では「${photo}」と読めましたが、いまの${label}は「${current}」です。合っているほうを選んでください`,
-    photoNegotiating: '金額の相談中は、写真を足せません。相談が終わってから足してください',
+    photoNegotiating: '金額がまとまって購入者の手続きを待っている間は、写真を足せません',
     photoTooMany: '写真は20枚までです',
     photoUnavailable: 'この出品には、もう写真を足せません',
     requestLater: '今はしない',

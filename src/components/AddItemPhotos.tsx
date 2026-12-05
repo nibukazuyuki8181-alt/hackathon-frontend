@@ -34,7 +34,6 @@ export function AddItemPhotos({ item, kind, onKind, onClose, onUpdated }: { item
   }, [])
 
   const busy = phase !== 'idle'
-  const negotiating = item.status === 'negotiating'
 
   const add = async (files: File[]) => {
     if (!kind || files.length === 0) return
@@ -103,8 +102,6 @@ export function AddItemPhotos({ item, kind, onKind, onClose, onUpdated }: { item
           </div>
           {busy ? (
             <Thinking>{phase === 'uploading' ? t.uploading : t.reading}</Thinking>
-          ) : negotiating ? (
-            <p className={ui.note}>{t.photoNegotiating}</p>
           ) : (
             <label className={ui.buttonCard} style={{ position: 'relative', cursor: 'pointer' }}>
               {t.pickPhoto}
