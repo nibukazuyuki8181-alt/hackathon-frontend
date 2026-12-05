@@ -43,6 +43,23 @@
   text-align: left;
 }
 
+/* タイトル（とその左のアイコン）をまとめて1つのリンクにする。押せる範囲は 44px 以上 */
+.headerLink {
+  flex: 1;
+  min-width: 0;
+  min-height: var(--tap-min);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-radius: var(--radius);
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.headerLink:hover {
+  color: var(--color-primary-hover);
+}
+
 .headerSide {
   flex: none;
   min-width: 44px;

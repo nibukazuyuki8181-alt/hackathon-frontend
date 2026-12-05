@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router'
 import { ApiError, errorMessage } from '../api/client'
 import { getConversation, listMessages, sendMessage, suggestReplies, type ChatMessage } from '../api/conversations'
 import { AgentLoading } from '../components/agent/Agent'
+import { Avatar } from '../components/Avatar'
 import { Composer, Thinking } from '../components/Chat'
 import chat from '../components/chat.module.css'
 import { CloseIcon } from '../components/icons'
@@ -12,6 +13,7 @@ import ui from '../components/ui.module.css'
 import { roleTab } from '../lib/agentLinks'
 import { mergeMessages, nextCursor } from '../lib/chatMessages'
 import { chatTime } from '../lib/format'
+import { partnerOf, partnerPath } from '../lib/partner'
 import { assistReducer, initialAssist, MESSAGE_MAX } from '../lib/replyAssist'
 import { usePolling } from '../lib/usePolling'
 import { useResource } from '../lib/useResource'
@@ -112,12 +114,14 @@ function Thread({ cid }: { cid: number }) {
       </div>
     )
 
+  const partner = partnerOf(c, t.partnerFallback)
   return (
     <div className={ui.page}>
       <AppHeader
-        title={c.item.name}
-        sub={t.stage[c.stage] ?? ''}
+        title={t.partnerName(partner.name)}
+        sub={[c.item.name, t.stage[c.stage] ?? ''].filter(Boolean).join(texts.common.sep)}
         align="start"
+        titleLink={{ to: partnerPath(c.id), label: t.toProfile(partner.name), before: <Avatar url={partner.avatarUrl} size={36} name={partner.name} /> }}
         back
         backTo={roleTab(c.role)}
         right={

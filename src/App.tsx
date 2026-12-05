@@ -17,6 +17,7 @@ import { LoginPage } from './pages/LoginPage'
 import { MyPage } from './pages/MyPage'
 import { NegotiationPage } from './pages/NegotiationPage'
 import { OrdersPage } from './pages/OrdersPage'
+import { PartnerProfilePage } from './pages/PartnerProfilePage'
 import { NotificationsPage } from './pages/NotificationsPage'
 import { NotFound } from './pages/Placeholder'
 import { ProfileEditPage } from './pages/ProfileEditPage'
@@ -106,6 +107,7 @@ function Screens() {
         <Route path="orders/:id" element={<TradePage />} />
         <Route path="orders/:id/done" element={<PurchaseDonePage />} />
         <Route path="messages/:id" element={<ChatPage />} />
+        <Route path="messages/:id/partner" element={<PartnerProfilePage />} />
 
         <Route path="mypage/ratings" element={<RatingsPage />} />
         <Route path="mypage/profile" element={<ProfileEditPage />} />

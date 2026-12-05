@@ -1,0 +1,54 @@
+.head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 20px var(--gutter) 0;
+}
+
+.headText {
+  min-width: 0;
+}
+
+.name {
+  margin: 0;
+  font-size: 22px;
+  font-weight: var(--fw-bold);
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.rating {
+  margin: 6px 0 0;
+  font-size: var(--fs-base);
+}
+
+.bio {
+  margin: 20px var(--gutter) 0;
+  font-size: var(--fs-md);
+  line-height: 1.7;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.ratings {
+  display: flex;
+  flex-direction: column;
+  padding: 28px var(--gutter) 0;
+}
+
+.h2 {
+  margin: 0 0 4px;
+  font-size: var(--fs-md);
+  font-weight: var(--fw-bold);
+  line-height: 1.5;
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+}
+
+.report {
+  display: flex;
+  padding: 20px var(--gutter) 32px;
+}
