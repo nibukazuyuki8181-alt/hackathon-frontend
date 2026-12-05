@@ -66,6 +66,8 @@ export type NegotiationReview = {
   images: { kind: string; url: string }[]
   shipping_method: string
   shipping_payer: string
+  /** 商品の説明（サーバーが返すときだけ） */
+  description?: string
 }
 
 export type Order = {

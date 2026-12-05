@@ -61,7 +61,7 @@ export function SayActions({ children }: { children: ReactNode }) {
 }
 
 /**
- * 画面の下に止める入力欄。onSend が false を返したとき（送れなかったとき）は、書いた文を残す。
+ * 画面の下に止める入力欄（inline なら、ページの途中に置く）。onSend が false を返したとき（送れなかったとき）は、書いた文を残す。
  * left には、写真を足すボタンなどを置ける。
  */
 export function Composer({
@@ -75,6 +75,7 @@ export function Composer({
   maxLength = 1000,
   autoFocus,
   initialText = '',
+  inline,
 }: {
   placeholder: string
   label: string
@@ -87,6 +88,8 @@ export function Composer({
   autoFocus?: boolean
   /** 初めから入れておく文（送れなかった文を戻すとき） */
   initialText?: string
+  /** ページの途中に置く（画面の下に止めない） */
+  inline?: boolean
 }) {
   const [text, setText] = useState(initialText)
   const [sending, setSending] = useState(false)
@@ -101,7 +104,7 @@ export function Composer({
     }
   }
   return (
-    <form className={styles.composer} onSubmit={(e) => void submit(e)}>
+    <form className={inline ? `${styles.composer} ${styles.composerInline}` : styles.composer} onSubmit={(e) => void submit(e)}>
       {above}
       <div className={styles.composerBox} data-left={!!left}>
         {left}

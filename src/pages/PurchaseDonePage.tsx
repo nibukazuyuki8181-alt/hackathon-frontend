@@ -32,7 +32,10 @@ export function PurchaseDonePage() {
       </p>
       <div className={ui.card} style={{ marginTop: 32, width: '100%', fontSize: 14, lineHeight: 1.8, color: 'var(--color-text-soft)' }}>{t.next}</div>
       <div style={{ marginTop: 'auto', width: '100%', padding: '32px 0 36px', display: 'flex', flexDirection: 'column', gap: 10 }}>
-        <Link to="/wants" replace className={ui.button}>
+        <Link to={`/orders/${id}`} replace className={ui.button}>
+          {t.toTrade}
+        </Link>
+        <Link to="/wants" replace className={ui.buttonOutline}>
           {t.toTab}
         </Link>
         {trade && trade.conversation_id > 0 && (

@@ -6,6 +6,7 @@ import { getTrade, receiveOrder, requestCancel, respondCancel, type CancelReason
 import { AgentLoading } from '../components/agent/Agent'
 import { ReportProblem } from '../components/ReportProblem'
 import { PartnerBio, RatingForm, RatingSummary, Stars } from '../components/Stars'
+import { InlineThread } from '../components/Thread'
 import { AppHeader, BottomAction, ErrorState, InlineNotice, Row, Thumb, TradeProgress } from '../components/ui'
 import { useConfirm } from '../components/useConfirm'
 import ui from '../components/ui.module.css'
@@ -103,6 +104,8 @@ export function TradePage() {
     ...(trade.payout_status ? ([[t.payoutLabel, t.payout[trade.payout_status] ?? '']] as [string, ReactNode][]) : []),
     [t.shippingMethod, texts.shipping.methods[trade.shipping_method] ?? ''],
     [t.shippingPayer, texts.shipping.payers[trade.shipping_payer] ?? ''],
+    // 購入者には、購入のときに伝えたお届け先も出す（出品者には、上の「送り先」に出る）
+    ...(!seller && a ? ([[t.deliverTo, <span key="address" style={{ whiteSpace: 'pre-line' }}>{addressText}</span>]] as [string, ReactNode][]) : []),
     ...(!seller ? ([[t.payment, [tr(trade.payment_label), trade.payment_status ? t.paymentStatus[trade.payment_status] : ''].filter(Boolean).join(texts.common.sep)]] as [string, ReactNode][]) : []),
     [t.orderedAt, dateTime(trade.ordered_at)],
   ]
@@ -241,6 +244,9 @@ export function TradePage() {
         ))}
       </section>
 
+      {/* 相手とのメッセージ（最新の数件と入力欄）。全体は、メッセージの画面で見る */}
+      {trade.conversation_id > 0 && <InlineThread key={trade.conversation_id} cid={trade.conversation_id} title={t.messagesWith(trade.role)} />}
+
       <Row
         label={
           <>
@@ -252,7 +258,6 @@ export function TradePage() {
         value={<RatingSummary avg={trade.partner.rating_avg} count={trade.partner.rating_count} />}
       />
       <PartnerBio bio={trade.partner.bio} />
-      {trade.conversation_id > 0 && <Row label={t.messageTo(trade.role)} to={`/messages/${trade.conversation_id}`} />}
       <details className={ui.details} style={{ margin: '0 var(--gutter)', borderBottom: '1px solid var(--color-line)' }}>
         <summary style={{ color: 'var(--color-text)', minHeight: 52, fontSize: 15 }}>{t.info}</summary>
         <dl style={{ margin: '0 0 12px' }}>

@@ -13,22 +13,31 @@ function Pic({ url, className }: { url: string | null; className: string }) {
   return url ? <img className={className} src={url} alt="" /> : <span className={className} aria-hidden="true" />
 }
 
-/** やることのカードの1行の説明（金額や期限）。例: 「¥18,000 でまとまりました・12月8日 0:40 まで」 */
+/** 金額だけを大きく出す状態（どの状態かは、右のボタンで分かる。「で売れました」「でまとまりました」は付けない） */
+const PRICE_ONLY = new Set(['purchase', 'ship'])
+
+/** やることのカードの、名前の下の一言（金額を大きく出すときは、なし）。例: 「2件 見つかりました」「発送されました」 */
 function todoText(c: AgentCard): string {
   // 金額がまとまった商品がある探しもの: 件数だけ（金額と期限は、開いた先の候補ごとに出す）
   if (c.status === 'matched') return t.found(c.matchedCount)
-  const what = t.todo[c.status]?.(c.price != null ? yen(c.price) : '') ?? t.todoOther
-  return [what, c.deadline ? t.deadline(dateTime(c.deadline)) : ''].filter(Boolean).join(texts.common.sep)
+  if (c.price != null && PRICE_ONLY.has(c.status)) return ''
+  return t.todo[c.status]?.('') ?? t.todoOther
 }
 
-/** 「やること」の1枚。名前、1行の説明、右にボタン。カード全体が、その手続きの画面へのリンク */
+/**
+ * 「やること」の1枚。左に写真（売る側だけ）、中に 商品名（2行まで）／金額／期限 の段、右にボタン。
+ * カード全体が、その手続きの画面へのリンク。
+ */
 export function TodoCard({ card }: { card: AgentCard }) {
+  const what = todoText(card)
   return (
     <Link to={card.link} className={styles.todo}>
       {card.side === 'sell' && <Pic url={card.imageUrl} className={styles.todoPic} />}
       <span className={styles.todoText}>
         <span className={styles.todoName}>{card.title}</span>
-        <span className={styles.todoSub}>{todoText(card)}</span>
+        {!what && card.price != null && <span className={styles.todoPrice}>{yen(card.price)}</span>}
+        {what && <span className={styles.todoSub}>{what}</span>}
+        {card.deadline && <span className={styles.todoSub}>{t.due(dateTime(card.deadline))}</span>}
       </span>
       <span className={styles.todoGo}>{t.turn[card.turnKind ?? ''] ?? t.turnOther}</span>
     </Link>
