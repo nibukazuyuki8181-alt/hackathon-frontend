@@ -761,8 +761,6 @@ export const ja = {
     logout: 'ログアウト',
     logoutConfirm: 'ログアウトしますか？',
     demoBadge: 'デモ用',
-    bioAdd: 'ひとことを追加',
-    bioEdit: 'ひとことを変える',
   },
 
   gallery: {
