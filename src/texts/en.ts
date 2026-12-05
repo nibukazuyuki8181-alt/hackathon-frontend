@@ -128,6 +128,16 @@ export const en: Widen<typeof ja> = {
     },
     want: 'Look for something',
     sell: 'Sell an item',
+    ask: 'Ask how it works',
+  },
+
+  ask: {
+    title: 'Ask how it works',
+    intro: 'Ask me anything about how to use this app.',
+    examples: ['How do I sell?', 'How much is the fee?', 'When do I pay?', 'How do I cancel?'],
+    composer: 'Ask about how the app works',
+    composerLabel: 'Question',
+    thinking: 'Looking it up…',
   },
 
   agent: {

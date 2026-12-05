@@ -2,7 +2,7 @@ import { useCallback, useRef, useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { AgentCircle } from '../components/agent/Agent'
 import { Thinking } from '../components/Chat'
-import { CameraIcon, MicIcon, ScanIcon, SearchIcon, SendIcon, StopIcon } from '../components/icons'
+import { CameraIcon, HelpIcon, MicIcon, ScanIcon, SearchIcon, SendIcon, StopIcon } from '../components/icons'
 import { Logo } from '../components/Logo'
 import { TopBar } from '../components/TopIcons'
 import ui from '../components/ui.module.css'
@@ -16,7 +16,7 @@ const t = texts.home
 const MAX_LENGTH = 1000
 
 /**
- * ホーム。対話の入口だけ: 入力欄（文章を書いて送ると探しもの、写真を選ぶと出品）と、2つの入口。
+ * ホーム。対話の入口だけ: 入力欄（文章を書いて送ると探しもの、写真を選ぶと出品）と、3つの入口（探しもの・出品・使い方を聞く）。
  * 確認することは、右上の「やることリスト」とエージェントタブで見る。
  */
 export function HomePage() {
@@ -146,6 +146,10 @@ export function HomePage() {
           <Link to="/sell/new" className={styles.shortcut}>
             <ScanIcon />
             {t.sell}
+          </Link>
+          <Link to="/ask" className={styles.shortcut}>
+            <HelpIcon />
+            {t.ask}
           </Link>
         </div>
       </section>

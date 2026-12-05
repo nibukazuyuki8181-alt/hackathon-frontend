@@ -13,6 +13,9 @@ const tabs = [
   { to: '/mypage', label: texts.tabs.mypage, icon: PersonIcon },
 ] as const
 
+/** タブの先頭の画面ではないが、そのタブが選ばれた状態にする画面（使い方を聞く対話は「チャット」の中） */
+const UNDER: Record<string, string> = { '/ask': '/' }
+
 /** エージェントの状況を数秒ごとに読み直す画面（右上の数と、やることリスト・お知らせに使う） */
 const LIVE = ['/', '/agent', '/mypage', '/todos', '/notifications']
 
@@ -40,6 +43,7 @@ export function AppShell() {
 }
 
 function Nav() {
+  const { pathname } = useLocation()
   const turns = useAgent().data?.your_turn.length ?? 0
   return (
     <nav className={styles.nav} aria-label={texts.common.mainMenu}>
@@ -47,7 +51,7 @@ function Nav() {
         <Logo height={24} />
       </div>
       {tabs.map(({ to, label, icon: Icon }) => (
-        <NavLink key={to} to={to} end className={styles.navLink}>
+        <NavLink key={to} to={to} end className={styles.navLink} data-current={UNDER[pathname] === to || undefined}>
           <span className={styles.icon}>
             <Icon />
             {to === '/agent' && turns > 0 && <span className={styles.badge}>{turns}</span>}

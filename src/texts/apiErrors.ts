@@ -31,6 +31,7 @@ export const apiErrorsEn: Record<string, string> = {
   invalid_lang: 'Please choose Japanese or English.',
   invalid_payment: 'Please check the payment method.',
   invalid_personal: 'Please check your personal information.',
+  invalid_question: 'Please ask your question within 300 characters.',
   invalid_rating: 'Please choose 1 to 5 stars and keep the note within 200 characters.',
   invalid_reason: 'Please choose a reason (the note can be up to 500 characters).',
   invalid_redo: 'Please check the instructions for the new negotiation.',

@@ -8,6 +8,7 @@ import { ErrorState } from './components/ui'
 import ui from './components/ui.module.css'
 import { AddressPage, PaymentPage } from './pages/AddressPaymentPages'
 import { AgentPage } from './pages/AgentPage'
+import { AskPage } from './pages/AskPage'
 import { ChatPage } from './pages/ChatPage'
 import { HomePage } from './pages/HomePage'
 import { HelpPage, HowToPage, LegalPage, PrivacyPage, PublicFrame, RestrictionsPage, SafetyPage, TermsPage } from './pages/InfoPages'
@@ -93,6 +94,7 @@ function Screens() {
 
         <Route path="want/new" element={<WantChatPage />} />
         <Route path="sell/new" element={<SellChatPage />} />
+        <Route path="ask" element={<AskPage />} />
         <Route path="intents/:id" element={<IntentDetailPage />} />
         <Route path="intents/:id/edit" element={<WantEditPage />} />
         <Route path="items/:id" element={<ItemDetailPage />} />

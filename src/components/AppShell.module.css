@@ -57,7 +57,8 @@
 }
 
 .navLink:hover,
-.navLink[aria-current='page'] {
+.navLink[aria-current='page'],
+.navLink[data-current='true'] {
   color: var(--color-primary-hover);
 }
 
@@ -128,7 +129,8 @@
     font-size: var(--fs-md);
   }
 
-  .navLink[aria-current='page'] {
+  .navLink[aria-current='page'],
+  .navLink[data-current='true'] {
     background: var(--color-surface);
   }
 }

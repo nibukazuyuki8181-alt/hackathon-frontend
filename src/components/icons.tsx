@@ -66,6 +66,15 @@ export const ScanIcon = ({ size = 17 }: Props) => (
   </svg>
 )
 
+/** 使い方を聞く（丸の中のはてな） */
+export const HelpIcon = ({ size = 17 }: Props) => (
+  <svg {...base(size)}>
+    <circle cx="12" cy="12" r="8.5" />
+    <path d="M9.6 9.6a2.5 2.5 0 1 1 3.6 2.2c-.8.4-1.2 1-1.2 1.8" />
+    <path d="M12 16.6v.1" />
+  </svg>
+)
+
 /** 送る（上向きの矢印） */
 export const SendIcon = ({ size = 18 }: Props) => (
   <svg {...base(size, 2.2)}>
