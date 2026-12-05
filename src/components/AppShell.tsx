@@ -58,11 +58,15 @@ function Nav() {
       <div className={styles.pill}>
         {tabs.map(({ to, label, icon: Icon, side }) => (
           <NavLink key={to} to={to} end className={styles.navLink} data-current={UNDER[pathname] === to || undefined}>
-            <span className={styles.icon}>
-              <Icon />
-              {side && turns[side] > 0 && <span className={styles.badge}>{turns[side]}</span>}
-            </span>
-            {label}
+            {({ isActive }) => (
+              <>
+                <span className={styles.icon}>
+                  <Icon filled={isActive || UNDER[pathname] === to} />
+                  {side && turns[side] > 0 && <span className={styles.badge}>{turns[side]}</span>}
+                </span>
+                {label}
+              </>
+            )}
           </NavLink>
         ))}
       </div>
