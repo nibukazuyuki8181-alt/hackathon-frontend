@@ -7,13 +7,14 @@ import { AgentLine, AgentLoading } from '../components/agent/Agent'
 import { PhotoGallery } from '../components/PhotoGallery'
 import gallery from '../components/PhotoGallery.module.css'
 import { ShippingFields } from '../components/ShippingFields'
-import { AppHeader, ErrorState, StyleChoice, Switch } from '../components/ui'
+import { AppHeader, ErrorState, Row, StyleChoice, Switch } from '../components/ui'
 import { useConfirm } from '../components/useConfirm'
 import ui from '../components/ui.module.css'
 import { REQUEST_HASH } from '../lib/agentCards'
 import { yen } from '../lib/format'
 import { photoKindFor } from '../lib/itemPhotos'
 import { formatPriceInput, isValidPrice, parsePrice } from '../lib/price'
+import { DESCRIPTION_MAX } from '../lib/sellFlow'
 import { useAction, useResource } from '../lib/useResource'
 import { texts } from '../texts'
 
@@ -32,6 +33,8 @@ export function ItemDetailPage() {
   const [saved, setSaved] = useState(false)
   const [priceEdit, setPriceEdit] = useState<string | null>(null)
   const [attrEdit, setAttrEdit] = useState<Record<string, string> | null>(null)
+  // 商品の説明を直している間は、書きかけの文が入る
+  const [descEdit, setDescEdit] = useState<string | null>(null)
   const [requestLater, setRequestLater] = useState(false)
   // 写真を足す欄。開いている間は、選んでいる写真の種類が入る
   const [photoKind, setPhotoKind] = useState<ImageKind | null>(null)
@@ -87,6 +90,11 @@ export function ItemDetailPage() {
     })
     if (await save({ attributes }, { attributes })) setAttrEdit(null)
   }
+  const saveDescription = async () => {
+    if (descEdit === null) return
+    const description = descEdit.trim()
+    if (description === item.description || (await save({ description }, { description }))) setDescEdit(null)
+  }
   const remove = async () => {
     if (!(await confirm(t.deleteConfirm, { ok: t.deleteOk }))) return
     const ok = await run(() => deleteItem(item.id))
@@ -128,6 +136,7 @@ export function ItemDetailPage() {
         <h2 style={{ margin: '16px 0 10px', fontSize: 20, fontWeight: 700, lineHeight: 1.5 }}>{item.name}</h2>
         <AgentLine>{t.status[statusKey(item)]}</AgentLine>
       </section>
+      {!!item.conversation_id && <Row label={texts.messages.open} to={`/messages/${item.conversation_id}`} />}
 
       {needPrice && (
         <section className={ui.section} style={{ paddingTop: 0 }}>
@@ -228,6 +237,32 @@ export function ItemDetailPage() {
             <Switch label={t.acceptOffers} checked={item.accept_offers} disabled={busy} onChange={(v) => void save({ accept_offers: v }, { accept_offers: v })} />
           </div>
         )}
+
+        <div style={{ padding: '14px 0', borderBottom: '1px solid var(--color-line)' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
+            <div style={{ fontSize: 14 }}>{t.description}</div>
+            {descEdit === null && !locked && (
+              <button type="button" className={ui.buttonText} style={{ width: 'auto', color: 'var(--color-accent)' }} onClick={() => setDescEdit(item.description)}>
+                {t.change}
+              </button>
+            )}
+          </div>
+          {descEdit === null ? (
+            <p className={ui.note} style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', color: item.description ? 'var(--color-text)' : undefined }}>{item.description || t.descriptionNone}</p>
+          ) : (
+            <div className={ui.fieldGroup} style={{ marginTop: 8, gap: 10 }}>
+              <textarea className={ui.textarea} aria-label={t.description} value={descEdit} maxLength={DESCRIPTION_MAX} disabled={busy} onChange={(e) => setDescEdit(e.target.value)} />
+              <div className={ui.dialogActions}>
+                <button type="button" className={ui.buttonOutline} disabled={busy} onClick={() => setDescEdit(null)}>
+                  {t.cancel}
+                </button>
+                <button type="button" className={ui.button} disabled={busy} onClick={() => void saveDescription()}>
+                  {t.save}
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
 
         <details className={ui.details} style={{ borderBottom: '1px solid var(--color-line)' }} open={!!attrEdit || undefined}>
           <summary style={{ color: 'var(--color-text)', minHeight: 52 }}>{t.info}</summary>

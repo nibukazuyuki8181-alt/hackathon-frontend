@@ -24,6 +24,8 @@ export type OwnIntent = {
   negotiation_style: NegotiationStyle
   status: IntentStatus
   negotiation_id: number | null
+  /** 金額がまとまった相手とのメッセージ。なければ null（古いサーバーは返さない） */
+  conversation_id?: number | null
   created_at?: string
 }
 

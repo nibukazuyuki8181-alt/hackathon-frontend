@@ -1,15 +1,17 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useReducer, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { ApiError, errorMessage } from '../api/client'
-import { getConversation, listMessages, sendMessage, type ChatMessage } from '../api/conversations'
+import { getConversation, listMessages, sendMessage, suggestReplies, type ChatMessage } from '../api/conversations'
 import { AgentLoading } from '../components/agent/Agent'
-import { Composer } from '../components/Chat'
+import { Composer, Thinking } from '../components/Chat'
 import chat from '../components/chat.module.css'
+import { CloseIcon } from '../components/icons'
 import { ReportProblem } from '../components/ReportProblem'
 import { AppHeader, ErrorState, InlineNotice } from '../components/ui'
 import ui from '../components/ui.module.css'
 import { mergeMessages, nextCursor } from '../lib/chatMessages'
 import { chatTime } from '../lib/format'
+import { assistReducer, initialAssist, MESSAGE_MAX } from '../lib/replyAssist'
 import { usePolling } from '../lib/usePolling'
 import { useResource } from '../lib/useResource'
 import { texts } from '../texts'
@@ -31,6 +33,8 @@ function Thread({ cid }: { cid: number }) {
   const [pollError, setPollError] = useState('')
   const [blocked, setBlocked] = useState('')
   const [sendError, setSendError] = useState('')
+  // 返信アシスト（AI の文案）。文案を押すと入力欄に入れるだけで、送るのは本人
+  const [assist, dispatchAssist] = useReducer(assistReducer, initialAssist)
   // 「これより後」を取りにいく位置。サーバーから読んだ分だけで進める（送った分では進めない）
   const cursor = useRef(0)
   const bottom = useRef<HTMLDivElement>(null)
@@ -76,12 +80,25 @@ function Thread({ cid }: { cid: number }) {
     try {
       const sent = await sendMessage(cid, body)
       setMsgs((prev) => mergeMessages(prev, [sent]))
+      // 送ったあとは、前の文案はもう合わないので閉じる
+      dispatchAssist({ type: 'close' })
       return true
     } catch (e) {
       // 連絡先の交換・アプリの外での支払いを含む文は送れない。書いた文は残す
       if (e instanceof ApiError && e.code === 'message_blocked') setBlocked(t.blocked[String(e.data.reason)] ?? e.message)
       else setSendError(errorMessage(e))
       return false
+    }
+  }
+
+  const askAssist = async () => {
+    const request = assistReducer(assist, { type: 'ask' }).request
+    dispatchAssist({ type: 'ask' })
+    if (request === assist.request) return
+    try {
+      dispatchAssist({ type: 'answered', request, suggestions: await suggestReplies(cid) })
+    } catch (e) {
+      dispatchAssist({ type: 'failed', request, message: errorMessage(e) })
     }
   }
 
@@ -138,15 +155,59 @@ function Thread({ cid }: { cid: number }) {
         </p>
       ) : (
         <Composer
+          // 文案を押したら、入力欄を作り直して、その文を初めの文として入れる（書きかけの文は置き換わる）
+          key={assist.draft.n}
+          initialText={assist.draft.text}
+          autoFocus={assist.draft.n > 0}
+          maxLength={MESSAGE_MAX}
           placeholder={t.placeholder}
           label={t.label}
           onSend={send}
           above={
-            (blocked || sendError) && (
-              <p className={chat.composerAlert} role="alert">
-                {blocked || sendError}
-              </p>
-            )
+            <>
+              {(blocked || sendError) && (
+                <p className={chat.composerAlert} role="alert">
+                  {blocked || sendError}
+                </p>
+              )}
+              {assist.error && (
+                <p className={chat.composerAlert} role="alert">
+                  {assist.error}
+                </p>
+              )}
+              {assist.status === 'closed' && (
+                <div className={styles.assistBar}>
+                  <button type="button" className={styles.assistButton} onClick={() => void askAssist()}>
+                    {t.assist.button}
+                  </button>
+                </div>
+              )}
+              {assist.status === 'loading' && (
+                <div className={styles.assistBar}>
+                  <Thinking>{t.assist.thinking}</Thinking>
+                </div>
+              )}
+              {assist.status === 'open' && (
+                <section className={styles.assist} aria-label={t.assist.title}>
+                  <div className={styles.assistHead}>
+                    <p className={styles.assistNote}>{t.assist.note}</p>
+                    <button type="button" className={ui.iconButton} aria-label={t.assist.close} onClick={() => dispatchAssist({ type: 'close' })}>
+                      <CloseIcon />
+                    </button>
+                  </div>
+                  <ul className={styles.assistList}>
+                    {assist.suggestions.map((s) => (
+                      <li key={s}>
+                        <button type="button" className={styles.suggestion} aria-pressed={assist.draft.text === s} onClick={() => dispatchAssist({ type: 'pick', text: s })}>
+                          {s}
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                  <p className={styles.assistHint}>{t.assist.pickHint}</p>
+                </section>
+              )}
+            </>
           }
           below={<p className={chat.composerNote}>{t.rule}</p>}
         />

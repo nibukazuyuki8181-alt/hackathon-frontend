@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { AnalyzeResult, Restriction } from '../api/items'
-import { canSubmit, initialSell, mergeAnalysis, sellProblem, sellReducer, type SellAction, type SellContext, type SellState } from './sellFlow'
+import { canSubmit, generatedDescription, initialSell, listingDescription, mergeAnalysis, sellProblem, sellReducer, type SellAction, type SellContext, type SellState } from './sellFlow'
 
 const result = (extra: Partial<AnalyzeResult> = {}): AnalyzeResult => ({
   category_id: 12,
@@ -162,6 +162,58 @@ describe('出品の対話の手順', () => {
   it('下の欄に書いた文は、説明に足す', () => {
     const s = run(read(), { type: 'addNote', text: 'ケーブルはなしです' }, { type: 'addNote', text: '1年使いました' })
     expect(s.form.description).toBe('ケーブルはなしです\n1年使いました')
+  })
+
+  it('AI が作った説明文は「商品の説明」に入り、直せる。出品にはその文を載せる', () => {
+    let s = read({ generated_description: ' Anker のモバイルバッテリーです。目立つ傷はありません。 ' })
+    expect(s.form.listing).toBe('Anker のモバイルバッテリーです。目立つ傷はありません。')
+    expect(s.listingByAi).toBe(true)
+    expect(listingDescription(s.form)).toBe('Anker のモバイルバッテリーです。目立つ傷はありません。')
+    s = run(s, { type: 'edit', field: 'minPrice', value: '5000' }, { type: 'proceed', ctx }, { type: 'edit', field: 'listing', value: '1年使いました。箱はありません。' })
+    expect(listingDescription(s.form)).toBe('1年使いました。箱はありません。')
+  })
+
+  it('説明文が返ってこなければ欄は空で、これまでどおり書いた文を載せる', () => {
+    for (const extra of [{}, { generated_description: '' }, { generated_description: '   ' }]) {
+      const s = run(read(extra), { type: 'addNote', text: 'ケーブルはなしです' })
+      expect(s.form.listing).toBe('')
+      expect(s.listingByAi).toBe(false)
+      expect(listingDescription(s.form)).toBe('ケーブルはなしです')
+    }
+  })
+
+  it('直した説明は、読み取り直しても上書きしない。直していなければ新しい文に替える', () => {
+    const again = (s: SellState, text: string) => run(s, { type: 'readStarted' }, { type: 'readDone', result: result({ generated_description: text }) })
+    const s = read({ generated_description: '最初の文' })
+    expect(again(s, '新しい文').form.listing).toBe('新しい文')
+    // 次の読み取りで文が返らなくても、前の文は残す
+    expect(again(s, '').form.listing).toBe('最初の文')
+    const edited = sellReducer(s, { type: 'edit', field: 'listing', value: '自分で書いた文' })
+    expect(again(edited, '新しい文').form.listing).toBe('自分で書いた文')
+    // 空に直したら、空のまま（書いた文を載せる）
+    const cleared = run(sellReducer(s, { type: 'edit', field: 'listing', value: '' }), { type: 'addNote', text: '箱あり' })
+    expect(again(cleared, '新しい文').form.listing).toBe('')
+    expect(listingDescription(cleared.form)).toBe('箱あり')
+  })
+
+  it('長すぎる説明文は 2000 文字で切る。文字でない値は空として扱う', () => {
+    expect(generatedDescription({ generated_description: 'あ'.repeat(2500) })).toHaveLength(2000)
+    expect(generatedDescription({ generated_description: 3 as unknown as string })).toBe('')
+    expect(generatedDescription({})).toBe('')
+  })
+
+  it('最後の写真を外したら、「商品の説明」も消える', () => {
+    const s = sellReducer(read({ generated_description: '最初の文' }), { type: 'photosChanged', count: 0 })
+    expect(s.form.listing).toBe('')
+    expect(s.listingByAi).toBe(false)
+  })
+
+  it('「返品不可」などの記載で止まったら、「商品の説明」を直しても進められる', () => {
+    const noReturn: Restriction = { level: 'block', code: 'no_return_clause', label: '返品に応じないという記載', message: 'その部分を消してください。', ask: '' }
+    let s = run(read({ generated_description: '返品不可です' }), { type: 'edit', field: 'minPrice', value: '5000' }, { type: 'proceed', ctx }, { type: 'setAgreed', value: true }, { type: 'submit', ctx }, { type: 'submitFailed', message: '', restriction: noReturn })
+    expect(sellProblem(s, ctx)).toBe('blocked')
+    s = sellReducer(s, { type: 'edit', field: 'listing', value: '箱あり' })
+    expect(s.restriction).toBeNull()
   })
 
   it('確認から戻れる。出品している間は戻れない', () => {

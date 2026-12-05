@@ -14,7 +14,10 @@ export type SellForm = {
   categoryId: number | null
   condition: Condition
   attrs: Record<string, Attribute>
+  /** 出品者が書いた文（読み取りに渡す。下の欄に書いた文もここに足す） */
   description: string
+  /** 出品に載せる「商品の説明」。AI が作った文が入り、出品者が直せる。空なら description を載せる */
+  listing: string
   /** 「これ以上なら売る」（入力欄の文字。必須） */
   minPrice: string
   style: NegotiationStyle
@@ -28,7 +31,7 @@ export type SellError = { code: SellProblem } | { code: 'api'; message: string }
 export type SellState = {
   step: SellStep
   form: SellForm
-  /** 出品者が手で直した項目（読み取りで上書きしない）。'name' 'category' 'condition' と項目のキー */
+  /** 出品者が手で直した項目（読み取りで上書きしない）。'name' 'category' 'condition' 'listing' と項目のキー */
   edited: string[]
   /** 読み取りの結果。none: まだ / ok: 読めた / failed: 読めなかった */
   read: 'none' | 'ok' | 'failed'
@@ -43,6 +46,8 @@ export type SellState = {
   accepted: string[]
   missingKeys: string[]
   photoHint: string
+  /** 「商品の説明」に、AI が作った文を入れた */
+  listingByAi: boolean
   /** 「確認なしで売れる」ことへの同意 */
   agreed: boolean
   /** 「確かめてから出品」の注意を確かめた */
@@ -56,7 +61,7 @@ export type SellAction =
   | { type: 'readDone'; result: AnalyzeResult }
   | { type: 'readFailed'; message: string }
   | { type: 'chooseManual' }
-  | { type: 'edit'; field: 'name' | 'condition' | 'description' | 'minPrice' | 'style'; value: string }
+  | { type: 'edit'; field: 'name' | 'condition' | 'description' | 'listing' | 'minPrice' | 'style'; value: string }
   | { type: 'setCategory'; id: number | null }
   | { type: 'setShipping'; method: ShippingMethod; payer: ShippingPayer }
   | { type: 'editAttr'; key: string; value: string }
@@ -89,6 +94,7 @@ export function initialSell(init: Partial<Pick<SellForm, 'categoryId' | 'style'>
       condition: 'good',
       attrs: {},
       description: '',
+      listing: '',
       minPrice: '',
       style: init.style ?? 'balanced',
       shipMethod: 'undecided',
@@ -103,11 +109,24 @@ export function initialSell(init: Partial<Pick<SellForm, 'categoryId' | 'style'>
     accepted: [],
     missingKeys: [],
     photoHint: '',
+    listingByAi: false,
     agreed: false,
     restrictionConfirmed: false,
     error: null,
   }
 }
+
+/** 読み取りの結果に付いてきた、AI の説明文。なければ空（古いサーバー・作れなかったとき） */
+export function generatedDescription(r: Pick<AnalyzeResult, 'generated_description'>): string {
+  const text = typeof r.generated_description === 'string' ? r.generated_description.trim() : ''
+  return [...text].slice(0, DESCRIPTION_MAX).join('')
+}
+
+/** 「商品の説明」に、AI が作った文を入れるか（文があり、出品者がまだ直していないとき） */
+export const takesGenerated = (edited: readonly string[], r: Pick<AnalyzeResult, 'generated_description'>) => !edited.includes('listing') && generatedDescription(r) !== ''
+
+/** 出品に載せる説明。「商品の説明」の欄が空なら、これまでどおり出品者が書いた文を使う */
+export const listingDescription = (form: Pick<SellForm, 'listing' | 'description'>) => form.listing.trim() || form.description.trim()
 
 /** 読み取りの結果を、手で直していない項目にだけ入れる */
 export function mergeAnalysis(form: SellForm, edited: readonly string[], r: AnalyzeResult): SellForm {
@@ -120,6 +139,7 @@ export function mergeAnalysis(form: SellForm, edited: readonly string[], r: Anal
     name: has('name') || !r.name ? form.name : r.name,
     condition: has('condition') ? form.condition : r.condition,
     attrs,
+    listing: takesGenerated(edited, r) ? generatedDescription(r) : form.listing,
   }
 }
 
@@ -182,6 +202,7 @@ export function sellReducer(s: SellState, a: SellAction): SellState {
         accepted: [],
         missingKeys: a.result.missing_keys ?? [],
         photoHint: a.result.photo_hint ?? '',
+        listingByAi: s.listingByAi || takesGenerated(s.edited, a.result),
       }
     }
     case 'readFailed':
@@ -193,10 +214,10 @@ export function sellReducer(s: SellState, a: SellAction): SellState {
     case 'edit': {
       if (!editable(s)) return s
       const value = a.field === 'minPrice' ? formatPriceInput(a.value) : a.value
-      const edited = a.field === 'name' || a.field === 'condition' ? mark(s.edited, a.field) : s.edited
+      const edited = a.field === 'name' || a.field === 'condition' || a.field === 'listing' ? mark(s.edited, a.field) : s.edited
       const error = s.error && s.error.code !== 'api' ? null : s.error
       // 「返品に応じない」という記載で止まっているときは、説明を直したら進めるようにする（出品のときにサーバーがもう一度確かめる）
-      const restriction = a.field === 'description' && s.restriction?.code === NO_RETURN_CLAUSE ? null : s.restriction
+      const restriction = (a.field === 'description' || a.field === 'listing') && s.restriction?.code === NO_RETURN_CLAUSE ? null : s.restriction
       return { ...s, form: { ...s.form, [a.field]: value }, edited, error, restriction }
     }
     case 'setCategory':

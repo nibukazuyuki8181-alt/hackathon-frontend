@@ -4,7 +4,7 @@ import { Alert, AppHeader, BottomAction, StyleChoice, Thumb } from '../component
 import ui from '../components/ui.module.css'
 import { yen } from '../lib/format'
 import { parsePrice, payout } from '../lib/price'
-import { canSubmit, needsRestrictionConfirm, type SellAction, type SellContext, type SellState } from '../lib/sellFlow'
+import { canSubmit, DESCRIPTION_MAX, needsRestrictionConfirm, type SellAction, type SellContext, type SellState } from '../lib/sellFlow'
 import { useConfig } from '../lib/useConfig'
 import { texts } from '../texts'
 
@@ -67,6 +67,21 @@ export function SellConfirm({
               <dd style={{ fontWeight: 700 }}>{t.netValue(yen(net))}</dd>
             </div>
           </dl>
+        </div>
+
+        <div style={{ padding: '18px 0 14px', borderBottom: '1px solid var(--color-line)' }}>
+          <label className={ui.field}>
+            <span style={{ fontSize: 14, color: 'var(--color-text)' }}>{t.listing}</span>
+            <textarea
+              className={ui.textarea}
+              value={form.listing}
+              maxLength={DESCRIPTION_MAX}
+              disabled={busy}
+              placeholder={t.listingPlaceholder}
+              onChange={(e) => dispatch({ type: 'edit', field: 'listing', value: e.target.value })}
+            />
+            <span className={ui.fieldHint}>{form.listing.trim() ? (state.listingByAi ? t.listingAiNote : '') : form.description.trim() ? t.listingFallback : t.listingEmpty}</span>
+          </label>
         </div>
 
         <div style={{ padding: '14px 0', borderBottom: '1px solid var(--color-line)' }}>

@@ -2,7 +2,7 @@ import { Link, useNavigate, useParams } from 'react-router'
 import { useAgent } from '../agent/AgentContext'
 import { deleteIntent, getIntent, updateIntent } from '../api/intents'
 import { AgentLine, AgentLoading } from '../components/agent/Agent'
-import { AppHeader, ErrorState, StyleChoice } from '../components/ui'
+import { AppHeader, ErrorState, Row, StyleChoice } from '../components/ui'
 import { useConfirm } from '../components/useConfirm'
 import ui from '../components/ui.module.css'
 import { dateOnly, yen } from '../lib/format'
@@ -51,6 +51,7 @@ export function IntentDetailPage() {
         <h2 style={{ margin: '6px 0 14px', fontSize: 21, lineHeight: 1.6, fontWeight: 700, whiteSpace: 'pre-wrap' }}>{it.original_text}</h2>
         <AgentLine flip>{t.status[it.status]}</AgentLine>
       </section>
+      {!!it.conversation_id && <Row label={texts.messages.open} to={`/messages/${it.conversation_id}`} />}
 
       <section className={ui.section} style={{ gap: 0 }}>
         <dl className={ui.table} style={{ padding: '4px 16px' }}>
