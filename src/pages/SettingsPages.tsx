@@ -8,7 +8,6 @@ import { AppHeader, Row, SectionBand } from '../components/ui'
 import ui from '../components/ui.module.css'
 import { auth } from '../lib/firebase'
 import { getPrefs, setPrefs } from '../lib/prefs'
-import { Link } from 'react-router'
 import { texts } from '../texts'
 
 const t = texts.settings
@@ -57,14 +56,12 @@ export function AccountSettingsPage() {
         <span className={ui.note}>{t.email}</span>
         <span>{me.email}</span>
       </div>
-      <div className={ui.section} style={{ gap: 4, paddingTop: 8, paddingBottom: 8 }}>
-        <span className={ui.note}>{texts.profile.bio}</span>
-        {me.bio && <span style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', lineHeight: 1.7 }}>{me.bio}</span>}
-        <Link to="/mypage/profile" className={ui.note} style={{ display: 'inline-flex', alignItems: 'center', minHeight: 44, alignSelf: 'flex-start' }}>
-          {me.bio ? texts.mypage.bioEdit : texts.mypage.bioAdd}
-          {texts.common.gap}›
-        </Link>
-      </div>
+      {me.bio && (
+        <div className={ui.section} style={{ gap: 4, paddingTop: 8, paddingBottom: 16 }}>
+          <span className={ui.note}>{texts.profile.bio}</span>
+          <span style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', lineHeight: 1.7 }}>{me.bio}</span>
+        </div>
+      )}
       <Row label={t.profile} to="/mypage/profile" />
       <Row label={t.address} to="/mypage/address" />
       <Row label={t.payment} to="/mypage/payment" />
