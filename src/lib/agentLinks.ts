@@ -17,6 +17,9 @@ export function roleTab(role?: 'buyer' | 'seller' | null): string {
 /** 探しものの候補の、購入の確認（交渉の画面）。戻る先（候補の一覧）が分かるように、探しものの ID を付ける */
 export const candidateLink = (negotiationId: number, intentId: number) => `/negotiations/${negotiationId}?intent=${intentId}`
 
+/** 候補の購入手続き（支払う金額・お届け先・支払い方法を確かめて購入する画面） */
+export const checkoutLink = (negotiationId: number, intentId?: number | null) => `/negotiations/${negotiationId}/checkout${intentId ? `?intent=${intentId}` : ''}`
+
 type Sided = AgentRefs & { side?: AgentSide | (string & {}) | null }
 
 /** お知らせを押したときに開く画面。メッセージは会話、売り切れは探しもの、取引があれば取引、なければ交渉・出品・探しものの順 */

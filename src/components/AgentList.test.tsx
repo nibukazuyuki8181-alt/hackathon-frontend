@@ -10,11 +10,13 @@ const count = (s: string, part: string) => s.split(part).length - 1
 const empty: AgentSummary = { notices: [], your_turn: [], negotiating: [], trading: [], searching: [] }
 
 describe('やることのカードの表示', () => {
-  it('購入手続き: 名前・金額と期限の1行・「購入へ」。カード全体が1つのリンク', () => {
+  it('購入手続き: 名前・金額だけ・「期限：…」・「購入へ」。カード全体が1つのリンク', () => {
     const out = html(<TodoCard card={turnCard({ kind: 'purchase', side: 'buy', title: 'ダウンジャケット', image_url: null, price: 18000, deadline: '2026-12-07T00:40:00Z', negotiation_id: 5, intent_id: 9 })} />)
     expect(out).toContain('ダウンジャケット')
-    expect(out).toContain('¥18,000 でまとまりました・')
-    expect(out).toContain('まで')
+    expect(out).toContain('>¥18,000<')
+    expect(out).toContain('期限：')
+    expect(out).not.toContain('でまとまりました')
+    expect(out).not.toContain('まで')
     expect(out).toContain('購入へ')
     expect(out).toContain('href="/negotiations/5"')
     expect(count(out, '<a ')).toBe(1)
@@ -24,7 +26,10 @@ describe('やることのカードの表示', () => {
   })
   it('発送: 売る側は左に写真、「発送へ」', () => {
     const out = html(<TodoCard card={turnCard({ kind: 'ship', side: 'sell', title: '文庫本セット', image_url: 'https://x/p.jpg', price: 2800, deadline: null, order_id: 12, item_id: 1 })} />)
-    expect(out).toContain('¥2,800 で売れました')
+    expect(out).toContain('>¥2,800<')
+    expect(out).not.toContain('で売れました')
+    // 金額がない（古いサーバー）ときは、状態の一言
+    expect(html(<TodoCard card={turnCard({ kind: 'ship', side: 'sell', title: 'a', image_url: null, price: null, deadline: null, order_id: 12 })} />)).toContain('売れました')
     expect(out).toContain('発送へ')
     expect(out).toContain('src="https://x/p.jpg"')
     expect(out).toContain('href="/orders/12"')

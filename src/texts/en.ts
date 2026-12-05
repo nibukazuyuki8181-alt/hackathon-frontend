@@ -202,6 +202,7 @@ export const en: Widen<typeof ja> = {
     } as Record<string, (p: string) => string>,
     todoOther: 'Something needs your attention',
     found: (n: number) => `${n} found`,
+    due: (d: string) => `Due: ${d}`,
     people: {
       negotiating: (n: number) => `Negotiating with ${n} ${n === 1 ? 'buyer' : 'buyers'}`,
       matched: (n: number) => `Price settled with ${n} ${n === 1 ? 'buyer' : 'buyers'}`,
@@ -460,7 +461,10 @@ export const en: Widen<typeof ja> = {
   },
 
   purchase: {
-    title: 'Confirm purchase',
+    title: 'Checkout',
+    itemTitle: 'Item details',
+    toCheckout: 'Proceed to checkout',
+    due: (d: string) => `Due: ${d}`,
     pay: 'You pay',
     shippingIncluded: 'Shipping included',
     shippingBuyer: 'Shipping paid by buyer on delivery',
@@ -501,6 +505,7 @@ export const en: Widen<typeof ja> = {
       paid: (p: string) => `Payment of ${p} is complete`,
       next: 'We\'ll notify you when the seller ships. When it arrives, tap "Received" from the Buy tab.',
       toTab: 'Go to the Buy tab',
+      toTrade: 'View the trade',
       message: 'Message the seller',
     },
     partner: 'Seller',
@@ -537,6 +542,7 @@ export const en: Widen<typeof ja> = {
       recent: 'Recent ratings',
     },
     open: 'Message the other person',
+    inline: { all: 'View all', allCount: (n: number) => `View all (${n})` },
     assist: {
       button: 'Reply assist',
       thinking: 'Thinking of replies…',
@@ -549,7 +555,7 @@ export const en: Widen<typeof ja> = {
     rule: "Exchanging contact details and paying outside the app aren't allowed",
     blocked: {
       contact: "Phone numbers, email addresses and social media IDs can't be sent. Your delivery address is passed to the seller automatically after purchase.",
-      outside_payment: "Messages about paying outside the app can't be sent. Payment happens on the purchase confirmation screen.",
+      outside_payment: "Messages about paying outside the app can't be sent. Payment happens on the checkout screen.",
     } as Record<string, string>,
   },
 
@@ -586,6 +592,8 @@ export const en: Widen<typeof ja> = {
     receive: 'Received',
     receiveConfirm: 'Have you received the item? This ends the trade',
     messageTo: (role: 'buyer' | 'seller') => (role === 'seller' ? 'Message the buyer' : 'Message the seller'),
+    messagesWith: (role: 'buyer' | 'seller') => (role === 'seller' ? 'Messages with the buyer' : 'Messages with the seller'),
+    deliverTo: 'Deliver to',
     waitShip: "Waiting for the seller to ship. We'll notify you when it ships.",
     waitReceive: 'Shipped. Waiting for the buyer to receive it.',
     done: 'This trade is complete.',
@@ -864,8 +872,8 @@ export const en: Widen<typeof ja> = {
       { h: 'Automatic completion', p: "If neither receipt is confirmed nor a cancellation requested within 9 days of the shipment notice, the trade is marked as received automatically, so the seller's proceeds aren't stuck if the buyer forgets." },
       { h: "If it doesn't arrive or isn't as described", p: 'Before tapping "Received", you can pick a reason and request a cancellation. It takes effect when the other person agrees, with a full refund. Arrange any return by message.' },
       { h: "What can't be sent in messages", p: "Exchanging contact details (phone numbers, email addresses, social media IDs, URLs) and talking about payment outside the app (bank details, money transfer apps) can't be sent. Trades outside the app aren't covered by cancellation or refunds. Your delivery address is passed to the seller automatically after purchase." },
-      { h: 'Reporting problems and avoiding a partner', p: 'From "Report a problem" on the message, purchase confirmation and trade screens, you can pick a reason and notify the operator. If you choose "Don\'t trade with this person again", your agent won\'t pick them as a negotiation partner. They won\'t be told.' },
-      { h: 'Ratings', p: "When a trade is complete, each side can rate the other with 1 to 5 stars. The purchase confirmation and trade screens show your partner's average, number of ratings and recent ratings. A rating becomes visible once both sides have rated (or 14 days after receipt), so nobody can look at the other's rating before giving their own." },
+      { h: 'Reporting problems and avoiding a partner', p: 'From "Report a problem" on the message, item details and trade screens, you can pick a reason and notify the operator. If you choose "Don\'t trade with this person again", your agent won\'t pick them as a negotiation partner. They won\'t be told.' },
+      { h: 'Ratings', p: "When a trade is complete, each side can rate the other with 1 to 5 stars. The trade screen and your partner's profile (opened from messages) show their average and number of ratings. A rating becomes visible once both sides have rated (or 14 days after receipt), so nobody can look at the other's rating before giving their own." },
       { h: "Words you can't put in a description", p: 'You can\'t state that returns are not accepted even if there is a problem, such as "no returns" or "no claims, no returns".' },
     ] as readonly { h: string; p?: string; list?: readonly string[] }[],
   },
@@ -890,7 +898,7 @@ export const en: Widen<typeof ja> = {
       },
       {
         q: 'What happens once a price is settled?',
-        a: 'The buyer is notified, and the sale is final when the buyer purchases on the "Confirm purchase" screen. The seller agreed at listing that the item sells without confirmation at or above their price, so no further approval is needed. If it is not purchased within 3 days, the item and the want automatically start looking again.',
+        a: 'The buyer is notified, and the sale is final when the buyer checks the item details and purchases on the "Checkout" screen. The seller agreed at listing that the item sells without confirmation at or above their price, so no further approval is needed. If it is not purchased within 3 days, the item and the want automatically start looking again.',
       },
       {
         q: 'What if someone else is trying to buy the same item?',
@@ -906,7 +914,7 @@ export const en: Widen<typeof ja> = {
       },
       {
         q: 'Can I change the terms and renegotiate?',
-        a: 'The buyer can, once, from "Change terms and renegotiate" on the purchase confirmation screen, with a new target price or note.',
+        a: 'The buyer can, once, from "Change terms and renegotiate" on the item details screen, with a new target price or note.',
       },
       {
         q: 'Can I cancel after purchasing?',

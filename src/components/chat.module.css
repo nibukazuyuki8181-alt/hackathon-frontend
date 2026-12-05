@@ -422,3 +422,16 @@
   font-weight: var(--fw-normal);
   color: var(--color-text-faint);
 }
+
+/* ページの途中に置く入力欄（取引の画面の中のメッセージ欄）。画面の下には止めない */
+.composerInline {
+  position: static;
+  margin-top: 0;
+  padding: 0;
+  border-top: none;
+  background: none;
+}
+
+.composerInline > * {
+  max-width: none;
+}
