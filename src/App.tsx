@@ -27,7 +27,7 @@ import { RatingsPage } from './pages/RatingsPage'
 import { RedoPage } from './pages/RedoPage'
 import { SellChatPage } from './pages/SellChatPage'
 import { SellsPage, WantsPage } from './pages/SideTabPage'
-import { AccountSettingsPage, LanguageSettingsPage } from './pages/SettingsPages'
+import { AccountSettingsPage, LanguageSettingsPage, ThemeSettingsPage } from './pages/SettingsPages'
 import { TodosPage } from './pages/TodosPage'
 import { TopPage } from './pages/TopPage'
 import { TradePage } from './pages/TradePage'
@@ -117,6 +117,7 @@ function Screens() {
         <Route path="mypage/payment" element={<PaymentPage />} />
         <Route path="mypage/settings/account" element={<AccountSettingsPage />} />
         <Route path="mypage/settings/language" element={<LanguageSettingsPage />} />
+        <Route path="mypage/settings/theme" element={<ThemeSettingsPage />} />
         <Route path="help" element={<HelpPage />} />
         <Route path="help/restrictions" element={<RestrictionsPage />} />
         <Route path="help/safety" element={<SafetyPage />} />

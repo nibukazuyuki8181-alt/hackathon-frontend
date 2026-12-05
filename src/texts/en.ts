@@ -791,6 +791,7 @@ export const en: Widen<typeof ja> = {
     account: 'Account',
     emailNotify: 'Also notify by email',
     language: 'Language',
+    theme: 'Appearance',
     howTo: 'How it works',
     help: 'Help center',
     legal: 'Terms & policies',
@@ -831,6 +832,10 @@ export const en: Widen<typeof ja> = {
     languageNote: 'Switching reloads the page. Saved on this device only. Item details, negotiation text and category names stay in Japanese.',
     notifyLang: 'Language of notification emails',
     notifyLangNote: 'Saved to your account.',
+    themeTitle: 'Appearance',
+    theme: 'Color',
+    themeNames: { dark: 'Dark', light: 'Light', system: 'Match device' },
+    themeNote: 'Changes right away. Saved on this device only.',
   },
 
   restrictions: {
