@@ -92,7 +92,95 @@
   cursor: pointer;
 }
 
+/* 入力欄の左下に並べる道具（写真・音声）と、録音中の表示 */
+.tools {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: var(--fs-sm);
+}
+
+.mic {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: none;
+  border-radius: 22px;
+  background: transparent;
+  color: var(--color-text-soft);
+  cursor: pointer;
+}
+
+/* 写真のボタンがないとき（録音中など）も、左の端をそろえる */
+.mic:first-child {
+  margin-left: -10px;
+}
+
+.mic:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.mic:focus-visible,
+.voiceCancel:focus-visible {
+  outline: 2px solid var(--color-focus);
+}
+
+/* 録音中: 赤い「止める」ボタン */
+.micOn {
+  margin-right: 6px;
+  background: var(--color-danger);
+  color: var(--color-on-primary);
+  animation: recording 1.6s ease-in-out infinite;
+}
+
+@keyframes recording {
+  50% {
+    box-shadow: 0 0 0 5px rgba(255, 154, 143, 0.25);
+  }
+}
+
+.voiceStatus {
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 8px;
+  font-size: var(--fs-md);
+  color: var(--color-text-soft);
+}
+
+.voiceTime {
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-sub);
+}
+
+.voiceCancel {
+  flex: none;
+  min-height: 44px;
+  padding: 0 10px;
+  border: none;
+  border-radius: 22px;
+  background: transparent;
+  color: var(--color-text-sub);
+  font: inherit;
+  font-size: var(--fs-sm);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.voiceError {
+  margin-top: 10px;
+  padding: 0 4px;
+}
+
 .send {
+  flex: none;
   width: 44px;
   height: 44px;
   display: flex;

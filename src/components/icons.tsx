@@ -74,6 +74,22 @@ export const SendIcon = ({ size = 18 }: Props) => (
   </svg>
 )
 
+/** 音声で入力（マイク） */
+export const MicIcon = ({ size = 20 }: Props) => (
+  <svg {...base(size, 1.6)}>
+    <rect x="9" y="3.5" width="6" height="11" rx="3" />
+    <path d="M5.5 11.5a6.5 6.5 0 0 0 13 0" />
+    <path d="M12 18v2.5" />
+  </svg>
+)
+
+/** 録音を止める（塗った四角） */
+export const StopIcon = ({ size = 16 }: Props) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+    <rect x="5" y="5" width="14" height="14" rx="3" />
+  </svg>
+)
+
 export const PlusIcon = ({ size = 22 }: Props) => (
   <svg {...base(size)}>
     <path d="M12 5v14M5 12h14" />
