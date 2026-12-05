@@ -9,6 +9,7 @@ import ui from './components/ui.module.css'
 import { AddressPage, PaymentPage } from './pages/AddressPaymentPages'
 import { AskPage } from './pages/AskPage'
 import { ChatPage } from './pages/ChatPage'
+import { CheckoutPage } from './pages/CheckoutPage'
 import { HomePage } from './pages/HomePage'
 import { HelpPage, HowToPage, LegalPage, PrivacyPage, PublicFrame, RestrictionsPage, SafetyPage, TermsPage } from './pages/InfoPages'
 import { IntentDetailPage } from './pages/IntentDetailPage'
@@ -102,6 +103,7 @@ function Screens() {
         <Route path="items/:id" element={<ItemDetailPage />} />
 
         <Route path="negotiations/:id" element={<NegotiationPage />} />
+        <Route path="negotiations/:id/checkout" element={<CheckoutPage />} />
         <Route path="negotiations/:id/redo" element={<RedoPage />} />
         <Route path="orders" element={<OrdersPage />} />
         <Route path="orders/:id" element={<TradePage />} />
