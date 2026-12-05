@@ -88,7 +88,7 @@ export function LoginPage() {
     }
     return (
       <div className={styles.page}>
-        <AppHeader title={t.resetTitle} />
+        <AppHeader title={t.resetTitle} back onBack={() => switchMode('login')} />
         <form className={`${styles.body} ${styles.form}`} onSubmit={onReset} noValidate>
           <p className={ui.note}>{t.resetLead}</p>
           <label className={ui.field}>
@@ -124,6 +124,7 @@ export function LoginPage() {
   }
   return (
     <div className={styles.page}>
+      <AppHeader title="" back backTo="/" />
       <div className={styles.body}>
         <div className={styles.brand}>
           <Agent size={56} blink />

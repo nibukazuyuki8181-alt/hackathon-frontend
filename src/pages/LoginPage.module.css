@@ -18,7 +18,7 @@
   flex-direction: column;
   align-items: center;
   gap: 20px;
-  padding-top: min(88px, 10vh);
+  padding-top: min(32px, 4vh); /* 上に戻るボタンの段があるぶん、ロゴの上の余白を減らす */
   margin-bottom: 48px;
 }
 
