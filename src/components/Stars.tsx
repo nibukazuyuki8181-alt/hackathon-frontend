@@ -122,6 +122,12 @@ export function RatingItem({ rating }: { rating: ReceivedRating }) {
   )
 }
 
+/** 相手のひとこと（自己紹介）。なければ何も出さない */
+export function PartnerBio({ bio }: { bio?: string }) {
+  if (!bio?.trim()) return null
+  return <p style={{ margin: 0, padding: '10px var(--gutter)', fontSize: 14, lineHeight: 1.7, color: 'var(--color-text-sub)', whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', borderBottom: '1px solid var(--color-line)' }}>{bio}</p>
+}
+
 /** 相手の評価（平均と件数）と、最近の評価（最大5件。畳んでおき、押すと開く）。なければ「評価はまだありません」 */
 export function PartnerRatings({ label, profile }: { label: string; profile: PublicProfile }) {
   const recent = profile.recent_ratings ?? []
