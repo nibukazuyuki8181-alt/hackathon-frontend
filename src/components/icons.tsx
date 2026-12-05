@@ -13,33 +13,65 @@ const base = (size: number, width = 1.8) => ({
   'aria-hidden': true,
 })
 
-/** チャットのタブ（吹き出し） */
-export const ChatIcon = ({ size = 22 }: Props) => (
-  <svg {...base(size, 1.7)}>
-    <path d="M20 11.5a8 8 0 0 1-11.7 7.1L4 20l1.3-4.1A8 8 0 1 1 20 11.5z" />
+/** タブのアイコンは、線ではなく面で描く（塗り）。色は文字色に合わせる */
+const solid = (size: number) => ({
+  width: size,
+  height: size,
+  viewBox: '0 0 24 24',
+  fill: 'currentColor',
+  'aria-hidden': true,
+})
+
+/** bot のタブ（キャラクターの顔を塗りにした形: アンテナ・顔・2つの目） */
+export const BotTabIcon = ({ size = 26 }: Props) => (
+  <svg {...solid(size)}>
+    <circle cx="12" cy="2.2" r="1.7" />
+    <rect x="11.2" y="2.8" width="1.6" height="2.8" />
+    <path
+      fillRule="evenodd"
+      d="M21.4 23v-9.4a9.4 9.4 0 1 0-9.4 9.4zM7.5 12.4a1.55 1.55 0 0 1 3.1 0v2.6a1.55 1.55 0 0 1-3.1 0zM13.4 12.4a1.55 1.55 0 0 1 3.1 0v2.6a1.55 1.55 0 0 1-3.1 0z"
+    />
   </svg>
 )
 
-export const PersonIcon = ({ size = 22 }: Props) => (
-  <svg {...base(size, 1.7)}>
-    <circle cx="12" cy="8" r="4" />
-    <path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" />
+/** 探すのタブ（虫めがね） */
+export const SearchTabIcon = ({ size = 26 }: Props) => (
+  <svg {...solid(size)}>
+    <path
+      fillRule="evenodd"
+      d="M10.5 2a8.5 8.5 0 0 1 6.9 13.5l4.1 4.1a1.6 1.6 0 0 1-2.3 2.3l-4.1-4.1A8.5 8.5 0 1 1 10.5 2zm0 3.2a5.3 5.3 0 1 0 0 10.6 5.3 5.3 0 0 0 0-10.6z"
+    />
   </svg>
 )
 
-/** エージェントのタブ（キャラクターの輪郭） */
-export const AgentTabIcon = ({ size = 22 }: Props) => (
-  <svg width={size} height={size} viewBox="0 0 56 56" fill="none" stroke="currentColor" strokeWidth={3.5} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <circle cx="28" cy="6" r="3" />
-    <path d="M28 9v6" />
-    <path d="M46 51V33a18 18 0 1 0-18 18z" />
-    <rect x="16.5" y="26" width="23" height="14" rx="7" />
+/** 売るのタブ（値札） */
+export const TagTabIcon = ({ size = 26 }: Props) => (
+  <svg {...solid(size)}>
+    <path
+      fillRule="evenodd"
+      d="M4.6 2.5h6.6a2 2 0 0 1 1.4.6l8.6 8.6a2 2 0 0 1 0 2.8l-6.7 6.7a2 2 0 0 1-2.8 0l-8.6-8.6a2 2 0 0 1-.6-1.4V4.6a2.1 2.1 0 0 1 2.1-2.1zM7.9 6a1.9 1.9 0 1 0 0 3.8 1.9 1.9 0 0 0 0-3.8z"
+    />
+  </svg>
+)
+
+/** マイページのタブ（人） */
+export const PersonTabIcon = ({ size = 26 }: Props) => (
+  <svg {...solid(size)}>
+    <circle cx="12" cy="7.2" r="4.7" />
+    <path d="M12 13.6c-4.6 0-8.2 2.5-9.1 6.3a1.7 1.7 0 0 0 1.7 2.1h14.8a1.7 1.7 0 0 0 1.7-2.1c-.9-3.8-4.5-6.3-9.1-6.3z" />
   </svg>
 )
 
 export const BackIcon = ({ size = 22 }: Props) => (
   <svg {...base(size)}>
     <path d="M15 6l-6 6 6 6" />
+  </svg>
+)
+
+/** 行の右端の「開く」の印 */
+export const ChevronIcon = ({ size = 16 }: Props) => (
+  <svg {...base(size, 2)}>
+    <path d="M9 6l6 6-6 6" />
   </svg>
 )
 
@@ -66,11 +98,36 @@ export const ScanIcon = ({ size = 17 }: Props) => (
   </svg>
 )
 
+/** アプリの使い方（丸の中のはてな） */
+export const HelpIcon = ({ size = 17 }: Props) => (
+  <svg {...base(size)}>
+    <circle cx="12" cy="12" r="8.5" />
+    <path d="M9.6 9.6a2.5 2.5 0 1 1 3.6 2.2c-.8.4-1.2 1-1.2 1.8" />
+    <path d="M12 16.6v.1" />
+  </svg>
+)
+
 /** 送る（上向きの矢印） */
 export const SendIcon = ({ size = 18 }: Props) => (
   <svg {...base(size, 2.2)}>
     <path d="M12 19V5" />
     <path d="M6 11l6-6 6 6" />
+  </svg>
+)
+
+/** 音声で入力（マイク） */
+export const MicIcon = ({ size = 20 }: Props) => (
+  <svg {...base(size, 1.6)}>
+    <rect x="9" y="3.5" width="6" height="11" rx="3" />
+    <path d="M5.5 11.5a6.5 6.5 0 0 0 13 0" />
+    <path d="M12 18v2.5" />
+  </svg>
+)
+
+/** 録音を止める（塗った四角） */
+export const StopIcon = ({ size = 16 }: Props) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+    <rect x="5" y="5" width="14" height="14" rx="3" />
   </svg>
 )
 

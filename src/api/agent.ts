@@ -1,4 +1,4 @@
-/** エージェントタブ用の API（04_要件一覧/実装指示_1204.md の B）。1回の呼び出しで全部返る */
+/** 「探す」「売る」タブ・やることリスト・お知らせ用の API（04_要件一覧/実装指示_1204.md の B）。1回の呼び出しで全部返る */
 import { request } from './client'
 
 export type AgentSide = 'buy' | 'sell'

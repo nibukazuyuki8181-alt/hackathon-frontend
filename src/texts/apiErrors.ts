@@ -4,6 +4,7 @@
  */
 export const apiErrorsEn: Record<string, string> = {
   already_rated: 'You have already rated this trade.',
+  audio_too_large: 'The recording is too large. Please try a shorter one.',
   already_sold: 'This item has already been sold.',
   analyze_failed: "We couldn't read the photo. You can still fill in the fields yourself.",
   address_required: 'Please register a delivery address before buying.',
@@ -19,6 +20,7 @@ export const apiErrorsEn: Record<string, string> = {
   image_too_large: 'Photos must be 10 MB or smaller.',
   internal: 'Something went wrong. Please try again later.',
   invalid_address: 'Please check the address.',
+  invalid_audio: "This recording can't be read. Please try again.",
   invalid_bio: 'Please keep your bio within 160 characters.',
   invalid_body: 'Messages must be 1–1,000 characters.',
   invalid_display_name: 'Please enter a nickname of 1–50 characters.',
@@ -29,6 +31,7 @@ export const apiErrorsEn: Record<string, string> = {
   invalid_lang: 'Please choose Japanese or English.',
   invalid_payment: 'Please check the payment method.',
   invalid_personal: 'Please check your personal information.',
+  invalid_question: 'Please ask your question within 300 characters.',
   invalid_rating: 'Please choose 1 to 5 stars and keep the note within 200 characters.',
   invalid_reason: 'Please choose a reason (the note can be up to 500 characters).',
   invalid_redo: 'Please check the instructions for the new negotiation.',
@@ -42,6 +45,7 @@ export const apiErrorsEn: Record<string, string> = {
   negotiating: "This can't be changed during a negotiation. Please wait until it ends.",
   message_blocked: "This message can't be sent.",
   min_price_required: 'Please enter a "sell at or above" price of ¥300 or more.',
+  no_speech: "We couldn't hear that. Please try again.",
   not_agreed: 'This negotiation can no longer be reviewed.',
   rating_closed: 'The rating period for this trade has ended.',
   not_delivered: "This trade isn't finished yet, so it can't be rated.",

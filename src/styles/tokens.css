@@ -24,6 +24,9 @@
   --color-success: #5eeeb0;
   --color-eye: #5eeeb0;
   --color-focus: #5eeeb0;       /* フォーカスの輪郭（濃い地でも見える色） */
+  --color-float: rgba(58, 58, 55, 0.92);          /* 本文の上に浮かせる面（下のタブ）。地より少し明るい */
+  --color-float-line: rgba(255, 255, 255, 0.1);    /* 浮かせる面の薄い縁 */
+  --color-float-on: rgba(255, 255, 255, 0.11);     /* 浮かせる面の中で、選ばれている項目の面 */
 
   --radius: 12px;               /* 入力欄 */
   --radius-card: 16px;          /* カード */

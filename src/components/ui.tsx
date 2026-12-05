@@ -17,6 +17,7 @@ export function AppHeader({
   backTo = '/',
   onBack,
   align = 'center',
+  titleLink,
 }: {
   title: string
   sub?: ReactNode
@@ -26,6 +27,8 @@ export function AppHeader({
   /** 戻るボタンの動きを画面の側で決める（同じ画面の中で前の段に戻るとき） */
   onBack?: () => void
   align?: 'center' | 'start'
+  /** タイトルを押せるようにする（メッセージの相手のプロフィールなど）。before はタイトルの左に置くもの（アイコン） */
+  titleLink?: { to: string; label: string; before?: ReactNode }
 }) {
   const navigate = useNavigate()
   const goBack = () => {
@@ -34,6 +37,12 @@ export function AppHeader({
     if (idx > 0) navigate(-1)
     else navigate(backTo, { replace: true })
   }
+  const heading = (
+    <h1 className={styles.headerTitle}>
+      {title}
+      {sub && <span className={styles.headerSub}>{sub}</span>}
+    </h1>
+  )
   return (
     <header className={styles.header} data-align={align}>
       <div className={styles.headerSide}>
@@ -43,10 +52,14 @@ export function AppHeader({
           </button>
         )}
       </div>
-      <h1 className={styles.headerTitle}>
-        {title}
-        {sub && <span className={styles.headerSub}>{sub}</span>}
-      </h1>
+      {titleLink ? (
+        <Link to={titleLink.to} className={styles.headerLink} aria-label={titleLink.label}>
+          {titleLink.before}
+          {heading}
+        </Link>
+      ) : (
+        heading
+      )}
       <div className={styles.headerSide}>{right}</div>
     </header>
   )

@@ -8,8 +8,9 @@ export const ja = {
   tagline: '出品した商品が、自分で買い手を探して金額を相談します',
 
   tabs: {
-    chat: 'チャット',
-    agent: 'エージェント',
+    bot: 'bot',
+    wants: '探す',
+    sells: '売る',
     mypage: 'マイページ',
   },
 
@@ -92,7 +93,7 @@ export const ja = {
         { title: '写真を撮る', body: '本体と、あれば型番のラベルを撮ります。商品名や状態は写真から読み取るので、確かめて違うところだけ直します。' },
         { title: '「これ以上なら売る」金額を決める', body: 'この金額は、相手にも相手側の交渉にも見えません。この金額以上で買い手が決まったら、あなたの確認なしで売れることに同意して出品します。' },
         { title: '商品が、買い手を探しに出かける', body: '欲しい人の探しものと条件が合うと、商品があなたの代わりに金額を相談します。アプリを閉じていても進みます。' },
-        { title: '確かめて、売る', body: '金額がまとまり、買い手が購入すると売れます。売れたらお知らせが届くので、エージェントタブで確かめます。' },
+        { title: '確かめて、売る', body: '金額がまとまり、買い手が購入すると売れます。売れたらお知らせが届くので、「売る」タブで確かめます。' },
         { title: '発送して、評価する', body: '送り先を確かめて発送し、「発送した」を押します。購入者が受け取ると取引が終わるので、相手を星で評価します。' },
       ],
       buy: [
@@ -113,15 +114,55 @@ export const ja = {
     composer: '欲しいもの、売りたいものを書いてください',
     photo: '写真を選んで出品する',
     send: '送る',
+    voice: {
+      start: '音声で入力',
+      stop: '止めて文字にする',
+      cancel: '取り消す',
+      starting: 'マイクを準備しています…',
+      speak: '話してください',
+      transcribing: '文字にしています…',
+      denied: 'マイクが使えません。ブラウザの設定でマイクを許可してください',
+      noSpeech: '聞き取れませんでした。もう一度お試しください',
+      failed: 'マイクを使えませんでした。もう一度お試しください',
+    },
     want: '探しものをする',
     sell: '商品を売る',
+    ask: 'アプリの使い方を知りたい',
+    todos: 'やることを確認する',
+    todosCount: (n: number) => `やることを確認する（${n}件）`,
+  },
+
+  ask: {
+    title: 'AI に質問する',
+    fromGuide: '分からないことは、AI に質問する',
+    intro: 'このアプリの使い方について、お答えします。',
+    examples: ['どうやって売るの？', '手数料はいくら？', 'いつ支払うの？', '取り消したいときは？'],
+    composer: '使い方について質問する',
+    composerLabel: '質問',
+    thinking: '調べています…',
   },
 
   agent: {
-    title: 'エージェント',
     name: 'エージェント',
-    lead: '出品した商品と探しものが、あなたの代わりに動いています。',
-    side: { buy: '探す', sell: '売る' },
+    /** 「探す」「売る」タブ（buy は探す側、sell は売る側） */
+    tab: {
+      buy: {
+        title: '探す',
+        lead: '探しものが、条件に合う商品を見つけて金額を相談します。',
+        list: '探しているもの',
+        add: '探しものを追加',
+        emptyTitle: '探しものは、まだありません',
+        emptyBody: '欲しいものを書くと、探しものが条件に合う商品を探しはじめます。',
+      },
+      sell: {
+        title: '売る',
+        lead: '出品した商品が、買い手を探して金額を相談します。',
+        list: '出品した商品',
+        add: '商品を出品する',
+        emptyTitle: '出品した商品は、まだありません',
+        emptyBody: '写真を撮って出品すると、商品が買い手を探しはじめます。',
+      },
+    },
     /** お知らせの文。sub は2行目（なければ商品の名前を出す） */
     noticeTypes: {
       message: { text: () => '新着メッセージがあります', sub: '' },
@@ -137,65 +178,52 @@ export const ja = {
       request: { text: (name: string) => `${name}からお願いがあります`, sub: '' },
     } as Record<string, { text: (name: string) => string; sub: string }>,
     noticeOther: 'お知らせがあります',
-    yourTurn: 'あなたの番',
-    /** あなたの番のカードのボタン */
+    todoTitle: 'やること',
+    /** やることのカードのボタン */
     turn: {
-      purchase: '購入手続きへ',
-      ship: '発送する',
-      receive: '受け取りを確認する',
-      cancel_respond: '取り消しの申請に答える',
+      purchase: '購入へ',
+      ship: '発送へ',
+      receive: '受け取りへ',
+      cancel_respond: '答える',
       set_price: '金額を決める',
       rate: '評価する',
       request: 'お願いを見る',
     } as Record<string, string>,
     turnOther: '開く',
+    /** やることのカードの1行の説明（p は金額。なければ空） */
+    todo: {
+      purchase: (p: string) => (p ? `${p} でまとまりました` : '金額がまとまりました'),
+      ship: (p: string) => (p ? `${p} で売れました` : '売れました'),
+      receive: () => '発送されました',
+      rate: () => '取引が終わりました',
+      cancelAsked: () => '取り消しの申請があります',
+      setPrice: () => '金額がまだ決まっていません',
+      request: () => '商品からお願いがあります',
+    } as Record<string, (p: string) => string>,
+    todoOther: '確認することがあります',
     deadline: (d: string) => `${d} まで`,
-    counts: { turn: '確認すること', progress: '進行中', searching: '相手を探している' },
-    progressLabel: (now: string) => `進み具合：${now}`,
-    allDone: 'すべて完了',
-    /** 5段階の進み具合の、段の名前 */
-    steps: {
-      sell: ['買い手を探す', '金額を相談', '購入を待つ', '発送する', '受け取りを待つ'],
-      buy: ['商品を探す', '金額を相談', '購入する', '発送を待つ', '受け取る'],
-    },
-    /** いまの状況の1文（商品・探しものが主語） */
-    status: {
+    /** 一覧の行の、状態の一言 */
+    row: {
       sell: {
         searching: '買い手を探しています',
-        paused: '買い手探しを止めています',
-        waitingPurchase: '金額がまとまりました。購入者の手続きを待っています',
-        ship: '売れました。発送してください',
-        awaitingShipment: '発送を待っています',
-        awaitingReceipt: '発送しました。購入者の受け取りを待っています',
-        setPrice: '金額を決めてください',
-        rate: '取引が終わりました。相手を評価してください',
-        request: 'お願いがあります',
+        paused: '止めています',
+        negotiating: '金額を相談中',
+        waitingPurchase: '購入待ち',
+        awaitingShipment: '発送待ち',
+        awaitingReceipt: '受け取り待ち',
+        cancelWaiting: '取り消しの返事待ち',
       },
       buy: {
-        searching: '商品を探しています',
-        paused: '探すのを止めています',
-        purchase: '金額がまとまりました。購入手続きをしてください',
-        awaitingShipment: '発送を待っています',
-        awaitingReceipt: '受け取りを待っています',
-        receive: '発送されました。届いたら、受け取りを確認してください',
-        rate: '取引が終わりました。相手を評価してください',
-        request: 'お願いがあります',
+        searching: '探しています',
+        paused: '止めています',
+        negotiating: '金額を相談中',
+        awaitingShipment: '発送待ち',
+        awaitingReceipt: '受け取り待ち',
+        cancelWaiting: '取り消しの返事待ち',
       },
-      negotiating: (r: number, max: number) => `金額を相談しています（${r} / ${max} 往復）`,
-      cancelAsked: '取り消しの申請があります',
-      cancelWaiting: '取り消しの返事を待っています',
-      other: '進行中です',
-    } as {
-      sell: Record<string, string>
-      buy: Record<string, string>
-      negotiating: (r: number, max: number) => string
-      cancelAsked: string
-      cancelWaiting: string
-      other: string
-    },
+      other: '進行中',
+    } as { sell: Record<string, string>; buy: Record<string, string>; other: string },
     hasRequest: 'お願いあり',
-    emptyTitle: 'まだ動いているものはありません',
-    emptyBody: '探しものを登録するか、商品を出品すると、エージェントが相手を探しはじめます。',
     refreshFailed: '最新の状況を読み込めませんでした。',
   },
 
@@ -243,7 +271,7 @@ export const ja = {
     editSubmit: 'この条件に変える',
     done: '探しています。見つかったら、エージェントがお知らせします。アプリを閉じていても大丈夫です。',
     doneStatus: '相手を探しています',
-    toAgent: 'エージェントタブで見る',
+    toTab: '「探す」タブで見る',
     doneNote: 'まとまらなかったときも、探しものは新しい出品を探し続けます。',
     needText: '欲しいものを書いてください',
     needPrice: '「これ以下なら買う」金額を、300円以上で入力してください',
@@ -299,6 +327,11 @@ export const ja = {
     category: 'カテゴリ',
     condition: '商品の状態',
     description: '説明',
+    listing: '商品の説明',
+    listingPlaceholder: '商品の説明を書く',
+    listingAiNote: 'AI が写真と入力から作りました。直せます',
+    listingFallback: '空のままなら、あなたが書いた文をそのまま載せます',
+    listingEmpty: '書かなくても出品できます',
     unconfirmed: '未確認',
     others: (n: number, names: string) => `ほか${n}項目（${names}）`,
     edit: '直す',
@@ -402,7 +435,7 @@ export const ja = {
     gone: { title: 'この商品は、もう購入できません', body: '期限を過ぎたか、出品が取り下げられました。探しものは、引き続き出品を探しています。' },
     goneSeller: { title: 'この相談は終わりました', body: '期限までに購入されなかったか、見送られました。商品は、引き続き買い手を探しています。' },
     completed: { title: '取引が決まりました', toOrder: '取引を見る' },
-    toAgent: 'エージェントタブへ',
+    toTab: { buyer: '「探す」タブへ', seller: '「売る」タブへ' },
   },
 
   purchase: {
@@ -444,8 +477,8 @@ export const ja = {
     done: {
       title: '購入しました',
       paid: (p: string) => `${p} の支払いが完了しました`,
-      next: '出品者が発送したら、お知らせします。届いたら、エージェントタブから「受け取った」を押してください。',
-      toAgent: 'エージェントタブへ',
+      next: '出品者が発送したら、お知らせします。届いたら、「探す」タブから「受け取った」を押してください。',
+      toTab: '「探す」タブへ',
       message: '出品者にメッセージ',
     },
     partner: '出品者',
@@ -474,6 +507,23 @@ export const ja = {
     label: 'メッセージ',
     none: 'まだメッセージはありません',
     detail: '取引内容',
+    partnerName: (name: string) => `${name} さん`,
+    partnerFallback: '取引の相手',
+    toProfile: (name: string) => `${name}さんのプロフィールを見る`,
+    profile: {
+      title: 'プロフィール',
+      recent: '最近の評価',
+    },
+    open: '相手にメッセージを送る',
+    assist: {
+      button: '返信アシスト',
+      thinking: '文案を考えています…',
+      title: '返信の文案',
+      note: 'AI の文案です。送る前に確かめてください',
+      pickHint: '押すと入力欄に入ります（書きかけの文は置き換わります）',
+      close: '文案を閉じる',
+      none: '文案を作れませんでした。もう一度試してください',
+    },
     rule: '連絡先の交換と、アプリの外での支払いはできません',
     blocked: {
       contact: '電話番号やメールアドレス、SNS の ID は送れません。お届け先は、購入のあと自動で出品者に伝わります。',
@@ -687,6 +737,8 @@ export const ja = {
     priceConsent: (p: string) => `${p} 以上で買い手が決まったら、あなたの確認なしで売れます。`,
     needPrice: '300円以上で入力してください',
     acceptOffers: '売却の打診を受ける',
+    description: '商品の説明',
+    descriptionNone: 'まだ説明はありません',
     info: '商品の情報',
     unconfirmed: '未確認',
     knowledge: '商品について調べたこと',
@@ -804,7 +856,7 @@ export const ja = {
       },
       {
         q: '出品するには',
-        a: 'チャットの「商品を売る」から写真を送ると、エージェントが商品名や状態を読み取ります。違うところを直し、「これ以上なら売る」金額を決めて、確認の画面で同意すると出品できます。',
+        a: '「bot」タブの「商品を売る」から写真を送ると、エージェントが商品名や状態を読み取ります。違うところを直し、「これ以上なら売る」金額を決めて、確認の画面で同意すると出品できます。',
       },
       {
         q: '「これ以上なら売る」「これ以下なら買う」金額は相手に見えますか',
@@ -1073,7 +1125,7 @@ export const ja = {
       {
         h: '売るときの流れ',
         list: [
-          'チャットの「商品を売る」から、写真を送る（本体は必ず1枚以上）',
+          '「bot」タブの「商品を売る」から、写真を送る（本体は必ず1枚以上）',
           '読み取られた商品名や状態を確かめて、違うところだけ直す',
           '「これ以上なら売る」金額を決める（必須。相手には見えません）',
           '確認の画面で、その金額以上なら確認なしで売れることに同意して出品する',
@@ -1084,7 +1136,7 @@ export const ja = {
       {
         h: '買うときの流れ',
         list: [
-          'チャットの入力欄に、欲しいものを文章で書いて送る',
+          '「bot」タブの入力欄に、欲しいものを文章で書いて送る',
           '条件（必ずほしい・あればうれしい）と「これ以下なら買う」金額を確かめて、「この条件で探す」を押す',
           '条件に合う商品が見つかると、探しものが金額を相談する',
           '金額がまとまったら、商品の写真と情報を確かめて購入する（3日以内）',
@@ -1117,12 +1169,12 @@ export const ja = {
         ],
       },
       {
-        h: 'エージェントタブの見かた',
+        h: '「探す」「売る」タブの見かた',
         list: [
-          'お知らせ：新着メッセージや、売れた・発送されたなどの知らせ',
-          'あなたの番：購入手続き、発送、受け取りなど、あなたがすること',
-          '金額を相談中：いま金額を相談している商品と探しもの',
-          '相手を探している：相手が見つかるのを待っている商品と探しもの',
+          '「探す」タブ：探しものの、いまの状態（探しています・金額を相談中・発送待ち など）',
+          '「売る」タブ：出品した商品の、いまの状態（買い手を探しています・金額を相談中・受け取り待ち など）',
+          'やること：購入手続き、発送、受け取りなど、あなたがすること。右上の「やることリスト」にもまとめて出ます',
+          'お知らせ（右上のベル）：新着メッセージや、売れた・発送されたなどの知らせ',
         ],
       },
       {
@@ -1143,7 +1195,7 @@ export const ja = {
     toc: '目次',
     loading: '読み込んでいます',
     notFound: 'ページが見つかりません',
-    backToChat: 'チャットに戻る',
+    backToBot: 'bot に戻る',
     back: '戻る',
     mainMenu: 'メイン',
     gap: '　',

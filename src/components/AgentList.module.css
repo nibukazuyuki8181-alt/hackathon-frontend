@@ -1,0 +1,116 @@
+/* 「やること」のカード。名前、1行の説明、右にボタン */
+.todo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  min-height: 72px;
+  padding: 14px 16px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.todo:hover {
+  border-color: var(--color-line-strong);
+  color: var(--color-text);
+}
+
+.todoPic {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border-radius: 10px;
+  background: var(--color-thumb);
+  object-fit: cover;
+}
+
+.todoText {
+  flex: 1;
+  min-width: 0;
+}
+
+.todoName {
+  display: block;
+  font-size: 16px;
+  font-weight: var(--fw-bold);
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.todoSub {
+  display: block;
+  margin-top: 3px;
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+  color: var(--color-text-sub);
+}
+
+.todoGo {
+  flex: none;
+  display: flex;
+  align-items: center;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 10px;
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-medium);
+  white-space: nowrap;
+}
+
+.todo:hover .todoGo {
+  background: var(--color-primary-hover);
+}
+
+/* 一覧の1行。名前と状態の一言だけ */
+.row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  min-height: 60px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--color-line);
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.row:hover {
+  color: var(--color-primary-hover);
+}
+
+.rowPic {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  background: var(--color-thumb);
+  object-fit: cover;
+}
+
+.rowName {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 16px;
+  line-height: 1.4;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rowStatus {
+  flex: none;
+  font-size: var(--fs-sm);
+  color: var(--color-text-sub);
+  white-space: nowrap;
+}
+
+.rowChevron {
+  flex: none;
+  display: flex;
+  color: var(--color-text-faint);
+}

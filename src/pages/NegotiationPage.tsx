@@ -12,6 +12,7 @@ import { PartnerBio, PartnerRatings } from '../components/Stars'
 import { Alert, AppHeader, BottomAction, ErrorState, InlineNotice, Row } from '../components/ui'
 import { useConfirm } from '../components/useConfirm'
 import ui from '../components/ui.module.css'
+import { roleTab } from '../lib/agentLinks'
 import { dateTime, yen } from '../lib/format'
 import { tr } from '../lib/tr'
 import { usePolling } from '../lib/usePolling'
@@ -64,7 +65,7 @@ export function NegotiationPage() {
   if (!n)
     return (
       <div className={ui.page}>
-        <AppHeader title={t.title} back backTo="/agent" />
+        <AppHeader title={t.title} back backTo={roleTab()} />
         {res.error ? <ErrorState message={res.error} onRetry={() => void res.reload()} /> : <AgentLoading label={texts.common.loading} />}
       </div>
     )
@@ -87,15 +88,15 @@ export function NegotiationPage() {
 
   return (
     <div className={ui.page}>
-      <AppHeader title={n.item.name || t.title} back backTo="/agent" />
+      <AppHeader title={n.item.name || t.title} back backTo={roleTab(n.role)} />
       {res.refreshError && waiting && <InlineNotice message={res.refreshError} onRetry={() => void res.reload()} />}
       <div className={ui.state} role="status">
         {waiting && <AgentCircle size={72} blink />}
         <h2 className={ui.stateTitle}>{state.title}</h2>
         {state.body && <p className={ui.stateBody}>{state.body}</p>}
         <div className={ui.stateActions}>
-          <Link to="/agent" className={ui.buttonOutline}>
-            {t.toAgent}
+          <Link to={roleTab(n.role)} className={ui.buttonOutline}>
+            {t.toTab[n.role]}
           </Link>
         </div>
       </div>
@@ -165,7 +166,7 @@ function Purchase({ n, reload, refreshError }: { n: Negotiation; reload: () => P
     const ok = await run(() => declineNegotiation(n.id))
     if (ok) {
       void agent.reload()
-      navigate('/agent', { replace: true })
+      navigate(roleTab(n.role), { replace: true })
     }
   }
 
@@ -174,7 +175,7 @@ function Purchase({ n, reload, refreshError }: { n: Negotiation; reload: () => P
 
   return (
     <div className={ui.page}>
-      <AppHeader title={p.title} back backTo="/agent" />
+      <AppHeader title={p.title} back backTo={roleTab(n.role)} />
       {refreshError && <InlineNotice message={refreshError} onRetry={() => void reload()} />}
 
       <section className={ui.section} style={{ gap: 0 }}>

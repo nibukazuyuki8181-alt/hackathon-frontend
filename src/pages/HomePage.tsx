@@ -1,23 +1,47 @@
-import { useState, type FormEvent } from 'react'
+import { useCallback, useRef, useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router'
+import { useAgent } from '../agent/AgentContext'
 import { AgentCircle } from '../components/agent/Agent'
-import { CameraIcon, ScanIcon, SearchIcon, SendIcon } from '../components/icons'
+import { Thinking } from '../components/Chat'
+import { CameraIcon, ChecklistIcon, HelpIcon, MicIcon, ScanIcon, SearchIcon, SendIcon, StopIcon } from '../components/icons'
 import { Logo } from '../components/Logo'
 import { TopBar } from '../components/TopIcons'
 import ui from '../components/ui.module.css'
 import { handOffFiles } from '../lib/handoff'
+import { useVoiceInput } from '../lib/useVoiceInput'
+import { appendTranscript, formatElapsed } from '../lib/voice'
 import { texts } from '../texts'
 import styles from './HomePage.module.css'
 
 const t = texts.home
+const MAX_LENGTH = 1000
 
 /**
- * ホーム。対話の入口だけ: 入力欄（文章を書いて送ると探しもの、写真を選ぶと出品）と、2つの入口。
- * 確認することは、右上の「やることリスト」とエージェントタブで見る。
+ * ホーム。対話の入口だけ: 入力欄（文章を書いて送ると探しもの、写真を選ぶと出品）と、4つの入口（探しもの・出品・アプリの使い方・やることの確認）。
+ * やることの件数は、右上の「やることリスト」と同じ数（GET /me/agent の your_turn）。
  */
 export function HomePage() {
   const navigate = useNavigate()
+  const todos = useAgent().data?.your_turn.length ?? 0
   const [text, setText] = useState('')
+  const textarea = useRef<HTMLTextAreaElement>(null)
+
+  // 聞き取った文は入力欄に入れるだけで、送らない（直してから送れるように）
+  const voice = useVoiceInput(
+    useCallback((heard: string) => {
+      setText((current) => appendTranscript(current, heard, MAX_LENGTH))
+      // 入力欄に戻り、文の終わりにカーソルを置く
+      requestAnimationFrame(() => {
+        const el = textarea.current
+        if (!el) return
+        el.focus()
+        el.setSelectionRange(el.value.length, el.value.length)
+        el.scrollTop = el.scrollHeight
+      })
+    }, []),
+  )
+  const recording = voice.state === 'recording'
+  const busy = voice.state !== 'idle'
 
   const send = (e: FormEvent) => {
     e.preventDefault()
@@ -47,37 +71,75 @@ export function HomePage() {
       <section className={styles.entry}>
         <form className={styles.composer} onSubmit={send}>
           <textarea
+            ref={textarea}
             className={styles.textarea}
             rows={2}
             aria-label={t.composerLabel}
             placeholder={t.composer}
             value={text}
-            maxLength={1000}
+            maxLength={MAX_LENGTH}
             onChange={(e) => setText(e.target.value)}
             onKeyDown={(e) => {
               if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) send(e)
             }}
           />
           <div className={styles.composerRow}>
-            <label className={styles.photo}>
-              <CameraIcon />
-              <input
-                type="file"
-                accept="image/*"
-                multiple
-                aria-label={t.photo}
-                onChange={(e) => {
-                  const files = Array.from(e.target.files ?? [])
-                  e.target.value = ''
-                  pick(files)
-                }}
-              />
-            </label>
+            <div className={styles.tools}>
+              {!busy && (
+                <label className={styles.photo}>
+                  <CameraIcon />
+                  <input
+                    type="file"
+                    accept="image/*"
+                    multiple
+                    aria-label={t.photo}
+                    onChange={(e) => {
+                      const files = Array.from(e.target.files ?? [])
+                      e.target.value = ''
+                      pick(files)
+                    }}
+                  />
+                </label>
+              )}
+              {voice.supported && (
+                <button
+                  type="button"
+                  className={recording ? `${styles.mic} ${styles.micOn}` : styles.mic}
+                  aria-label={recording ? t.voice.stop : t.voice.start}
+                  title={recording ? t.voice.stop : t.voice.start}
+                  aria-pressed={recording}
+                  disabled={busy && !recording}
+                  onClick={recording ? voice.stop : voice.start}
+                >
+                  {recording ? <StopIcon /> : <MicIcon />}
+                </button>
+              )}
+              {voice.state === 'starting' && <Thinking>{t.voice.starting}</Thinking>}
+              {recording && (
+                <>
+                  <span className={styles.voiceStatus}>
+                    <span role="status">{t.voice.speak}</span>
+                    <span className={styles.voiceTime} role="timer" aria-live="off">
+                      {formatElapsed(voice.seconds)}
+                    </span>
+                  </span>
+                  <button type="button" className={styles.voiceCancel} onClick={voice.cancel}>
+                    {t.voice.cancel}
+                  </button>
+                </>
+              )}
+              {voice.state === 'transcribing' && <Thinking>{t.voice.transcribing}</Thinking>}
+            </div>
             <button className={styles.send} aria-label={t.send} disabled={!text.trim()}>
               <SendIcon />
             </button>
           </div>
         </form>
+        {voice.error && (
+          <p className={`${ui.error} ${styles.voiceError}`} role="alert">
+            {voice.error}
+          </p>
+        )}
         <div className={styles.shortcuts}>
           <Link to="/want/new" className={styles.shortcut}>
             <SearchIcon />
@@ -86,6 +148,17 @@ export function HomePage() {
           <Link to="/sell/new" className={styles.shortcut}>
             <ScanIcon />
             {t.sell}
+          </Link>
+          <Link to="/guide" className={`${styles.shortcut} ${styles.shortcutWide}`}>
+            <HelpIcon />
+            {t.ask}
+          </Link>
+          <Link to="/todos" className={`${styles.shortcut} ${styles.shortcutWide}`} aria-label={todos > 0 ? t.todosCount(todos) : undefined}>
+            <span className={styles.shortcutIcon}>
+              <ChecklistIcon size={17} />
+              {todos > 0 && <span className={styles.badge}>{todos}</span>}
+            </span>
+            {t.todos}
           </Link>
         </div>
       </section>

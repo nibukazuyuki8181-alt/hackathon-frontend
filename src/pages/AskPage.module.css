@@ -1,0 +1,17 @@
+/* やりとりの並び（対話の画面の並びと同じ間隔） */
+.talk {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-width: 0;
+}
+
+.talk:empty {
+  display: none;
+}
+
+/* AI の答え。改行をそのまま出す */
+.answer {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

@@ -74,6 +74,7 @@ export function Composer({
   below,
   maxLength = 1000,
   autoFocus,
+  initialText = '',
 }: {
   placeholder: string
   label: string
@@ -84,8 +85,10 @@ export function Composer({
   below?: ReactNode
   maxLength?: number
   autoFocus?: boolean
+  /** 初めから入れておく文（送れなかった文を戻すとき） */
+  initialText?: string
 }) {
-  const [text, setText] = useState('')
+  const [text, setText] = useState(initialText)
   const [sending, setSending] = useState(false)
   const submit = async (e: FormEvent) => {
     e.preventDefault()

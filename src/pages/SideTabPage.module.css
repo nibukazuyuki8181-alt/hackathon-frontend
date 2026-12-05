@@ -1,0 +1,65 @@
+.h1 {
+  margin: 0;
+  font-size: var(--fs-2xl);
+  font-weight: var(--fw-bold);
+  line-height: 1.4;
+}
+
+.lead {
+  margin: 2px 0 0;
+  padding: 0 var(--gutter);
+  font-size: var(--fs-sm);
+  line-height: 1.6;
+  color: var(--color-text-sub);
+}
+
+.h2 {
+  margin: 0 0 2px;
+  font-size: var(--fs-md);
+  font-weight: var(--fw-bold);
+  line-height: 1.5;
+}
+
+/* 「やること」の節 */
+.todos {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 20px var(--gutter) 0;
+}
+
+/* 一覧の節（1行ずつ） */
+.list {
+  display: flex;
+  flex-direction: column;
+  padding: 24px var(--gutter) 0;
+}
+
+.rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.addBox {
+  padding: 20px var(--gutter) 32px;
+}
+
+/* いちばん下の、線だけの追加ボタン */
+.add {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  border: 1px solid var(--color-outline);
+  border-radius: var(--radius);
+  color: var(--color-text);
+  font-size: var(--fs-md);
+  text-decoration: none;
+}
+
+.add:hover {
+  background: var(--color-surface);
+  color: var(--color-text);
+}

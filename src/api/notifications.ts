@@ -1,4 +1,4 @@
-/** お知らせの API。一覧はエージェントタブ（GET /me/agent の notices）で受け取り、ここでは既読にするだけ */
+/** お知らせの API。一覧は GET /me/agent の notices で受け取り、ここでは既読にするだけ */
 import { request } from './client'
 
 /** 未読のお知らせをすべて既読にする */
