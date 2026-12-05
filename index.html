@@ -6,6 +6,17 @@
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <meta name="theme-color" content="#222222" />
+    <script>
+      // 画面の色を、描く前に決める（白を選んだ人に、一瞬だけ濃い画面が出ないように）。決まりは src/lib/prefs.ts と同じ
+      try {
+        var t = (JSON.parse(localStorage.getItem('wanted.prefs') || '{}') || {}).theme
+        if (t === 'system') t = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'
+        if (t === 'light') {
+          document.documentElement.dataset.theme = 'light'
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#ffffff')
+        }
+      } catch (e) {}
+    </script>
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />

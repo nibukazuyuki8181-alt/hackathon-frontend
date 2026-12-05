@@ -70,6 +70,38 @@
   --font-family: 'Inter', 'Noto Sans JP', 'Hiragino Sans', system-ui, sans-serif;
 }
 
+/*
+ * 白基調（マイページの「画面の色」で選ぶ。<html data-theme="light">）。色だけを差し替える。
+ * 緑は、白地の上の文字としても、白抜きの印（バッジ）の地としても読めるよう、濃くしている。
+ */
+:root[data-theme='light'] {
+  --color-bg: #ffffff;
+  --color-surface: #f4f4f4;
+  --color-surface-low: #f0f0f0;
+  --color-thumb: #e6e6e6;
+  --color-text: #222222;
+  --color-text-soft: #3a3a3a;
+  --color-text-sub: #595959;
+  --color-text-faint: #737373;  /* 白地の上で 4.5:1 以上 */
+  --color-line: #e6e6e6;
+  --color-line-strong: #d0d0d0;
+  --color-outline: #b3b3b3;
+  --color-primary: #222222;     /* 主な操作ボタン（濃い地に白い文字） */
+  --color-primary-hover: #000000;
+  --color-on-primary: #ffffff;
+  --color-accent: #0e8a5c;
+  --color-accent-soft: rgba(14, 138, 92, 0.12);
+  --color-danger: #c8372d;
+  --color-danger-line: #f0c4bf;
+  --color-success: #0e8a5c;
+  --color-eye: #1fc488;
+  --color-focus: #0e8a5c;
+  --color-float: rgba(255, 255, 255, 0.9);
+  --color-float-glass: rgba(255, 255, 255, 0.55);
+  --color-float-line: rgba(0, 0, 0, 0.08);
+  --color-float-on: rgba(0, 0, 0, 0.06);
+}
+
 @media (min-width: 600px) {
   :root {
     --gutter: 24px;

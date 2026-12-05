@@ -77,6 +77,7 @@ export function MyPage() {
         </p>
       )}
       <Row label={t.language} value={LANG_NAMES[getPrefs().lang]} to="/mypage/settings/language" />
+      <Row label={t.theme} value={texts.settings.themeNames[getPrefs().theme]} to="/mypage/settings/theme" />
       <Row label={t.howTo} to="/guide" />
       <Row label={t.help} to="/help" />
       <Row label={t.legal} to="/legal" />

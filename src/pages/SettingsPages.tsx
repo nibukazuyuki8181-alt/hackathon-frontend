@@ -7,7 +7,7 @@ import { PasswordInput } from '../components/PasswordInput'
 import { AppHeader, Row, SectionBand } from '../components/ui'
 import ui from '../components/ui.module.css'
 import { auth } from '../lib/firebase'
-import { getPrefs, setPrefs } from '../lib/prefs'
+import { getPrefs, setPrefs, type Theme } from '../lib/prefs'
 import { texts } from '../texts'
 
 const t = texts.settings
@@ -233,6 +233,35 @@ export function LanguageSettingsPage() {
         <p className={ui.note} role="status">
           {message}
         </p>
+      </div>
+    </>
+  )
+}
+
+const THEMES: readonly Theme[] = ['dark', 'light', 'system']
+
+/** 画面の色: ダーク・白・端末の設定に合わせる（端末に保存。選ぶとその場で切り替わる） */
+export function ThemeSettingsPage() {
+  const [theme, setTheme] = useState(getPrefs().theme)
+  const change = (next: Theme) => {
+    setTheme(next)
+    setPrefs({ theme: next })
+  }
+  return (
+    <>
+      <AppHeader title={t.themeTitle} back backTo="/mypage" />
+      <div className={ui.section} style={{ paddingTop: 24 }}>
+        <label className={ui.field}>
+          {t.theme}
+          <select className={ui.select} value={theme} onChange={(e) => change(e.target.value as Theme)}>
+            {THEMES.map((k) => (
+              <option key={k} value={k}>
+                {t.themeNames[k]}
+              </option>
+            ))}
+          </select>
+          <span className={ui.fieldHint}>{t.themeNote}</span>
+        </label>
       </div>
     </>
   )
