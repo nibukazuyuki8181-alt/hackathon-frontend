@@ -24,6 +24,14 @@ const UNDER: Record<string, string> = { '/ask': '/' }
 const LIVE = ['/', WANTS_TAB, SELLS_TAB, '/mypage', '/todos', '/notifications']
 
 /**
+ * 探しもの・出品の詳細も、開いている間は裏の処理（相手探し・交渉）を進める。
+ * 候補の金額がまとまるのを待つ人は、この画面を見ているため（1分ごとの処理だけだと、まとまるまで数分かかることがある）。
+ */
+const LIVE_DETAIL = /^\/(intents|items)\/\d+$/
+
+const isLive = (pathname: string) => LIVE.includes(pathname) || LIVE_DETAIL.test(pathname)
+
+/**
  * ログイン後の画面の外枠。スマホとタブレットでは下のタブ、PCでは左の縦メニュー（同じ4項目）。
  * 外枠は画面の高さに固定し、本文の領域だけをスクロールさせる。
  * 下のタブは、スクロールしない外枠の下端に浮かせたカプセル（position: fixed は使わない）。本文の下には、タブに隠れない分の余白を足す。
@@ -34,7 +42,7 @@ export function AppShell() {
   const { pathname } = useLocation()
   const isTab = tabs.some((t) => t.to === pathname)
   return (
-    <AgentProvider live={LIVE.includes(pathname)}>
+    <AgentProvider live={isLive(pathname)}>
       <div className={styles.shell} data-tabs={isTab}>
         <ScrollArea>
           <main className={styles.content}>
