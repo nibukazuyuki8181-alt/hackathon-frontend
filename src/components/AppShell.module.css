@@ -9,8 +9,8 @@
  * 本文の下には、タブに隠れない分の余白（タブの高さ＋上下の余白＋iPhone の下端の余白）を足す。
  */
 .shell {
-  --tab-height: 64px;
-  --tab-bottom: calc(var(--safe-bottom) + 10px); /* カプセルの下の余白 */
+  --tab-height: 60px;
+  --tab-bottom: calc(var(--safe-bottom) + 12px); /* カプセルの下の余白 */
   position: relative;
   flex: 1;
   min-height: 0;
@@ -39,7 +39,7 @@
   z-index: 10;
   display: flex;
   justify-content: center;
-  padding: 0 14px var(--tab-bottom);
+  padding: 0 22px var(--tab-bottom);
   pointer-events: none;
 }
 
@@ -61,7 +61,7 @@
   grid-auto-flow: column;
   grid-auto-columns: minmax(0, 1fr);
   gap: 2px;
-  padding: 5px;
+  padding: 4px;
   border: 1px solid var(--color-float-line);
   border-radius: var(--radius-pill);
   background: var(--color-float);
@@ -78,12 +78,12 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 3px;
+  gap: 4px;
   height: 100%;
   border-radius: var(--radius-pill);
-  font-size: var(--fs-xs);
+  font-size: 11px;
   font-weight: var(--fw-medium);
-  line-height: 1.3;
+  line-height: 1.2;
   white-space: nowrap;
   color: var(--color-text);
   text-decoration: none;
@@ -109,8 +109,8 @@
 
 .badge {
   position: absolute;
-  top: -4px;
-  left: 17px;
+  top: -5px;
+  left: 16px;
   min-width: 16px;
   height: 16px;
   padding: 0 4px;
