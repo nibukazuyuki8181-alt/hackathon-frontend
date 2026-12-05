@@ -8,7 +8,24 @@
 
 html {
   color-scheme: dark;
+}
+
+html[data-theme='light'] {
+  color-scheme: light;
+}
+
+html {
   background: var(--color-bg);
+}
+
+/* ロゴは、画面の色に合う版だけを見せる（components/Logo.tsx） */
+.logo-on-light,
+html[data-theme='light'] .logo-on-dark {
+  display: none !important;
+}
+
+html[data-theme='light'] .logo-on-light {
+  display: inline !important;
 }
 
 body {

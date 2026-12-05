@@ -809,6 +809,7 @@ export const ja = {
     account: 'アカウント',
     emailNotify: 'メールでも知らせる',
     language: '言語',
+    theme: '画面の色',
     howTo: '使い方',
     help: 'ヘルプセンター',
     legal: '規約・ポリシー',
@@ -849,6 +850,10 @@ export const ja = {
     languageNote: '切り替えると、画面を読み直します。この端末だけに保存されます。商品の情報や交渉の文、カテゴリの名前は日本語のままです。',
     notifyLang: 'お知らせのメールの言語',
     notifyLangNote: 'アカウントに保存されます。',
+    themeTitle: '画面の色',
+    theme: '画面の色',
+    themeNames: { dark: 'ダーク', light: '白', system: '端末の設定に合わせる' },
+    themeNote: '選ぶとすぐに切り替わります。この端末だけに保存されます。',
   },
 
   restrictions: {
