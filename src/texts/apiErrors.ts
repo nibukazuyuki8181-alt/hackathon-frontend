@@ -56,5 +56,6 @@ export const apiErrorsEn: Record<string, string> = {
   redo_limit: 'A negotiation can only be restarted once.',
   restriction_confirm_required: 'Please check the notice and tick the box before listing.',
   terms_not_agreed: 'Please agree to the Terms of Service and Privacy Policy.',
+  too_many_images: 'Up to 20 photos per item.',
   unauthorized: 'Please log in.',
 }

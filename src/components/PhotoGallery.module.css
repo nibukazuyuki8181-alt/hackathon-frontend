@@ -118,3 +118,29 @@
   cursor: pointer;
   color: var(--color-text);
 }
+
+/* 写真の並びの最後の「＋ 写真を追加」の枠 */
+.add {
+  flex-shrink: 0;
+  min-width: 56px;
+  height: 56px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 0 10px;
+  border: 1px dashed var(--color-outline);
+  border-radius: 8px;
+  background: none;
+  color: var(--color-text-sub);
+  font: inherit;
+  font-size: var(--fs-micro);
+  line-height: 1.3;
+  cursor: pointer;
+}
+
+.add:hover {
+  color: var(--color-text);
+  border-color: var(--color-text-sub);
+}

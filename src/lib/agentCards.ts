@@ -6,6 +6,9 @@
 import type { AgentNegotiating, AgentRefs, AgentSearching, AgentSide, AgentSummary, AgentTrading, AgentTurn } from '../api/agent'
 import { ownLink, turnLink } from './agentLinks'
 
+/** 詳細の画面の「この商品からのお願い」の位置（URL の # の部分） */
+export const REQUEST_HASH = '#request'
+
 /** 進み具合の段の数（売る: 買い手を探す → 金額を相談 → 購入を待つ → 発送する → 受け取りを待つ） */
 export const STEP_COUNT = 5
 
@@ -93,7 +96,7 @@ export function turnCard(t: AgentTurn, index = 0): AgentCard {
     hasRequest: t.kind === 'request',
     turnKind: t.kind,
     deadline: t.deadline ?? null,
-    link: turnLink(t),
+    link: t.kind === 'request' ? `${turnLink(t)}${REQUEST_HASH}` : turnLink(t),
   }
 }
 
@@ -148,7 +151,8 @@ function searchingCard(s: AgentSearching, index: number): AgentCard {
     hasRequest: !!s.has_request,
     turnKind: null,
     deadline: null,
-    link: ownLink(s),
+    // お願いがあるときは、詳細のお願いの位置まで下げる
+    link: s.has_request ? `${ownLink(s)}${REQUEST_HASH}` : ownLink(s),
   }
 }
 

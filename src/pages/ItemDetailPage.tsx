@@ -1,14 +1,18 @@
-import { useState } from 'react'
-import { useNavigate, useParams } from 'react-router'
+import { useEffect, useState } from 'react'
+import { useLocation, useNavigate, useParams } from 'react-router'
 import { useAgent } from '../agent/AgentContext'
-import { deleteItem, getItem, updateItem, type Attribute, type ItemUpdate, type OwnItem } from '../api/items'
+import { deleteItem, getItem, updateItem, type Attribute, type ImageKind, type ItemUpdate, type OwnItem } from '../api/items'
+import { AddItemPhotos } from '../components/AddItemPhotos'
 import { AgentLine, AgentLoading } from '../components/agent/Agent'
 import { PhotoGallery } from '../components/PhotoGallery'
+import gallery from '../components/PhotoGallery.module.css'
 import { ShippingFields } from '../components/ShippingFields'
 import { AppHeader, ErrorState, StyleChoice, Switch } from '../components/ui'
 import { useConfirm } from '../components/useConfirm'
 import ui from '../components/ui.module.css'
+import { REQUEST_HASH } from '../lib/agentCards'
 import { yen } from '../lib/format'
+import { photoKindFor } from '../lib/itemPhotos'
 import { formatPriceInput, isValidPrice, parsePrice } from '../lib/price'
 import { useAction, useResource } from '../lib/useResource'
 import { texts } from '../texts'
@@ -29,8 +33,17 @@ export function ItemDetailPage() {
   const [priceEdit, setPriceEdit] = useState<string | null>(null)
   const [attrEdit, setAttrEdit] = useState<Record<string, string> | null>(null)
   const [requestLater, setRequestLater] = useState(false)
+  // 写真を足す欄。開いている間は、選んでいる写真の種類が入る
+  const [photoKind, setPhotoKind] = useState<ImageKind | null>(null)
+  const { hash } = useLocation()
   const [confirm, dialog] = useConfirm()
   const item = res.data
+
+  // エージェントタブの「お願いあり」から来たときは、お願いの位置まで下げる
+  const loaded = !!item
+  useEffect(() => {
+    if (loaded && hash === REQUEST_HASH) document.getElementById(REQUEST_HASH.slice(1))?.scrollIntoView({ block: 'center' })
+  }, [loaded, hash])
 
   if (!item)
     return (
@@ -43,6 +56,9 @@ export function ItemDetailPage() {
   const locked = item.status !== 'active'
   const needPrice = item.min_price === null && item.status === 'active'
   const missing = item.attributes.filter((a) => !a.value)
+  // お願いに答えるには、どの写真を撮ればよいか
+  const requestKind = photoKindFor(missing.map((a) => a.key))
+  const requestPhoto = t.requestPhoto(texts.sell.photoKinds[requestKind])
 
   /** 押した時点で表示を変え、保存できなければ元に戻す */
   const save = async (body: ItemUpdate, optimistic: Partial<OwnItem> = {}) => {
@@ -87,8 +103,28 @@ export function ItemDetailPage() {
   return (
     <div className={ui.page}>
       <AppHeader title={t.title} back backTo="/agent" />
-      <section className={ui.section} style={{ gap: 0 }}>
-        <PhotoGallery images={item.images} />
+      <section id="photos" className={ui.section} style={{ gap: 0 }}>
+        <PhotoGallery
+          images={item.images}
+          trailing={
+            item.status !== 'sold' && (
+              <button type="button" className={gallery.add} aria-expanded={photoKind !== null} onClick={() => setPhotoKind((k) => (k ? null : 'main'))}>
+                <span aria-hidden="true">＋</span>
+                {t.addPhoto}
+              </button>
+            )
+          }
+        />
+        <AddItemPhotos
+          item={item}
+          kind={photoKind}
+          onKind={setPhotoKind}
+          onClose={() => setPhotoKind(null)}
+          onUpdated={(next) => {
+            res.setData(next)
+            void agent.reload()
+          }}
+        />
         <h2 style={{ margin: '16px 0 10px', fontSize: 20, fontWeight: 700, lineHeight: 1.5 }}>{item.name}</h2>
         <AgentLine>{t.status[statusKey(item)]}</AgentLine>
       </section>
@@ -102,13 +138,30 @@ export function ItemDetailPage() {
         </section>
       )}
 
-      {item.has_request && missing.length > 0 && !requestLater && !attrEdit && item.status !== 'sold' && (
-        <section className={ui.section} style={{ paddingTop: 0 }}>
+      {item.has_request && !requestLater && !attrEdit && item.status !== 'sold' && (
+        <section id={REQUEST_HASH.slice(1)} className={ui.section} style={{ paddingTop: 0 }}>
           <div className={ui.cardOutline}>
             <strong style={{ fontSize: 14 }}>{t.requestTitle}</strong>
-            <span style={{ fontSize: 14, lineHeight: 1.7 }}>{t.requestBody(missing.map((a) => texts.attributes[a.key] ?? a.key).join(texts.common.sep))}</span>
+            <span style={{ fontSize: 14, lineHeight: 1.7 }}>
+              {missing.length > 0 && t.requestBody(missing.map((a) => texts.attributes[a.key] ?? a.key).join(texts.common.sep))}
+              {requestPhoto[0]}
+              <strong>{requestPhoto[1]}</strong>
+              {requestPhoto[2]}
+            </span>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-              <button type="button" className={ui.buttonCard} style={{ width: 'auto', borderRadius: 22, padding: '6px 18px' }} onClick={() => setAttrEdit({})}>
+              <button
+                type="button"
+                className={ui.buttonCard}
+                style={{ width: 'auto', borderRadius: 22, padding: '6px 18px' }}
+                onClick={() => {
+                  // 写真を足す欄を、お願いに合う種類を選んだ状態で開く（欄は写真の並びのすぐ下）
+                  setPhotoKind(requestKind)
+                  document.getElementById('photos')?.scrollIntoView({ block: 'start' })
+                }}
+              >
+                {t.requestAddPhoto}
+              </button>
+              <button type="button" className={ui.buttonSmall} onClick={() => setAttrEdit({})}>
                 {t.requestOpen}
               </button>
               <button type="button" className={ui.buttonText} style={{ width: 'auto' }} onClick={() => setRequestLater(true)}>
