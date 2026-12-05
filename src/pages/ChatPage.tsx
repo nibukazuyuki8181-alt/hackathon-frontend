@@ -12,7 +12,7 @@ import { AppHeader, ErrorState, InlineNotice } from '../components/ui'
 import ui from '../components/ui.module.css'
 import { roleTab } from '../lib/agentLinks'
 import { mergeMessages, nextCursor } from '../lib/chatMessages'
-import { chatTime } from '../lib/format'
+import { chatTime, yen } from '../lib/format'
 import { partnerOf, partnerPath } from '../lib/partner'
 import { assistReducer, initialAssist, MESSAGE_MAX } from '../lib/replyAssist'
 import { usePolling } from '../lib/usePolling'
@@ -119,7 +119,7 @@ function Thread({ cid }: { cid: number }) {
     <div className={ui.page}>
       <AppHeader
         title={t.partnerName(partner.name)}
-        sub={[c.item.name, t.stage[c.stage] ?? ''].filter(Boolean).join(texts.common.sep)}
+        sub={[c.item.name, c.price ? yen(c.price) : '', t.stage[c.stage] ?? ''].filter(Boolean).join(texts.common.sep)}
         align="start"
         titleLink={{ to: partnerPath(c.id), label: t.toProfile(partner.name), before: <Avatar url={partner.avatarUrl} size={36} name={partner.name} /> }}
         back

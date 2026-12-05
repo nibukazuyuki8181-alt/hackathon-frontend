@@ -15,6 +15,8 @@ export type Conversation = {
   partner_name: string
   /** 相手のアイコン（なければ空。サーバーがまだ返さない間は undefined） */
   partner_avatar_url?: string
+  /** まとまった金額（なければ null） */
+  price?: number | null
   item: { name: string; image_url: string }
   last: ChatMessage | null
 }

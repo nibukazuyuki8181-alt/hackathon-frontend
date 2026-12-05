@@ -149,11 +149,11 @@ export function HomePage() {
             <ScanIcon />
             {t.sell}
           </Link>
-          <Link to="/ask" className={styles.shortcut}>
+          <Link to="/ask" className={`${styles.shortcut} ${styles.shortcutWide}`}>
             <HelpIcon />
             {t.ask}
           </Link>
-          <Link to="/todos" className={styles.shortcut} aria-label={todos > 0 ? t.todosCount(todos) : undefined}>
+          <Link to="/todos" className={`${styles.shortcut} ${styles.shortcutWide}`} aria-label={todos > 0 ? t.todosCount(todos) : undefined}>
             <span className={styles.shortcutIcon}>
               <ChecklistIcon size={17} />
               {todos > 0 && <span className={styles.badge}>{todos}</span>}

@@ -223,6 +223,11 @@
   text-decoration: none;
 }
 
+/* 文が長い入口（使い方・やること）は、1段を1つで使う */
+.shortcutWide {
+  grid-column: 1 / -1;
+}
+
 .shortcut svg {
   flex: none;
 }
@@ -283,4 +288,16 @@
 
 .shortcut:hover {
   background: var(--color-surface);
+}
+
+/* 狭い画面でも、1段を1つで使う入口は横並びのまま（縦に積むと間延びする） */
+@media (max-width: 359px) {
+  .shortcut.shortcutWide {
+    flex-direction: row;
+    min-height: 48px;
+  }
+
+  .shortcutWide .shortcutIcon:has(.badge) {
+    margin-right: 7px;
+  }
 }

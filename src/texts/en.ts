@@ -129,13 +129,13 @@ export const en: Widen<typeof ja> = {
     },
     want: 'Look for something',
     sell: 'Sell an item',
-    ask: 'How to use',
+    ask: 'How do I use this?',
     todos: 'Check to-dos',
     todosCount: (n: number) => `Check to-dos (${n})`,
   },
 
   ask: {
-    title: 'Ask how it works',
+    title: 'How do I use this?',
     intro: 'Ask me anything about how to use this app.',
     examples: ['How do I sell?', 'How much is the fee?', 'When do I pay?', 'How do I cancel?'],
     composer: 'Ask about how the app works',
