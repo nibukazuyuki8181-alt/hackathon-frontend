@@ -63,7 +63,6 @@ export function MyPage() {
             <RatingSummary avg={me.rating_avg} count={me.rating_count} />
             {texts.common.gap}›
           </Link>
-          <div className={ui.note}>{me.email}</div>
         </div>
       </section>
 
