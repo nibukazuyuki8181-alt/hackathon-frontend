@@ -1,4 +1,6 @@
 import type { ReactNode } from 'react'
+import { Link } from 'react-router'
+import { useAuth } from '../auth/AuthContext'
 import { getRestrictions } from '../api/items'
 import { AgentLoading } from '../components/agent/Agent'
 import { AppHeader, ErrorState, Row, SectionBand } from '../components/ui'
@@ -125,7 +127,7 @@ export function PrivacyPage() {
 }
 
 /** 大きな項目だけを並べ、押した項目の中身をその下に開く（いくつでも同時に開ける） */
-function Accordion({ title, lead, body }: { title: string; lead: string; body: readonly DocSection[] }) {
+function Accordion({ title, lead, body, footer }: { title: string; lead: string; body: readonly DocSection[]; footer?: ReactNode }) {
   return (
     <>
       <AppHeader title={title} back />
@@ -154,6 +156,7 @@ function Accordion({ title, lead, body }: { title: string; lead: string; body: r
             </details>
           ))}
         </div>
+        {footer}
       </article>
     </>
   )
@@ -162,7 +165,14 @@ function Accordion({ title, lead, body }: { title: string; lead: string; body: r
 /** 使い方（売るとき・買うときの流れと、こつ） */
 export function HowToPage() {
   const g = texts.guide
-  return <Accordion title={g.title} lead={g.lead} body={g.body} />
+  const auth = useAuth()
+  // ログインしているときだけ、AI に質問する入口を出す（質問の画面はログイン後だけ）
+  const footer = auth.status === 'ready' ? (
+    <Link to="/ask" className={ui.buttonCard} style={{ marginTop: 20, textDecoration: 'none' }}>
+      {texts.ask.fromGuide}
+    </Link>
+  ) : undefined
+  return <Accordion title={g.title} lead={g.lead} body={g.body} footer={footer} />
 }
 
 /** 取引の安全（代金の預かり・発送の期限・自動完了・取り消し・メッセージ・報告） */

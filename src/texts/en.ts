@@ -135,7 +135,8 @@ export const en: Widen<typeof ja> = {
   },
 
   ask: {
-    title: 'How do I use this?',
+    title: 'Ask the AI',
+    fromGuide: 'Still unsure? Ask the AI',
     intro: 'Ask me anything about how to use this app.',
     examples: ['How do I sell?', 'How much is the fee?', 'When do I pay?', 'How do I cancel?'],
     composer: 'Ask about how the app works',

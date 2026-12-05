@@ -47,7 +47,7 @@ export function AskPage() {
 
   return (
     <div className={ui.page}>
-      <AppHeader title={t.title} back />
+      <AppHeader title={t.title} back backTo="/guide" />
       <ChatLog watch={`${messages.length}/${pending}/${error}`}>
         <AgentSay>
           <p>{t.intro}</p>

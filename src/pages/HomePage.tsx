@@ -149,7 +149,7 @@ export function HomePage() {
             <ScanIcon />
             {t.sell}
           </Link>
-          <Link to="/ask" className={`${styles.shortcut} ${styles.shortcutWide}`}>
+          <Link to="/guide" className={`${styles.shortcut} ${styles.shortcutWide}`}>
             <HelpIcon />
             {t.ask}
           </Link>
