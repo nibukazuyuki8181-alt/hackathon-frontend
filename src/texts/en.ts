@@ -938,7 +938,7 @@ export const en: Widen<typeof ja> = {
     title: 'Terms and policies',
     terms: 'Terms of Service',
     privacy: 'Privacy Policy',
-    enacted: 'Established December 3, 2026 · Revised December 4, 2026',
+    enacted: 'Established December 3, 2026 · Revised December 5, 2026',
     termsLead:
       'These Terms of Service (the "Terms") set out the conditions for using "wanted" (the "Service"), provided by the operator of wanted (the "Operator"). Everyone who uses the Service (each a "User") uses it on the condition of agreeing to these Terms.',
     termsBody: [
@@ -950,7 +950,7 @@ export const en: Widen<typeof ja> = {
         h: 'Article 2 (Nature of the Service)',
         list: [
           'The Service is a prototype built for the UTTC hackathon. The Operator does not promise to keep providing it as a commercial service.',
-          'The Service matches listed items with wants (purchase requests) registered by Users, has an AI (agent) negotiate the price on behalf of the Users, and finalizes a trade when the buyer completes the purchase.',
+          'The Service matches listed items with wants (purchase requests) registered by Users, has an AI (agent) negotiate the price on behalf of the Users, and finalizes a trade when the buyer completes the purchase. The price may be negotiated with several partners at the same time.',
           'Payment in the Service is for demonstration only. No actual charge, holding of funds, refund or payout takes place. Labels such as "Paid" and "Refunded" exist only so that the flow of a trade can be tried. Users must not actually exchange money through the Service or outside it.',
           'The Service does not arrange delivery, guarantee trades, or mediate disputes between Users.',
         ],
@@ -961,7 +961,8 @@ export const en: Widen<typeof ja> = {
           '"Listing" means a User registering photos and information about an item and having it look for a buyer.',
           '"Want" means a User registering the conditions of an item they want and a "buy at or below" price, and having it look for a matching item.',
           '"Private price" means the "sell at or above" price of a listing and the "buy at or below" price of a want.',
-          '"Negotiation" means the AI of the Service discussing the price on behalf of both sides for a pair of a listing and a want.',
+          '"Negotiation" means the AI of the Service discussing the price on behalf of both sides for a pair of a listing and a want. Several negotiations may take place at the same time for one listing or for one want.',
+          '"Candidate" means an item, for a want, with which a negotiation is in progress or a price has been settled.',
           '"Trade" means a deal finalized when the buyer completes the purchase at the price settled in a negotiation.',
         ],
       },
@@ -989,6 +990,8 @@ export const en: Widen<typeof ja> = {
           'Sellers may list only items they own and can lawfully transfer.',
           'Sellers are responsible for confirming that the item information is accurate, including what was filled in by reading the photos. Reading results include estimates and may be wrong.',
           'Sellers must set a "sell at or above" price when listing. By listing, the seller agrees that when a negotiation settles at or above that price and the buyer completes the purchase, the trade is finalized without any further confirmation by the seller.',
+          'Negotiations with several interested buyers may take place at the same time for one item. The seller is shown only the number of people negotiating and the number of people with a settled price; the price with each interested buyer is not disclosed until a trade is finalized. The seller agrees that the item sells to whichever buyer with a settled price completes the purchase first, at the price settled with that buyer (at or above the "sell at or above" price), and that a higher price settled with another interested buyer does not take priority.',
+          'Until the item sells, the seller may change the details or price of a listing, stop looking for buyers, or delete the listing, even during a negotiation. When the item details are changed, or the listing is stopped or deleted, the negotiations in progress (including those with a settled price) are cancelled. When the "sell at or above" price is raised, the negotiations whose settled price does not reach it are cancelled.',
           'Sellers must not list items described in "What can\'t be listed". For items under "Check before listing", sellers must read the notice shown and declare that there is no problem before listing.',
           'Sellers must not state in the description that returns are not accepted even if there is a problem (for example "no returns" or "no claims, no returns").',
           'The selling fee is the rate shown on the listing confirmation screen (as this is a demo, it is not actually collected).',
@@ -997,15 +1000,18 @@ export const en: Widen<typeof ja> = {
       },
       {
         h: 'Article 7 (Wants)',
-        p: 'Users shall register wants only for items they intend to buy. Users shall check the conditions created from the text of a want before registering, and correct them as needed. Wants for items described in "What can\'t be listed" cannot be registered.',
+        p: 'Users shall register wants only for items they intend to buy. Users shall check the conditions created from the text of a want before registering, and correct them as needed. Wants for items described in "What can\'t be listed" cannot be registered. A want has at most 3 candidates at the same time. Until a trade is finalized, a User may change the conditions or price of a want, pause it, or delete it, even during a negotiation. When the conditions are changed, or the want is paused or deleted, its candidates are cancelled. When the "buy at or below" price is lowered, the candidates whose settled price exceeds it are cancelled.',
       },
       {
         h: 'Article 8 (Negotiation by AI and Purchase)',
         list: [
           'The AI of the Service is restricted, by mechanisms set by the Operator, from agreeing to a price outside the private prices.',
           'Statements by the AI are not themselves expressions of the Users\' intent. What is settled in a negotiation is not final until the buyer completes the purchase.',
+          'A settled price does not reserve the right to buy the item. When prices have been settled with several interested buyers for the same item, the one who completes the purchase first can buy it. The amount of the settled price does not matter.',
+          'An item that someone else purchased first is sold out, and the other negotiations for that item are cancelled. In that case, no payment arises for the Users who could not buy it. Their wants keep looking for other items.',
+          'Only one item can be purchased for one want. When the buyer purchases one of the candidates, the other candidates of the same want are cancelled.',
           'Buyers shall check the photos and information of the item and the settled price before completing the purchase. A User may not cancel a purchase on the ground that it was the AI\'s judgment (except for cancellation under Article 9).',
-          'If the purchase is not completed by the deadline (3 days after the price is settled), the negotiation is treated as not settled, and the item and the want look for a match again.',
+          'If the purchase is not completed by the deadline (for each candidate, 3 days after the price is settled), the negotiation is treated as not settled, and the item and the want keep looking for a match. Even before the deadline, the item is sold out if someone else purchases it first.',
           'A buyer may change the terms and renegotiate once per negotiation.',
         ],
       },
