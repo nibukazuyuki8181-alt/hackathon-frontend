@@ -752,6 +752,7 @@ export const ja = {
 
   rating: {
     none: '評価はまだありません',
+    someone: '取引の相手',
     summary: (avg: number, count: number) => `${avg.toFixed(1)}（${count}件）`,
     starsLabel: (n: number) => `星${Math.round(n * 10) / 10}`,
     choose: '評価',
