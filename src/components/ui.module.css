@@ -830,6 +830,51 @@ div.row {
   min-height: 46px;
 }
 
+/* 取り消せない操作の確認の、進めるボタン（赤の地に、地の色の文字） */
+.dialogActions .button[data-tone='danger'],
+.dialogActions .button[data-tone='danger']:hover {
+  border-color: var(--color-danger);
+  background: var(--color-danger);
+  color: var(--color-on-primary);
+  font-weight: var(--fw-bold);
+}
+
+.dialogTitle {
+  margin: 0 0 10px;
+  font-size: 18px;
+  font-weight: var(--fw-bold);
+  line-height: 1.5;
+}
+
+/* 画面の下から出る面（useConfirm の sheet）。左右いっぱい、上の角だけ丸い */
+.dialogSheet {
+  width: min(100%, var(--content-max));
+  max-width: 100%;
+  margin: auto auto 0;
+  padding: 14px var(--gutter) calc(24px + var(--safe-bottom));
+  border-width: 1px 0 0;
+  border-radius: 24px 24px 0 0;
+}
+
+.dialogSheet .dialogText {
+  font-size: var(--fs-base);
+  color: var(--color-text-soft);
+}
+
+.dialogSheet .dialogActions button {
+  min-height: var(--button-height);
+}
+
+/* 下から出る面の上の、つまみの印 */
+.dialogGrip {
+  display: block;
+  width: 40px;
+  height: 4px;
+  margin: 0 auto 16px;
+  border-radius: 2px;
+  background: var(--color-outline);
+}
+
 .visuallyHidden {
   position: absolute;
   width: 1px;

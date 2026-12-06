@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router'
 import { useAgent } from '../agent/AgentContext'
 import { listConversations } from '../api/conversations'
+import { getIntent } from '../api/intents'
 import { declineNegotiation, getNegotiation, listMyOrders, runJobs, type Negotiation } from '../api/negotiations'
 import { AgentCircle, AgentLoading } from '../components/agent/Agent'
 import { Avatar } from '../components/Avatar'
@@ -12,8 +13,11 @@ import { Alert, AppHeader, BottomAction, ErrorState, InlineNotice, Row } from '.
 import { useConfirm } from '../components/useConfirm'
 import ui from '../components/ui.module.css'
 import { checkoutLink, roleTab } from '../lib/agentLinks'
-import { dateTime, yen } from '../lib/format'
+import { yen } from '../lib/format'
+import { intentTitle } from '../lib/intentProgress'
+import { markCandidateSeen } from '../lib/seenCandidates'
 import { tr } from '../lib/tr'
+import { shortName } from '../lib/botLine'
 import { usePolling } from '../lib/usePolling'
 import { useAction, useResource } from '../lib/useResource'
 import { texts } from '../texts'
@@ -133,13 +137,18 @@ export function NegotiationPage() {
 }
 
 /**
- * 購入者が見る商品の詳細（金額がまとまった候補）。写真・商品名・説明・状態・まとまった金額・出品者・期限。
+ * 購入者が見る商品の詳細（金額がまとまった候補）。写真・商品名・説明・状態・まとまった金額・出品者。
+ * いちばん下に「見送る」と「購入手続きへ」を並べる（候補が1件だけのときも、いつでも見送れる）。
  * お届け先・支払い方法は、次の「購入手続き」の画面で確かめる（購入もそこで行う）。
+ * 開いたら、この端末で「開いた」と残す（探すタブの「NEW」の印を消す）。
  */
 function ItemView({ n, back, intentId, reload, refreshError }: { n: Negotiation; back: string; intentId: number | null; reload: () => Promise<void>; refreshError: string }) {
   const navigate = useNavigate()
   const agent = useAgent()
   const conv = useResource(async () => (await listConversations()).find((c) => c.negotiation_id === n.id) ?? null, [n.id])
+  // 見送りの確認に出す、探しものの名前（読めなければ、名前なしの文にする）
+  const want = useResource(async () => (intentId ? intentTitle(await getIntent(intentId)) : null), [intentId])
+  useEffect(() => markCandidateSeen(n.id), [n.id])
   const { busy, error, run } = useAction()
   const [confirm, dialog] = useConfirm()
   const r = n.review
@@ -148,7 +157,9 @@ function ItemView({ n, back, intentId, reload, refreshError }: { n: Negotiation;
   const seller = tr(r.partner.display_name) || texts.messages.partnerFallback
 
   const decline = async () => {
-    if (!(await confirm(p.declineConfirm, { ok: p.decline }))) return
+    const c = p.declineConfirm
+    const message = c.body(n.item.name || texts.want.candidates.noName, want.data ? shortName(want.data, 24) : null)
+    if (!(await confirm(message, { title: c.title, ok: p.decline, cancel: c.cancel, danger: true, sheet: true }))) return
     const ok = await run(() => declineNegotiation(n.id))
     if (ok) {
       void agent.reload()
@@ -175,11 +186,6 @@ function ItemView({ n, back, intentId, reload, refreshError }: { n: Negotiation;
           <span className={ui.price}>{yen(price)}</span>
           <span className={ui.note}>{r.shipping_payer === 'buyer' ? p.shippingBuyer : p.shippingIncluded}</span>
         </div>
-        {n.expires_at && (
-          <p className={ui.note} style={{ marginTop: 2 }}>
-            {p.due(dateTime(n.expires_at))}
-          </p>
-        )}
         {r.description && <p style={{ margin: '16px 0 0', fontSize: 15, lineHeight: 1.8, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{r.description}</p>}
       </section>
 
@@ -218,21 +224,27 @@ function ItemView({ n, back, intentId, reload, refreshError }: { n: Negotiation;
       )}
       {n.redo_available && <Row label={p.redo} to={`/negotiations/${n.id}/redo`} />}
       <div style={{ display: 'flex', flexDirection: 'column', gap: 4, padding: '12px var(--gutter) 8px' }}>
-        {error && (
-          <p className={ui.error} role="alert">
-            {error}
-          </p>
-        )}
-        <button type="button" className={ui.buttonText} disabled={busy} onClick={() => void decline()}>
-          {p.decline}
-        </button>
         <ReportProblem targetType="negotiation" targetId={n.id} />
       </div>
 
       <BottomAction>
-        <Link to={checkoutLink(n.id, intentId)} className={ui.button} style={{ minHeight: 54, fontSize: 16, fontWeight: 600 }}>
-          {p.toCheckout}
-        </Link>
+        {error && (
+          <p className={ui.error} role="alert" style={{ margin: 0 }}>
+            {error}
+          </p>
+        )}
+        <p className={ui.note} style={{ margin: 0, fontSize: 12, textAlign: 'center', color: 'var(--color-text-faint)' }}>
+          {p.declineNote}
+        </p>
+        {/* 見送る（線だけ・1）と購入手続きへ（主なボタン・2）を横に並べる */}
+        <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 2fr)', gap: 10 }}>
+          <button type="button" className={ui.buttonOutline} disabled={busy} onClick={() => void decline()} style={{ minHeight: 54, fontSize: 16, fontWeight: 700, padding: '8px 12px' }}>
+            {p.decline}
+          </button>
+          <Link to={checkoutLink(n.id, intentId)} className={ui.button} style={{ minHeight: 54, fontSize: 16, fontWeight: 700, padding: '8px 12px' }}>
+            {p.toCheckout}
+          </Link>
+        </div>
       </BottomAction>
       {dialog}
     </div>

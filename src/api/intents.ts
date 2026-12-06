@@ -26,6 +26,7 @@ export type IntentCandidate = {
   item_name: string | null
   agreed_price: number | null
   image_url: string | null
+  /** 購入の期限はなくなった（12/7。いまのサーバーはいつも null）。画面には出さない */
   expires_at: string | null
 }
 
