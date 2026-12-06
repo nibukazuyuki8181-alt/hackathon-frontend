@@ -7,6 +7,12 @@
   padding: 8px 8px 0 var(--gutter);
 }
 
+/* 見出しを置くタブ（探す・売る・マイページ）: 見出しを少し下げる。アイコンは見出しと同じ高さにそろう */
+.barRoomy {
+  composes: bar;
+  padding-top: 20px;
+}
+
 .left {
   min-width: 0;
   display: flex;
