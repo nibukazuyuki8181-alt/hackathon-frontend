@@ -32,7 +32,7 @@ export function ThreadSystem({ children }: { children: string }) {
 }
 
 /** 入力欄。上に、送れなかった理由と返信アシスト（AI の文案）を出す。inline は、ページの途中に置くとき */
-export function ThreadComposer({ thread, inline }: { thread: Thread; inline?: boolean }) {
+export function ThreadComposer({ thread, inline, placeholder }: { thread: Thread; inline?: boolean; placeholder?: string }) {
   const { assist, dispatchAssist, blocked, sendError } = thread
   return (
     <Composer
@@ -41,7 +41,7 @@ export function ThreadComposer({ thread, inline }: { thread: Thread; inline?: bo
       initialText={assist.draft.text}
       autoFocus={assist.draft.n > 0}
       maxLength={MESSAGE_MAX}
-      placeholder={t.placeholder}
+      placeholder={placeholder ?? t.placeholder}
       label={t.label}
       inline={inline}
       onSend={thread.send}
@@ -103,7 +103,21 @@ const INLINE_MAX = 4
  * 取引の画面の中のメッセージ欄。最新の数件のやりとりと、入力欄（返信アシストつき）。
  * 全体は、メッセージの画面で見る。
  */
-export function InlineThread({ cid, title }: { cid: number; title: string }) {
+export function InlineThread({
+  cid,
+  title,
+  partner,
+  placeholder,
+  empty,
+}: {
+  cid: number
+  title: string
+  /** 相手の呼び名（「出品者」「購入者」）。DM の説明に使う */
+  partner: string
+  placeholder?: string
+  /** まだメッセージがないときの一言（なければ「まだメッセージはありません」） */
+  empty?: string
+}) {
   const thread = useThread(cid)
   // 終わった会話（closed）には、入力欄を出さない。読めなければ、送ったときのエラーで分かる
   const stage = useResource(() => getConversation(cid), [cid]).data?.stage
@@ -112,15 +126,19 @@ export function InlineThread({ cid, title }: { cid: number; title: string }) {
   return (
     <section className={styles.inline} aria-label={title}>
       <div className={styles.inlineHead}>
-        <h2 className={styles.inlineTitle}>{title}</h2>
+        <h2 className={styles.inlineTitle}>
+          {title}
+          <span className={styles.dm}>{t.dm}</span>
+        </h2>
         <Link to={`/messages/${cid}`} className={styles.inlineAll}>
           {msgs.length > shown.length ? t.inline.allCount(msgs.length) : t.inline.all} ›
         </Link>
       </div>
+      <p className={styles.dmNote}>{t.dmNote(partner)}</p>
       {thread.pollError && <InlineNotice message={thread.pollError} />}
       {loadError && <InlineNotice message={loadError} onRetry={thread.retryFirst} />}
       {loadError === null && <p className={styles.inlineNote}>{texts.common.loading}</p>}
-      {loadError === '' && msgs.length === 0 && <p className={styles.inlineNote}>{t.none}</p>}
+      {loadError === '' && msgs.length === 0 && <p className={styles.inlineNote}>{empty ?? t.none}</p>}
       {shown.length > 0 && (
         <ol className={styles.inlineList}>
           <MessageItems msgs={shown} />
@@ -131,7 +149,7 @@ export function InlineThread({ cid, title }: { cid: number; title: string }) {
           {t.closed}
         </p>
       ) : (
-        <ThreadComposer thread={thread} inline />
+        <ThreadComposer thread={thread} inline placeholder={placeholder} />
       )}
     </section>
   )

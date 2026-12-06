@@ -525,6 +525,7 @@ export const ja = {
     payment: '支払い方法',
     notSet: '未登録',
     ask: '出品者に質問する',
+    askNone: '商品について気になることを、ここから出品者に直接聞けます。',
     deadline: 'この金額の期限',
     until: (d: string) => `${d} まで`,
     buy: (p: string) => `${p} で購入する（デモ）`,
@@ -595,6 +596,12 @@ export const ja = {
     },
     open: '相手にメッセージを送る',
     inline: { all: 'すべて見る', allCount: (n: number) => `すべて見る（${n}件）` },
+    /** 取引相手とのメッセージは DM（相手と自分だけが読める）だと分かるように */
+    dm: 'DM',
+    sellerName: '出品者',
+    buyerName: '購入者',
+    dmNote: (who: string) => `${who}とあなただけが読めるメッセージ（DM）です。`,
+    askPlaceholder: '出品者への質問を書く',
     assist: {
       button: '返信アシスト',
       thinking: '文案を考えています…',
