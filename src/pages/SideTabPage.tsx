@@ -10,6 +10,7 @@ import { TopBar } from '../components/TopIcons'
 import { ErrorState, InlineNotice } from '../components/ui'
 import ui from '../components/ui.module.css'
 import { sideView } from '../lib/agentCards'
+import { type BotLine, sellBotLine, wantsBotLine } from '../lib/botLine'
 import { wantsView } from '../lib/intentProgress'
 import { useResource } from '../lib/useResource'
 import { texts } from '../texts'
@@ -39,6 +40,7 @@ function SideTab({ side }: { side: AgentSide }) {
   return (
     <div className={ui.page}>
       <TabHeader title={s.title} lead={s.lead} />
+      {view && <BotBubble line={sellBotLine(view)} />}
 
       {!view && (error ? <ErrorState message={error} onRetry={() => void reload()} /> : <AgentLoading label={texts.common.loading} />)}
       {view && refreshError && <InlineNotice message={t.refreshFailed} onRetry={() => void reload()} />}
@@ -104,6 +106,7 @@ export function WantsPage() {
   return (
     <div className={ui.page}>
       <TabHeader title={s.title} lead={s.lead} />
+      {view && <BotBubble line={wantsBotLine(view)} />}
 
       {!view && (error ? <ErrorState message={error} onRetry={retry} /> : <AgentLoading label={texts.common.loading} />)}
       {view && refreshError && <InlineNotice message={t.refreshFailed} onRetry={() => void Promise.all([agent.reload(), intents.reload()])} />}
@@ -203,5 +206,34 @@ function TabHeader({ title, lead }: { title: string; lead: string }) {
         <p className={styles.lead}>{lead}</p>
       </header>
     </>
+  )
+}
+
+/** キャラクターがいまの様子をひとこと話す（12/6 案B）。話すことがなければ何も出さない */
+function BotBubble({ line }: { line: BotLine | null }) {
+  if (!line) return null
+  const b = t.bot
+  const { title, body } = (() => {
+    switch (line.kind) {
+      case 'found':
+        return b.found(line.name, line.n)
+      case 'searching':
+      case 'listed':
+      case 'turns':
+        return b[line.kind](line.n)
+      case 'negotiating':
+        return b.negotiating(line.name, line.n)
+      default:
+        return b[line.kind](line.name)
+    }
+  })()
+  return (
+    <div className={styles.bot} role="status">
+      <AgentCircle size={52} />
+      <p className={styles.bubble}>
+        <span className={styles.bubbleTitle}>{title}</span>
+        <span className={styles.bubbleBody}>{body}</span>
+      </p>
+    </div>
   )
 }

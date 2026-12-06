@@ -181,6 +181,18 @@ export const en: Widen<typeof ja> = {
       cancelled: { text: (name: string) => `The trade for ${name} was cancelled`, sub: 'The payment has been refunded.' },
       request: { text: (name: string) => `${name} has a request for you`, sub: '' },
     } as Record<string, { text: (name: string) => string; sub: string }>,
+    bot: {
+      found: (name: string | null, n: number) => ({ title: name ? `${n} candidates for "${name}" are ready!` : `${n} candidates are ready!`, body: 'If you like one, you can buy it.' }),
+      buyTurn: (name: string) => ({ title: "It's your turn", body: `There is something to do for "${name}".` }),
+      buyTrading: (name: string) => ({ title: `The trade for "${name}" is in progress`, body: "We'll let you know when something happens." }),
+      searching: (n: number) => ({ title: `Working on ${n} ${n === 1 ? 'request' : 'requests'}`, body: "We'll let you know when candidates are found." }),
+      sold: (name: string) => ({ title: `"${name}" sold!`, body: 'Please ship it by the deadline.' }),
+      sellTurn: (name: string) => ({ title: "It's your turn", body: `There is something to do for "${name}".` }),
+      waitingPurchase: (name: string) => ({ title: `A price was agreed for "${name}"`, body: 'Waiting for the buyer to purchase.' }),
+      negotiating: (name: string, n: number) => ({ title: `${n} ${n === 1 ? 'person is' : 'people are'} interested in "${name}"`, body: 'Your item is negotiating the price now.' }),
+      turns: (n: number) => ({ title: `You have ${n} things to do`, body: 'Start from "To do" below.' }),
+      listed: (n: number) => ({ title: `${n} ${n === 1 ? 'item is' : 'items are'} looking for buyers`, body: 'When one is found, the item will negotiate the price.' }),
+    },
     noticeOther: 'You have a notice',
     todoTitle: 'To do',
     turn: {
