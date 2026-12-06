@@ -245,7 +245,7 @@ export function TradePage() {
       </section>
 
       {/* 相手とのメッセージ（最新の数件と入力欄）。全体は、メッセージの画面で見る */}
-      {trade.conversation_id > 0 && <InlineThread key={trade.conversation_id} cid={trade.conversation_id} title={t.messagesWith(trade.role)} />}
+      {trade.conversation_id > 0 && <InlineThread key={trade.conversation_id} cid={trade.conversation_id} title={t.messagesWith(trade.role)} partner={trade.role === 'seller' ? texts.messages.buyerName : texts.messages.sellerName} />}
 
       <Row
         label={

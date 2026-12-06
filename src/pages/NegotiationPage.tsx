@@ -7,6 +7,7 @@ import { AgentCircle, AgentLoading } from '../components/agent/Agent'
 import { Avatar } from '../components/Avatar'
 import { PhotoGallery } from '../components/PhotoGallery'
 import { ReportProblem } from '../components/ReportProblem'
+import { InlineThread } from '../components/Thread'
 import { Alert, AppHeader, BottomAction, ErrorState, InlineNotice, Row } from '../components/ui'
 import { useConfirm } from '../components/useConfirm'
 import ui from '../components/ui.module.css'
@@ -212,7 +213,9 @@ function ItemView({ n, back, intentId, reload, refreshError }: { n: Negotiation;
           </div>
         </dl>
       </details>
-      {conv.data && conv.data.stage !== 'closed' && <Row label={p.ask} to={`/messages/${conv.data.id}`} />}
+      {conv.data && conv.data.stage !== 'closed' && (
+        <InlineThread key={conv.data.id} cid={conv.data.id} title={p.ask} partner={texts.messages.sellerName} placeholder={texts.messages.askPlaceholder} empty={p.askNone} />
+      )}
       {n.redo_available && <Row label={p.redo} to={`/negotiations/${n.id}/redo`} />}
       <div style={{ display: 'flex', flexDirection: 'column', gap: 4, padding: '12px var(--gutter) 8px' }}>
         {error && (
