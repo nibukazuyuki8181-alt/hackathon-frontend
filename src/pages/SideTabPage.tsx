@@ -38,7 +38,7 @@ function SideTab({ side }: { side: AgentSide }) {
 
   return (
     <div className={ui.page}>
-      <TopBar>
+      <TopBar roomy>
         <h1 className={styles.h1}>{s.title}</h1>
       </TopBar>
       <p className={styles.lead}>{s.lead}</p>
@@ -106,7 +106,7 @@ export function WantsPage() {
 
   return (
     <div className={ui.page}>
-      <TopBar>
+      <TopBar roomy>
         <h1 className={styles.h1}>{s.title}</h1>
       </TopBar>
       <p className={styles.lead}>{s.lead}</p>

@@ -193,3 +193,76 @@ export const BellIcon = ({ size = 22 }: Props) => (
     <path d="M10 20.5a2 2 0 0 0 4 0" />
   </svg>
 )
+
+/* マイページの行のアイコン（線の太さはベル・やることリストと同じ） */
+
+/** 取引の履歴（レシート） */
+export const ReceiptIcon = ({ size = 22 }: Props) => (
+  <svg {...base(size, 1.7)}>
+    <path d="M6 3.5h12v17l-2-1.4-2 1.4-2-1.4-2 1.4-2-1.4-2 1.4z" />
+    <path d="M9 8.5h6M9 12h6M9 15.5h3.5" />
+  </svg>
+)
+
+/** 評価（星） */
+export const StarIcon = ({ size = 22 }: Props) => (
+  <svg {...base(size, 1.7)}>
+    <path d="M12 3.8l2.5 5.1 5.6.8-4 3.9.9 5.6-5-2.6-5 2.6.9-5.6-4-3.9 5.6-.8z" />
+  </svg>
+)
+
+/** アカウント（人） */
+export const PersonIcon = ({ size = 22 }: Props) => (
+  <svg {...base(size, 1.7)}>
+    <circle cx="12" cy="8.5" r="4" />
+    <path d="M4.5 20a7.5 7.5 0 0 1 15 0" />
+  </svg>
+)
+
+/** メール（封筒） */
+export const MailIcon = ({ size = 22 }: Props) => (
+  <svg {...base(size, 1.7)}>
+    <rect x="3.5" y="5.5" width="17" height="13" rx="2" />
+    <path d="M4 7l8 6 8-6" />
+  </svg>
+)
+
+/** 言語（地球） */
+export const GlobeIcon = ({ size = 22 }: Props) => (
+  <svg {...base(size, 1.7)}>
+    <circle cx="12" cy="12" r="8.5" />
+    <path d="M3.5 12h17M12 3.5c2.3 2.4 3.5 5.2 3.5 8.5s-1.2 6.1-3.5 8.5c-2.3-2.4-3.5-5.2-3.5-8.5s1.2-6.1 3.5-8.5z" />
+  </svg>
+)
+
+/** 画面の色（半分を塗った丸） */
+export const ThemeIcon = ({ size = 22 }: Props) => (
+  <svg {...base(size, 1.7)}>
+    <circle cx="12" cy="12" r="8.5" />
+    <path d="M12 3.5v17a8.5 8.5 0 0 0 0-17z" fill="currentColor" stroke="none" />
+  </svg>
+)
+
+/** 使い方（開いた本） */
+export const BookIcon = ({ size = 22 }: Props) => (
+  <svg {...base(size, 1.7)}>
+    <path d="M12 6.5c-1.8-1.4-4.6-2-8-1.5v13c3.4-.5 6.2.1 8 1.5 1.8-1.4 4.6-2 8-1.5V5c-3.4-.5-6.2.1-8 1.5z" />
+    <path d="M12 6.5v13" />
+  </svg>
+)
+
+/** 規約・ポリシー（文書） */
+export const DocumentIcon = ({ size = 22 }: Props) => (
+  <svg {...base(size, 1.7)}>
+    <path d="M14 3.5H7a1.5 1.5 0 0 0-1.5 1.5v14A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5V8z" />
+    <path d="M14 3.5V8h4.5M9 12.5h6M9 16h6" />
+  </svg>
+)
+
+/** ログアウト（扉から出る矢印） */
+export const LogoutIcon = ({ size = 22 }: Props) => (
+  <svg {...base(size, 1.7)}>
+    <path d="M10 4.5H6.5A1.5 1.5 0 0 0 5 6v12a1.5 1.5 0 0 0 1.5 1.5H10" />
+    <path d="M14 8l4 4-4 4M18 12H9.5" />
+  </svg>
+)

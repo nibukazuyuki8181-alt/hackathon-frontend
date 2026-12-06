@@ -829,6 +829,9 @@ export const en: Widen<typeof ja> = {
     logout: 'Log out',
     logoutConfirm: 'Log out?',
     demoBadge: 'Demo',
+    groups: { trade: 'Trades', settings: 'Settings', support: 'Support' },
+    orders: 'Order history',
+    ratings: 'Ratings',
   },
 
   gallery: {

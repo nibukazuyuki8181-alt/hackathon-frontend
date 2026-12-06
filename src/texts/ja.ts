@@ -852,6 +852,10 @@ export const ja = {
     logout: 'ログアウト',
     logoutConfirm: 'ログアウトしますか？',
     demoBadge: 'デモ用',
+    /** 行のまとまりの見出し */
+    groups: { trade: '取引', settings: '設定', support: 'サポート' },
+    orders: '取引の履歴',
+    ratings: '評価',
   },
 
   gallery: {
