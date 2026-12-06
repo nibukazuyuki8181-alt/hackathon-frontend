@@ -1,0 +1,120 @@
+/* 探すタブの候補（12/7 案）: 探しものごとの見出しと、写真の四角の3列 */
+.group {
+  padding-top: 24px;
+}
+
+/* 見出しは左右の余白あり。名前は一覧の名前の色で1行、件数は右に小さく */
+.head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 var(--gutter) 10px;
+}
+
+.name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 16px;
+  font-weight: var(--fw-medium);
+  line-height: 1.5;
+  color: var(--color-name);
+  text-decoration: none;
+}
+
+.name:hover {
+  color: var(--color-name);
+  text-decoration: underline;
+}
+
+.count {
+  flex: none;
+  font-size: var(--fs-xs);
+  color: var(--color-text-sub);
+}
+
+/* 写真の四角は左右の余白なし。すき間は 3px */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 3px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tile {
+  position: relative;
+  display: block;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  background: var(--color-thumb);
+}
+
+.tile:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -2px;
+}
+
+.pic {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: var(--color-thumb);
+}
+
+/* まだ開いていない候補の印（左上の緑） */
+.new {
+  position: absolute;
+  left: 6px;
+  top: 6px;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: var(--color-accent);
+  color: var(--color-on-primary);
+  font-size: var(--fs-micro);
+  font-weight: var(--fw-bold);
+  letter-spacing: 0.04em;
+  line-height: 1.5;
+}
+
+/* 左下の、左端に付いた濃い帯（金額・相談中）。写真の上なので、色は地の色に関係なく決める */
+.price,
+.talking {
+  position: absolute;
+  left: 0;
+  bottom: 8px;
+  max-width: calc(100% - 8px);
+  padding: 3px 10px 3px 8px;
+  border-radius: 0 999px 999px 0;
+  background: rgba(0, 0, 0, 0.62);
+  color: #ffffff;
+  font-weight: var(--fw-bold);
+  line-height: 1.4;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.price {
+  font-size: var(--fs-base);
+}
+
+.talking {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: #d4d4d4;
+  font-size: var(--fs-xs);
+}
+
+.dot {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 3px;
+  background: #8ab4f8;
+}
