@@ -481,7 +481,8 @@ export const en: Widen<typeof ja> = {
     ask: 'Ask the seller a question',
     deadline: 'Price valid',
     until: (d: string) => `Until ${d}`,
-    buy: (p: string) => `Buy for ${p}`,
+    buy: (p: string) => `Buy for ${p} (demo)`,
+    demoNote: { title: 'This is a demo payment.', body: 'No real charge is made and no money is held. Card numbers are not stored.' },
     buying: 'Purchasing…',
     buyNote: 'Tapping this confirms the payment and completes the purchase right away. The first person to purchase gets the item.',
     decline: 'Pass',
@@ -505,13 +506,14 @@ export const en: Widen<typeof ja> = {
     done: {
       title: 'Purchased',
       paid: (p: string) => `Payment of ${p} is complete`,
+      demo: 'This was a demo payment. No real charge was made.',
       next: 'We\'ll notify you when the seller ships. When it arrives, tap "Received" from the Buy tab.',
       toTab: 'Go to the Buy tab',
       toTrade: 'View the trade',
       message: 'Message the seller',
     },
     partner: 'Seller',
-    escrow: 'The payment is first held by the operator and paid to the seller when you tap "Received". If the item doesn\'t arrive or isn\'t as described, you can cancel before that and get a full refund.',
+    escrow: 'The seller is paid when you tap "Received". If the item doesn\'t arrive or isn\'t as described, you can cancel before that.',
   },
 
   redo: {
@@ -632,7 +634,7 @@ export const en: Widen<typeof ja> = {
     approveConfirm: 'Agree to the cancellation? The trade is cancelled and the payment refunded in full',
     reject: 'Decline',
     payoutLabel: 'Payment',
-    payout: { held: 'Held by the operator', released: "Seller's proceeds", refunded: 'Refunded' } as Record<string, string>,
+    payout: { held: 'Waiting for receipt (demo)', released: "Seller's proceeds (demo)", refunded: 'Refunded (demo)' } as Record<string, string>,
     shipDeadline: (d: string) => `Ship by: ${d}`,
     shipDeadlinePassed: 'The deadline has passed. Please ship as soon as possible.',
     payoutNote: (days: number) => `It becomes your proceeds when the buyer confirms receipt (completed automatically ${days} days after shipping).`,
@@ -874,7 +876,7 @@ export const en: Widen<typeof ja> = {
     title: 'Trade safety',
     lead: 'These mechanisms are in place so you can trade with confidence. wanted is a demo, so nothing is actually charged or paid out.',
     body: [
-      { h: 'Payment is held', p: 'The payment is first held by the operator. It becomes the seller\'s proceeds when the buyer taps "Received". If a cancellation takes effect, the buyer is refunded in full.' },
+      { h: 'Payment is held', p: 'The payment is first held by the operator. It becomes the seller\'s proceeds when the buyer taps "Received". If a cancellation takes effect, the buyer is refunded in full. In this demo, no real charge, holding or refund takes place; only records are kept.' },
       { h: 'Shipping deadline', p: "The seller ships within 7 days of purchase. If it still hasn't shipped after the deadline, the buyer's cancellation request takes effect without the seller's agreement, with a full refund." },
       { h: 'Automatic completion', p: "If neither receipt is confirmed nor a cancellation requested within 9 days of the shipment notice, the trade is marked as received automatically, so the seller's proceeds aren't stuck if the buyer forgets." },
       { h: "If it doesn't arrive or isn't as described", p: 'Before tapping "Received", you can pick a reason and request a cancellation. It takes effect when the other person agrees, with a full refund. Arrange any return by message.' },

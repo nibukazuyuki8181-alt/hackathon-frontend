@@ -27,6 +27,8 @@ export function PurchaseDonePage() {
             {trade.item.name}
             <br />
             {t.paid(yen(trade.price))}
+            <br />
+            <span style={{ fontSize: 12, color: 'var(--color-text-faint)' }}>{t.demo}</span>
           </>
         )}
       </p>
