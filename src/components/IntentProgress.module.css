@@ -132,6 +132,8 @@
   min-width: 0;
   overflow: hidden;
   font-size: 16px;
+  font-weight: var(--fw-medium);
+  color: var(--color-name);
   line-height: 1.4;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -174,6 +176,8 @@
 
 .ended .rowName {
   font-size: var(--fs-md);
+  font-weight: var(--fw-normal);
+  color: inherit; /* 終わった探しものは薄い色のまま */
 }
 
 .endedStatus {
