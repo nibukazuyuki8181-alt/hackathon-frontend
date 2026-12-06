@@ -167,6 +167,45 @@
   cursor: pointer;
 }
 
+.examples {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 0 4px;
+}
+
+.examplesLabel {
+  font-size: var(--fs-xs);
+  color: var(--color-text-faint);
+}
+
+.example {
+  min-height: 36px;
+  max-width: 100%;
+  padding: 6px 14px;
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--color-text-soft);
+  font: inherit;
+  font-size: var(--fs-sm);
+  line-height: 1.4;
+  text-align: left;
+  cursor: pointer;
+}
+
+.example:hover {
+  border-color: var(--color-outline);
+  color: var(--color-text);
+}
+
+.example:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
 .voiceError {
   margin-top: 10px;
   padding: 0 4px;
