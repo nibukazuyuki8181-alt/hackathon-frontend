@@ -6,7 +6,7 @@
 }
 
 .lead {
-  margin: 2px 0 0;
+  margin: 8px 0 0;
   padding: 0 var(--gutter);
   font-size: var(--fs-sm);
   line-height: 1.6;
@@ -26,6 +26,12 @@
   flex-direction: column;
   gap: 10px;
   padding: 20px var(--gutter) 0;
+}
+
+/* 説明の1行のすぐ下の区分は、少し離す */
+.lead + .todos,
+.lead + .list {
+  padding-top: 28px;
 }
 
 /* 一覧の節（1行ずつ） */

@@ -2,13 +2,15 @@ import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { useAgent } from '../agent/AgentContext'
 import { deleteIntent, getIntent, updateIntent } from '../api/intents'
-import { AgentLine, AgentLoading } from '../components/agent/Agent'
+import { AgentLoading } from '../components/agent/Agent'
 import { CandidateList } from '../components/CandidateList'
+import { IntentProgressPanel } from '../components/IntentProgress'
 import { AppHeader, ErrorState, InlineNotice, Row, StyleChoice } from '../components/ui'
 import { useConfirm } from '../components/useConfirm'
 import ui from '../components/ui.module.css'
 import { dateOnly, yen } from '../lib/format'
 import { criteriaText } from '../lib/intent'
+import { intentProgress } from '../lib/intentProgress'
 import { useAction, useResource } from '../lib/useResource'
 import { texts } from '../texts'
 
@@ -16,7 +18,7 @@ const t = texts.want
 
 /**
  * 探しものの詳細（本人だけが見られる）。
- * 上に、並んでいる候補（金額がまとまった商品は、写真・商品名・金額・期限。押すと購入の確認。相談中は件数だけ）。
+ * 上に、進み具合（5段のバーと、いまの状況のカード。intentProgress で決める）。その下に、並んでいる候補（金額がまとまった商品は、写真・商品名・金額・期限。押すと購入の確認。相談中は件数だけ）。
  * その下で条件を確かめ、交渉の進め方を変えたり、探すのを止めたりできる（候補が並んでいても変えられる。条件を変える・止めると、候補は取り消される）。
  */
 export function IntentDetailPage() {
@@ -42,8 +44,7 @@ export function IntentDetailPage() {
   const editable = it.status !== 'fulfilled'
   const candidates = it.candidates ?? []
   const matched = candidates.filter((x) => x.status === 'matched').length
-  const negotiating = candidates.length - matched
-  const statusText = matched > 0 ? t.candidates.matched(matched) : negotiating > 0 ? t.candidates.negotiating(negotiating) : t.status[it.status]
+  const progress = intentProgress(it)
 
   /** 読み直しと重ならないように、操作の間は読み直しを止める */
   const act = async (fn: () => Promise<unknown>) => {
@@ -76,12 +77,12 @@ export function IntentDetailPage() {
       <AppHeader title={t.title} back backTo="/wants" />
       <section className={ui.section} style={{ paddingTop: 20, gap: 0 }}>
         {it.created_at && <p className={ui.fieldHint} style={{ margin: 0 }}>{t.registered(dateOnly(it.created_at))}</p>}
-        <h2 style={{ margin: '6px 0 14px', fontSize: 21, lineHeight: 1.6, fontWeight: 700, whiteSpace: 'pre-wrap' }}>{it.original_text}</h2>
-        <AgentLine flip>{statusText}</AgentLine>
+        <h2 style={{ margin: '6px 0 0', fontSize: 21, lineHeight: 1.6, fontWeight: 700, whiteSpace: 'pre-wrap' }}>{it.original_text}</h2>
       </section>
+      <IntentProgressPanel progress={progress} />
       {res.refreshError && <InlineNotice message={texts.agent.refreshFailed} onRetry={() => void res.reload()} />}
       {matched > 0 && (
-        <section className={ui.section} style={{ paddingTop: 0, gap: 0 }} aria-label={t.candidates.title}>
+        <section className={ui.section} style={{ paddingTop: 20, gap: 0 }} aria-label={t.candidates.title}>
           <p className={ui.note} style={{ marginBottom: 12 }}>
             {t.candidates.lead}
           </p>
