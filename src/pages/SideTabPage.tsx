@@ -38,10 +38,7 @@ function SideTab({ side }: { side: AgentSide }) {
 
   return (
     <div className={ui.page}>
-      <TopBar roomy>
-        <h1 className={styles.h1}>{s.title}</h1>
-      </TopBar>
-      <p className={styles.lead}>{s.lead}</p>
+      <TabHeader title={s.title} lead={s.lead} />
 
       {!view && (error ? <ErrorState message={error} onRetry={() => void reload()} /> : <AgentLoading label={texts.common.loading} />)}
       {view && refreshError && <InlineNotice message={t.refreshFailed} onRetry={() => void reload()} />}
@@ -106,10 +103,7 @@ export function WantsPage() {
 
   return (
     <div className={ui.page}>
-      <TopBar roomy>
-        <h1 className={styles.h1}>{s.title}</h1>
-      </TopBar>
-      <p className={styles.lead}>{s.lead}</p>
+      <TabHeader title={s.title} lead={s.lead} />
 
       {!view && (error ? <ErrorState message={error} onRetry={retry} /> : <AgentLoading label={texts.common.loading} />)}
       {view && refreshError && <InlineNotice message={t.refreshFailed} onRetry={() => void Promise.all([agent.reload(), intents.reload()])} />}
@@ -118,10 +112,13 @@ export function WantsPage() {
         <section className={styles.todos} aria-labelledby="wants-found">
           <h2 id="wants-found" className={styles.h2}>
             {s.found}
+            <span className={styles.count}>{view.found.length}</span>
           </h2>
-          {view.found.map((c) => (
-            <TodoCard key={c.key} card={c} />
-          ))}
+          <div className={styles.group}>
+            {view.found.map((c) => (
+              <TodoCard key={c.key} card={c} />
+            ))}
+          </div>
         </section>
       )}
 
@@ -140,6 +137,7 @@ export function WantsPage() {
         <section className={styles.list} aria-labelledby="wants-ongoing">
           <h2 id="wants-ongoing" className={styles.h2}>
             {s.ongoing}
+            <span className={styles.count}>{view.ongoing.length + view.trading.length}</span>
           </h2>
           <ul className={styles.rows}>
             {view.ongoing.map((r) => (
@@ -160,6 +158,7 @@ export function WantsPage() {
         <section className={styles.list} aria-labelledby="wants-ended">
           <h2 id="wants-ended" className={styles.h2}>
             {s.ended}
+            <span className={styles.count}>{view.ended.length}</span>
           </h2>
           <ul className={styles.rows}>
             {view.ended.map((r) => (
@@ -191,3 +190,18 @@ export function WantsPage() {
   )
 }
 export const SellsPage = () => <SideTab side="sell" />
+
+/**
+ * 探す・売るの上の部分（12/6 案A）: いちばん上の段は右のアイコンだけ。その下に大きな見出しと説明の1行を、余白をとって置く
+ */
+function TabHeader({ title, lead }: { title: string; lead: string }) {
+  return (
+    <>
+      <TopBar />
+      <header className={styles.header}>
+        <h1 className={styles.h1}>{title}</h1>
+        <p className={styles.lead}>{lead}</p>
+      </header>
+    </>
+  )
+}
