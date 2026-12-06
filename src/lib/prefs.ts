@@ -40,7 +40,7 @@ export function resolvedTheme(t: Theme = current.theme): 'dark' | 'light' {
 }
 
 /** ブラウザの上のバー（スマホ）の色。tokens.css の --color-bg と同じ値 */
-const BAR_COLOR = { dark: '#222222', light: '#ffffff' } as const
+const BAR_COLOR = { dark: '#18191b', light: '#ffffff' } as const
 
 /** 画面全体に効く設定を <html> の属性に映す（index.html の先頭の script も、同じ決まりで data-theme を先に付けている） */
 export function applyPrefs(p: Prefs = current) {
