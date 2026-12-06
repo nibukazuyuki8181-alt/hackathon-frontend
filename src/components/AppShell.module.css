@@ -10,7 +10,8 @@
  */
 .shell {
   --tab-height: 60px;
-  --tab-bottom: calc(var(--safe-bottom) + 12px); /* カプセルの下の余白 */
+  /* カプセルの下の余白。iPhone では下端のバー（ホームインジケーター）の領域に少しかけて、下に寄せる */
+  --tab-bottom: max(6px, calc(var(--safe-bottom) - 8px));
   position: relative;
   flex: 1;
   min-height: 0;
