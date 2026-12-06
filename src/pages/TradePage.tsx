@@ -268,6 +268,10 @@ export function TradePage() {
             </div>
           ))}
         </dl>
+        <p style={{ margin: '0 0 14px', fontSize: 12, lineHeight: 1.6, color: 'var(--color-text-faint)' }}>
+          {texts.purchase.demoNote.title}
+          {texts.purchase.demoNote.body}
+        </p>
       </details>
       {live && !pending && (
         <button type="button" className={ui.rowDanger} onClick={() => setMode('cancel')}>
