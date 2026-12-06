@@ -4,6 +4,7 @@ import type { AgentSide } from '../api/agent'
 import { listMyIntents } from '../api/intents'
 import { AgentCircle, AgentLoading } from '../components/agent/Agent'
 import { StatusRow, TodoCard } from '../components/AgentList'
+import { CandidateTiles } from '../components/CandidateTiles'
 import { PlusIcon } from '../components/icons'
 import { IntentEndedRow, IntentProgressRow } from '../components/IntentProgress'
 import { TopBar } from '../components/TopIcons'
@@ -12,6 +13,7 @@ import ui from '../components/ui.module.css'
 import { sideView } from '../lib/agentCards'
 import { type BotLine, sellBotLine, wantsBotLine } from '../lib/botLine'
 import { wantsView } from '../lib/intentProgress'
+import { isCandidateSeen } from '../lib/seenCandidates'
 import { useResource } from '../lib/useResource'
 import { texts } from '../texts'
 import styles from './SideTabPage.module.css'
@@ -85,23 +87,25 @@ function SideTab({ side }: { side: AgentSide }) {
 }
 
 /**
- * 「探す」タブ（案B 横のバー）。3つの区分で並べる:
- * 「候補が見つかりました」（金額がまとまった探しもの。やることと同じカード）／「進行中」（探しものごとに名前・状態・小さな5分割のバー）／「終わった探しもの」（購入した・止めている。薄い色）。
- * 受け取り・評価などほかのやることがあれば、候補の下に「やること」として出す（取引中のものは「進行中」の下に1行ずつ）。
- * やること・取引中は GET /me/agent（AgentProvider が読み直す）、進み具合は GET /me/intents（ここで数秒ごとに読み直す）から作る。
+ * 「探す」タブ。上から:
+ * 候補の写真の四角（12/7 案。金額がまとまった・相談中の候補がある探しものごとに、名前と件数の見出し＋3列の写真）／
+ * 「やること」（受け取り・評価など）／「進行中」（まだ候補がない探しもの。名前・状態・小さな5分割のバー。取引中のものはその下に1行ずつ）／
+ * 「終わった探しもの」（購入した・止めている。薄い色）。
+ * やること・取引中は GET /me/agent（AgentProvider が読み直す）、候補と進み具合は GET /me/intents（ここで数秒ごとに読み直す）から作る。
+ * 「NEW」の印は、その候補をこの端末で開いたことがあるか（lib/seenCandidates.ts）で決める。
  */
 export function WantsPage() {
   const agent = useAgent()
   const intents = useResource(listMyIntents, [], { pollMs: 8000 })
   const s = t.tab.buy
-  const view = agent.data && intents.data ? wantsView(agent.data, intents.data) : null
+  const view = agent.data && intents.data ? wantsView(agent.data, intents.data, isCandidateSeen) : null
   const error = agent.error || intents.error
   const retry = () => {
     if (agent.error) void agent.reload()
     if (intents.error) void intents.reload()
   }
   const refreshError = agent.refreshError || intents.refreshError
-  const empty = view && view.found.length + view.todos.length + view.ongoing.length + view.trading.length + view.ended.length === 0
+  const empty = view && view.groups.length + view.todos.length + view.ongoing.length + view.trading.length + view.ended.length === 0
 
   return (
     <div className={ui.page}>
@@ -111,18 +115,12 @@ export function WantsPage() {
       {!view && (error ? <ErrorState message={error} onRetry={retry} /> : <AgentLoading label={texts.common.loading} />)}
       {view && refreshError && <InlineNotice message={t.refreshFailed} onRetry={() => void Promise.all([agent.reload(), intents.reload()])} />}
 
-      {view && view.found.length > 0 && (
-        <section className={styles.todos} aria-labelledby="wants-found">
-          <h2 id="wants-found" className={styles.h2}>
-            {s.found}
-            <span className={styles.count}>{view.found.length}</span>
-          </h2>
-          <div className={styles.group}>
-            {view.found.map((c) => (
-              <TodoCard key={c.key} card={c} />
-            ))}
-          </div>
-        </section>
+      {view && view.groups.length > 0 && (
+        <div className={styles.tiles}>
+          {view.groups.map((g) => (
+            <CandidateTiles key={g.intent.id} group={g} />
+          ))}
+        </div>
       )}
 
       {view && view.todos.length > 0 && (
@@ -218,6 +216,7 @@ function BotBubble({ line }: { line: BotLine | null }) {
       case 'found':
         return b.found(line.name, line.n)
       case 'searching':
+      case 'arrived':
       case 'listed':
       case 'turns':
         return b[line.kind](line.n)

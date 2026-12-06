@@ -80,22 +80,10 @@
   margin-bottom: 0;
 }
 
-/* 探すの「候補が見つかりました」（12/6 案C）: 1枚の面に行を並べる。行の間は細い線 */
-.group {
+/* 探すの候補の写真の四角（探しものごとの節は CandidateTiles）。左右の余白は付けない */
+.tiles {
   display: flex;
   flex-direction: column;
-  border-radius: var(--radius-card);
-  background: var(--color-surface);
-  overflow: hidden;
-}
-
-.group > a {
-  border-radius: 0;
-  background: transparent;
-}
-
-.group > a + a {
-  border-top: 1px solid var(--color-line);
 }
 
 /* 一覧の節（1行ずつ） */
