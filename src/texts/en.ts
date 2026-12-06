@@ -311,7 +311,7 @@ export const en: Widen<typeof ja> = {
       sub: {
         searching: 'When a new listing arrives, it checks the fit and starts negotiating automatically.',
         negotiating: 'Once a price is settled, the items will appear here.',
-        matched: 'Take a look at the items below. If you like one, you can buy it.',
+        matched: 'Your items are ready. If you like one, you can buy it.',
         fulfilled: '',
         paused: 'Resume to start searching again.',
       },
