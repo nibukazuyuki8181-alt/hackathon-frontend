@@ -54,7 +54,7 @@ export type PublicProfile = {
 }
 
 /** もらった評価。role は、評価された人のその取引での立場。item_name は自分の一覧（GET /me/ratings）にだけ入る */
-export type ReceivedRating = { stars: number; comment: string; role?: Side; item_name?: string; created_at?: string }
+export type ReceivedRating = { stars: number; comment: string; role?: Side; item_name?: string; rater_name?: string; created_at?: string }
 
 export type NegotiationReview = {
   my_approved: boolean

@@ -2,7 +2,6 @@ import { useState, type FormEvent } from 'react'
 import { ApiError, errorMessage } from '../api/client'
 import type { PublicProfile, ReceivedRating } from '../api/negotiations'
 import { rateOrder } from '../api/trade'
-import { dateOnly } from '../lib/format'
 import { texts } from '../texts'
 import ui from './ui.module.css'
 
@@ -108,16 +107,14 @@ export function RatingForm({ orderId, onDone, onLater }: { orderId: number; onDo
 
 /** もらった評価1件（星・ひとこと・売ったとき／買ったとき・商品名・日付。あるものだけ出す） */
 export function RatingItem({ rating }: { rating: ReceivedRating }) {
-  const meta = [rating.role ? t.role[rating.role] : '', rating.item_name ?? '', rating.created_at ? dateOnly(rating.created_at) : ''].filter(Boolean).join(texts.common.sep)
+  // 出すのは、評価した人の名前・星の数・ひとことだけ（何の取引か・立場・日付は出さない）
   return (
-    <li style={{ padding: '12px 0', borderBottom: '1px solid var(--color-line)', listStyle: 'none' }}>
-      <Stars value={rating.stars} size={15} />
-      {rating.comment && <p style={{ margin: '4px 0 0', fontSize: 14, lineHeight: 1.7, whiteSpace: 'pre-wrap' }}>{rating.comment}</p>}
-      {meta && (
-        <p className={ui.fieldHint} style={{ margin: '4px 0 0' }}>
-          {meta}
-        </p>
-      )}
+    <li style={{ padding: '14px 0', borderBottom: '1px solid var(--color-line)', listStyle: 'none' }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+        <span style={{ minWidth: 0, fontSize: 14, fontWeight: 700, overflowWrap: 'anywhere' }}>{rating.rater_name || t.someone}</span>
+        <Stars value={rating.stars} size={15} />
+      </div>
+      {rating.comment && <p style={{ margin: '6px 0 0', fontSize: 14, lineHeight: 1.7, whiteSpace: 'pre-wrap', color: 'var(--color-text-soft)' }}>{rating.comment}</p>}
     </li>
   )
 }

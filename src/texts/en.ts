@@ -730,6 +730,7 @@ export const en: Widen<typeof ja> = {
 
   rating: {
     none: 'No ratings yet',
+    someone: 'Trading partner',
     summary: (avg: number, count: number) => `${avg.toFixed(1)} (${count})`,
     starsLabel: (n: number) => `${Math.round(n * 10) / 10} stars`,
     choose: 'Rating',
