@@ -1,0 +1,183 @@
+/* 探しものの進み具合（案B 横のバー）。色は tokens.css から */
+
+.panel {
+  padding: 6px var(--gutter) 0;
+}
+
+/* 5段のバー（大）とラベル */
+.barLg,
+.barSm,
+.labels {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+.barLg {
+  gap: 4px;
+}
+
+.barLg .seg {
+  height: 6px;
+  border-radius: 3px;
+}
+
+.barSm {
+  gap: 3px;
+}
+
+.barSm .seg {
+  height: 4px;
+  border-radius: 2px;
+}
+
+.seg {
+  display: block;
+  background: var(--color-thumb);
+}
+
+.seg[data-fill='full'] {
+  background: var(--color-accent);
+}
+
+/* いまの段は、左半分だけ塗る */
+.seg[data-fill='half'] {
+  background: linear-gradient(90deg, var(--color-accent) 50%, var(--color-thumb) 50%);
+}
+
+.labels {
+  gap: 4px;
+  margin-top: 8px;
+}
+
+.label {
+  font-size: var(--fs-micro);
+  line-height: 1.4;
+  text-align: center;
+  color: var(--color-text-faint);
+  overflow-wrap: anywhere;
+}
+
+.label[data-state='done'] {
+  color: var(--color-text-soft);
+}
+
+.label[data-state='now'] {
+  font-weight: var(--fw-bold);
+  color: var(--color-text);
+}
+
+/* キャラクターつきのカード */
+.card {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-top: 20px;
+  padding: 16px;
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+}
+
+.panel > .card:first-child {
+  margin-top: 0;
+}
+
+.cardText {
+  min-width: 0;
+}
+
+.cardTitle {
+  font-size: var(--fs-md);
+  font-weight: var(--fw-bold);
+  line-height: 1.5;
+}
+
+.cardSub {
+  margin-top: 4px;
+  font-size: var(--fs-sm);
+  line-height: 1.6;
+  color: var(--color-text-soft);
+}
+
+.note {
+  margin: 12px 0 0;
+  font-size: var(--fs-xs);
+  line-height: 1.6;
+  color: var(--color-text-faint);
+}
+
+/* 探すタブの「進行中」の1行 */
+.row {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--color-line);
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.row:hover {
+  color: var(--color-primary-hover);
+}
+
+.rowTop {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.rowName {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 16px;
+  line-height: 1.4;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rowStatus {
+  flex: none;
+  font-size: var(--fs-sm);
+  color: var(--color-text-sub);
+  white-space: nowrap;
+}
+
+.rowChevron {
+  flex: none;
+  display: flex;
+  color: var(--color-text-faint);
+}
+
+/* バーは右の矢印の幅だけ空ける */
+.rowBar {
+  display: block;
+  padding-right: 28px;
+}
+
+/* 「終わった探しもの」の1行（薄い色） */
+.ended {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  min-height: var(--row-height);
+  border-bottom: 1px solid var(--color-line);
+  color: var(--color-text-faint);
+  text-decoration: none;
+}
+
+.ended:hover {
+  color: var(--color-text-sub);
+}
+
+.ended .rowName {
+  font-size: var(--fs-md);
+}
+
+.endedStatus {
+  flex: none;
+  font-size: var(--fs-sm);
+  white-space: nowrap;
+}
