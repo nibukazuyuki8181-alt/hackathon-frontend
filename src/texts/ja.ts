@@ -181,6 +181,19 @@ export const ja = {
       cancelled: { text: (name: string) => `${name}の取引が取り消されました`, sub: '代金は返金済みです。' },
       request: { text: (name: string) => `${name}からお願いがあります`, sub: '' },
     } as Record<string, { text: (name: string) => string; sub: string }>,
+    /** 探す・売るのいちばん上で、キャラクターが話すひとこと（lib/botLine.ts が選ぶ） */
+    bot: {
+      found: (name: string | null, n: number) => ({ title: name ? `「${name}」の候補が${n}件そろいました！` : `候補が${n}件そろいました！`, body: '気に入ったものがあれば購入できます。' }),
+      buyTurn: (name: string) => ({ title: 'あなたの番です', body: `「${name}」で、やることがあります。` }),
+      buyTrading: (name: string) => ({ title: `「${name}」の取引を進めています`, body: '動きがあったら、お知らせします。' }),
+      searching: (n: number) => ({ title: `${n}つの探しものを進めています`, body: '候補が見つかったら、お知らせします。' }),
+      sold: (name: string) => ({ title: `「${name}」が売れました！`, body: '期限までに発送してください。' }),
+      sellTurn: (name: string) => ({ title: 'あなたの番です', body: `「${name}」で、やることがあります。` }),
+      waitingPurchase: (name: string) => ({ title: `「${name}」の金額がまとまりました`, body: '購入されるのを待っています。' }),
+      negotiating: (name: string, n: number) => ({ title: `「${name}」に${n}人が興味を持っています`, body: 'いま、商品が金額を相談しています。' }),
+      turns: (n: number) => ({ title: `やることが${n}件あります`, body: '下の「やること」から進めてください。' }),
+      listed: (n: number) => ({ title: `${n}件の商品が買い手を探しています`, body: '見つかったら、商品が金額を相談します。' }),
+    },
     noticeOther: 'お知らせがあります',
     todoTitle: 'やること',
     /** やることのカードのボタン */
