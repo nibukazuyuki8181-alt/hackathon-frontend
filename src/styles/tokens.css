@@ -3,21 +3,21 @@
  * 見た目は 12/4 に決めた濃い地の案（05_UI/UIの原則.md「12/4 の決定」）: 濃い地、明るい文字、ゴシックの見出し、角の丸い面。
  */
 :root {
-  --color-bg: #18191b;          /* 画面の地 */
-  --color-surface: #252629;     /* 面（カード・入力欄） */
-  --color-surface-low: #212225; /* 入力の枠の中 */
-  --color-thumb: #2e2f33;       /* 写真が入る前の四角 */
+  --color-bg: #121214;          /* 画面の地 */
+  --color-surface: #1f1f22;     /* 面（カード・入力欄） */
+  --color-surface-low: #1a1a1d; /* 入力の枠の中 */
+  --color-thumb: #2a2a2d;       /* 写真が入る前の四角 */
   --color-text: #f2f2f2;        /* 本文 */
   --color-text-soft: #d4d4d4;   /* 少し控えめな本文 */
   --color-text-sub: #b3b3b3;    /* 補足 */
   --color-text-faint: #9c9c9c;  /* さらに控えめな文字（地の上で 4.5:1 以上） */
   --color-name: #8ab4f8;        /* 一覧の商品名・探しものの名前（Google のダーク画面のリンクと同じ青。12/6） */
-  --color-line: #2e2f33;        /* 細い区切り線 */
-  --color-line-strong: #3b3c40; /* 枠 */
-  --color-outline: #4e5055;     /* 押せる枠（線だけのボタンなど） */
+  --color-line: #2a2a2d;        /* 細い区切り線 */
+  --color-line-strong: #38383c; /* 枠 */
+  --color-outline: #4b4b50;     /* 押せる枠（線だけのボタンなど） */
   --color-primary: #f2f2f2;     /* 主な操作ボタン（明るい地に暗い文字） */
   --color-primary-hover: #ffffff;
-  --color-on-primary: #18191b;
+  --color-on-primary: #121214;
   --color-accent: #5eeeb0;      /* 緑（キャラクターの目・進んだこと・オンの印） */
   --color-accent-soft: rgba(94, 238, 176, 0.15);
   --color-danger: #ff9a8f;      /* 赤（注意・未確認・取り消し） */
@@ -25,8 +25,8 @@
   --color-success: #5eeeb0;
   --color-eye: #5eeeb0;
   --color-focus: #5eeeb0;       /* フォーカスの輪郭（濃い地でも見える色） */
-  --color-float: rgba(44, 45, 49, 0.82);          /* 本文の上に浮かせる面（下のタブ）。地より少し明るい */
-  --color-float-glass: rgba(44, 45, 49, 0.28);    /* ぼかしが使えるときの浮かせる面。後ろが透けて見える */
+  --color-float: rgba(38, 38, 42, 0.82);          /* 本文の上に浮かせる面（下のタブ）。地より少し明るい */
+  --color-float-glass: rgba(38, 38, 42, 0.28);    /* ぼかしが使えるときの浮かせる面。後ろが透けて見える */
   --color-float-line: rgba(255, 255, 255, 0.1);    /* 浮かせる面の薄い縁 */
   --color-float-on: rgba(255, 255, 255, 0.11);     /* 浮かせる面の中で、選ばれている項目の面 */
 
