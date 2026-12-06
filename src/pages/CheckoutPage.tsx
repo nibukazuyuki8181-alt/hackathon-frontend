@@ -5,6 +5,7 @@ import { ApiError, errorMessage } from '../api/client'
 import { approveNegotiation, getNegotiation, type Negotiation } from '../api/negotiations'
 import { getAddress, getPayment } from '../api/trade'
 import { AgentLoading } from '../components/agent/Agent'
+import { AlertIcon } from '../components/icons'
 import { Alert, AppHeader, BottomAction, ErrorState, InlineNotice, Row, Thumb } from '../components/ui'
 import ui from '../components/ui.module.css'
 import { candidateLink, checkoutLink } from '../lib/agentLinks'
@@ -189,6 +190,18 @@ function Checkout({ n, detail, here, reload, refreshError }: { n: Negotiation; d
             {error}
           </p>
         )}
+        <div
+          role="note"
+          style={{ display: 'flex', gap: 10, alignItems: 'flex-start', padding: '12px 14px', borderRadius: 12, border: '1px solid var(--color-outline)', background: 'var(--color-surface-low)', fontSize: 13, lineHeight: 1.6, textAlign: 'left' }}
+        >
+          <span aria-hidden="true" style={{ flex: 'none', marginTop: 2, display: 'flex' }}>
+            <AlertIcon />
+          </span>
+          <span>
+            <strong style={{ fontWeight: 700 }}>{p.demoNote.title}</strong>
+            <span style={{ color: 'var(--color-text-soft)' }}>{p.demoNote.body}</span>
+          </span>
+        </div>
         <button type="button" className={ui.button} style={{ minHeight: 54, fontSize: 16, fontWeight: 600 }} disabled={busy || waitingNewPrice} onClick={() => void buy()}>
           {busy ? p.buying : p.buy(yen(price))}
         </button>
