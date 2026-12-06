@@ -253,7 +253,7 @@ export const en: Widen<typeof ja> = {
     title: 'Want',
     editTitle: 'Change conditions',
     intro: 'Describe what you want in your own words. If you mention a budget like "under ¥7,000", it becomes a condition too.',
-    examplesLabel: 'You can also write it loosely, like these (tap to start with that text)',
+    examplesLabel: 'You can also write it loosely, like these (tap to put it in the box)',
     examples: ['A birthday present for my dad', 'A novel with a happy ending for a teenager', 'A charger that can also charge a laptop'],
     composer: 'Write what you want',
     composerMore: 'Add or fix a condition',
