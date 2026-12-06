@@ -4,7 +4,6 @@ import { useAgent } from '../agent/AgentContext'
 import { AgentCircle } from '../components/agent/Agent'
 import { Thinking } from '../components/Chat'
 import { CameraIcon, ChecklistIcon, HelpIcon, MicIcon, ScanIcon, SearchIcon, SendIcon, StopIcon } from '../components/icons'
-import { Logo } from '../components/Logo'
 import { TopBar } from '../components/TopIcons'
 import ui from '../components/ui.module.css'
 import { todoCount } from '../lib/agentCards'
@@ -57,11 +56,7 @@ export function HomePage() {
 
   return (
     <div className={ui.page}>
-      <TopBar>
-        <span className={styles.logo}>
-          <Logo height={24} />
-        </span>
-      </TopBar>
+      <TopBar />
 
       <section className={styles.hero}>
         <AgentCircle label={texts.top.character} blink />
