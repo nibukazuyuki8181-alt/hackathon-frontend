@@ -102,7 +102,7 @@ export const en: Widen<typeof ja> = {
         { title: 'Write what you want', body: 'Write something like "a charger that can power a laptop" or "a novel with a happy ending for a 13-year-old" and it becomes search conditions you can check and fix.' },
         { title: 'Set your "buy at or below" price', body: 'Neither the other person nor their side of the negotiation can see it. You will never pay more than this.' },
         { title: 'Your want goes out to find an item', body: 'When a matching item is listed, it negotiates the price for you. No browsing lists, no waiting for price drops.' },
-        { title: 'Check and buy', body: 'Up to 3 items with a settled price line up. Compare the photos, details and prices, and pick one to buy. If someone else purchases first, it is sold out.' },
+        { title: 'Check and buy', body: 'Up to 3 items with a settled price line up. Compare the photos, details and prices, and buy one if you like it. If someone else purchases first, it is sold out.' },
         { title: 'Receive it and rate', body: 'You are notified when it ships. When it arrives, tap "Received" and rate your partner with stars.' },
       ],
     },
@@ -311,7 +311,7 @@ export const en: Widen<typeof ja> = {
       sub: {
         searching: 'When a new listing arrives, it checks the fit and starts negotiating automatically.',
         negotiating: 'Once a price is settled, the items will appear here.',
-        matched: 'Pick one to buy from the items below.',
+        matched: 'Take a look at the items below. If you like one, you can buy it.',
         fulfilled: '',
         paused: 'Resume to start searching again.',
       },
