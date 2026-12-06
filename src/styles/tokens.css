@@ -7,14 +7,14 @@
   --color-surface: #303030;     /* 面（カード・入力欄） */
   --color-surface-low: #2c2c2c; /* 入力の枠の中 */
   --color-thumb: #3a3a3a;       /* 写真が入る前の四角 */
-  --color-text: #f2f0ea;        /* 本文 */
-  --color-text-soft: #d6d3cb;   /* 少し控えめな本文 */
-  --color-text-sub: #b5b2aa;    /* 補足 */
-  --color-text-faint: #9e9b93;  /* さらに控えめな文字（地の上で 4.5:1 以上） */
+  --color-text: #f2f2f2;        /* 本文 */
+  --color-text-soft: #d4d4d4;   /* 少し控えめな本文 */
+  --color-text-sub: #b3b3b3;    /* 補足 */
+  --color-text-faint: #9c9c9c;  /* さらに控えめな文字（地の上で 4.5:1 以上） */
   --color-line: #3a3a3a;        /* 細い区切り線 */
   --color-line-strong: #484848; /* 枠 */
   --color-outline: #5a5a5a;     /* 押せる枠（線だけのボタンなど） */
-  --color-primary: #f2f0ea;     /* 主な操作ボタン（明るい地に暗い文字） */
+  --color-primary: #f2f2f2;     /* 主な操作ボタン（明るい地に暗い文字） */
   --color-primary-hover: #ffffff;
   --color-on-primary: #222222;
   --color-accent: #5eeeb0;      /* 緑（キャラクターの目・進んだこと・オンの印） */
