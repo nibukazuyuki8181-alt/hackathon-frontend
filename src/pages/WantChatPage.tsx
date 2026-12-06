@@ -125,7 +125,14 @@ function WantChat({ existing }: { existing?: OwnIntent }) {
         {!state.text && (
           <AgentSay>
             <p>{t.intro}</p>
-            <p className={chat.small}>{t.example}</p>
+            <p className={chat.small}>{t.examplesLabel}</p>
+            <SayActions>
+              {t.examples.map((ex) => (
+                <button key={ex} type="button" className={ui.buttonOutline} disabled={busy} onClick={() => send(ex)}>
+                  {ex}
+                </button>
+              ))}
+            </SayActions>
           </AgentSay>
         )}
         {state.text && <UserSay>{state.text}</UserSay>}
