@@ -131,27 +131,6 @@ export function HomePage() {
             </button>
           </div>
         </form>
-        {!text.trim() && !busy && (
-          <div className={styles.examples} role="group" aria-label={t.examplesLabel}>
-            <span className={styles.examplesLabel} aria-hidden="true">
-              {t.examplesLabel}
-            </span>
-            {t.examples.map((ex) => (
-              <button
-                key={ex}
-                type="button"
-                className={styles.example}
-                onClick={() => {
-                  // 入力欄に入れるだけ。送るのは本人が送るボタンを押したとき
-                  setText(ex)
-                  requestAnimationFrame(() => textarea.current?.focus())
-                }}
-              >
-                {ex}
-              </button>
-            ))}
-          </div>
-        )}
         {voice.error && (
           <p className={`${ui.error} ${styles.voiceError}`} role="alert">
             {voice.error}
