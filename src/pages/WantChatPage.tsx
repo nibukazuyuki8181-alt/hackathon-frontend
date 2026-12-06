@@ -114,6 +114,8 @@ function WantChat({ existing }: { existing?: OwnIntent }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
+  // 例文を押したら、入力欄に入れるだけ（送るのは本人が送るボタンを押したとき）。入力欄を作り直して、その文と一緒に開く
+  const [preset, setPreset] = useState({ n: 0, text: '' })
   const error = state.error
   const errorText = !error ? '' : error.code === 'api' ? error.message : error.code === 'needPrice' ? t.needPrice : t.needText
   const busy = state.step === 'parsing' || state.step === 'submitting'
@@ -125,7 +127,14 @@ function WantChat({ existing }: { existing?: OwnIntent }) {
         {!state.text && (
           <AgentSay>
             <p>{t.intro}</p>
-            <p className={chat.small}>{t.example}</p>
+            <p className={chat.small}>{t.examplesLabel}</p>
+            <SayActions>
+              {t.examples.map((ex) => (
+                <button key={ex} type="button" className={ui.buttonOutline} disabled={busy} onClick={() => setPreset((p) => ({ n: p.n + 1, text: ex }))}>
+                  {ex}
+                </button>
+              ))}
+            </SayActions>
           </AgentSay>
         )}
         {state.text && <UserSay>{state.text}</UserSay>}
@@ -197,7 +206,14 @@ function WantChat({ existing }: { existing?: OwnIntent }) {
       </ChatLog>
 
       {canSend(state) && (
-        <Composer placeholder={state.conditions ? t.composerMore : t.composer} label={t.composerLabel} onSend={send} autoFocus={!existing && !state.text} />
+        <Composer
+          key={preset.n}
+          initialText={preset.text}
+          placeholder={state.conditions ? t.composerMore : t.composer}
+          label={t.composerLabel}
+          onSend={send}
+          autoFocus={preset.n > 0 || (!existing && !state.text)}
+        />
       )}
     </div>
   )
