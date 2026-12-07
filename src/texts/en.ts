@@ -542,7 +542,6 @@ export const en: Widen<typeof ja> = {
     payment: 'Payment method',
     notSet: 'Not set',
     ask: 'Ask the seller a question',
-    askNone: 'You can ask the seller about this item directly here.',
     buy: (p: string) => `Buy for ${p} (demo)`,
     demoNote: { title: 'This is a demo payment.', body: 'No real charge is made and no money is held. Card numbers are not stored.' },
     buying: 'Purchasing…',
@@ -617,9 +616,9 @@ export const en: Widen<typeof ja> = {
     dm: 'DM',
     sellerName: 'seller',
     buyerName: 'buyer',
-    dmNote: (who: string) => `A direct message only you and the ${who} can read.`,
     askPlaceholder: 'Write a question for the seller',
     assist: {
+      inlineButton: 'Suggest a message',
       button: 'Reply assist',
       thinking: 'Thinking of replies…',
       title: 'Suggested replies',

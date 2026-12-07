@@ -436,6 +436,11 @@
   max-width: none;
 }
 
+/* 灰色の枠の中に置く入力欄は、枠より一段暗くして見分けやすくする（12/7） */
+.composerInline .composerBox {
+  background: var(--color-bg);
+}
+
 /* 出品の対話の問いに、押すだけで答えられる選択肢（いちばん新しい問いの下にだけ出す） */
 .choices {
   display: flex;

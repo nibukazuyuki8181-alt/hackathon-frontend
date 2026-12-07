@@ -563,7 +563,6 @@ export const ja = {
     payment: '支払い方法',
     notSet: '未登録',
     ask: '出品者に質問する',
-    askNone: '商品について気になることを、ここから出品者に直接聞けます。',
     buy: (p: string) => `${p} で購入する（デモ）`,
     /** 決済はモック。実際に請求・預かりをしているように見せない（12/6 フィードバック） */
     demoNote: { title: 'デモ用の支払いです。', body: '実際の請求や、代金の預かりは行いません。カード番号は保存していません。' },
@@ -643,9 +642,9 @@ export const ja = {
     dm: 'DM',
     sellerName: '出品者',
     buyerName: '購入者',
-    dmNote: (who: string) => `${who}とあなただけが読めるメッセージ（DM）です。`,
     askPlaceholder: '出品者への質問を書く',
     assist: {
+      inlineButton: '文案を出す',
       button: '返信アシスト',
       thinking: '文案を考えています…',
       title: '返信の文案',
