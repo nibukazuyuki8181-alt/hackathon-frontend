@@ -8,7 +8,7 @@ const card = (p: Partial<AgentCard>): AgentCard => ({
   hasRequest: false, turnKind: null, deadline: null, matchedCount: 0, negotiatingCount: 0, link: '/', ...p,
 })
 const wants = (p: Partial<WantsView>): WantsView => ({ groups: [], todos: [], ongoing: [], trading: [], ended: [], ...p })
-const tile = (kind: CandidateTile['kind'], isNew = false): CandidateTile => ({ negotiationId: 1, kind, name: null, price: null, imageUrl: null, isNew, link: '/' })
+const tile = (kind: CandidateTile['kind'], isNew = false): CandidateTile => ({ negotiationId: 1, kind, name: null, price: null, imageUrl: null, isNew, link: '/', itemId: null, liked: false })
 /** 探しものの候補の四角。matched・negotiating は件数、fresh はそのうち開いていない（NEW の）件数 */
 const group = (title: string, matched: number, negotiating = 0, fresh = 0): CandidateGroup => ({
   intent: {} as CandidateGroup['intent'],

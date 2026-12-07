@@ -879,6 +879,13 @@ export const en: Widen<typeof ja> = {
     ratings: 'Ratings',
   },
 
+  /** Likes on candidate items (12/7). Only you can see them */
+  like: {
+    add: 'Like',
+    remove: 'Unlike',
+    popup: 'Liked!',
+  },
+
   gallery: {
     title: 'Item photos',
     open: (i: number, n: number) => `Enlarge photo ${i} of ${n}`,

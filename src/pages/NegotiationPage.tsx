@@ -7,6 +7,7 @@ import { declineNegotiation, getNegotiation, listMyOrders, runJobs, type Negotia
 import { AgentCircle, AgentLoading } from '../components/agent/Agent'
 import { Avatar } from '../components/Avatar'
 import { ProductFacts } from '../components/ProductFacts'
+import { LikeButton } from '../components/LikeButton'
 import { PhotoGallery } from '../components/PhotoGallery'
 import { ReportProblem } from '../components/ReportProblem'
 import { InlineThread } from '../components/Thread'
@@ -203,7 +204,8 @@ function ItemView({ n, back, intentId, reload, refreshError }: { n: Negotiation;
       )}
 
       <section className={ui.section} style={{ gap: 0 }}>
-        <PhotoGallery images={r.images} />
+        {/* 右上に、いいねのハート（探すタブの四角と同じ値。古いサーバーで liked が返らなければ出さない） */}
+        <PhotoGallery images={r.images} heroOverlay={r.liked != null && <LikeButton itemId={n.item.id} liked={r.liked} inset={10} popup="below" />} />
         <h2 style={{ margin: '16px 0 0', fontSize: 20, fontWeight: 700, lineHeight: 1.5, overflowWrap: 'anywhere' }}>{n.item.name}</h2>
         <p className={ui.note} style={{ marginTop: 4 }}>
           {texts.conditions[r.condition]}

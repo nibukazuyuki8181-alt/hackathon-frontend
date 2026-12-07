@@ -911,6 +911,13 @@ export const ja = {
     ratings: '評価',
   },
 
+  /** 候補の商品へのいいね（12/7）。自分にだけ見える */
+  like: {
+    add: 'いいね',
+    remove: 'いいねを外す',
+    popup: 'いいね！',
+  },
+
   gallery: {
     title: '商品の写真',
     open: (i: number, n: number) => `写真 ${i}/${n} を大きく見る`,

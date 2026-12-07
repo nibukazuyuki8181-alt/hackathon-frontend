@@ -4,8 +4,11 @@ import styles from './PhotoGallery.module.css'
 
 const t = texts.gallery
 
-/** 商品の写真。1枚目を大きく、残りを小さく並べる。押すと大きく表示し、前後に送れる */
-export function PhotoGallery({ images, trailing }: { images: { url: string; kind?: string }[]; trailing?: ReactNode }) {
+/**
+ * 商品の写真。1枚目を大きく、残りを小さく並べる。押すと大きく表示し、前後に送れる。
+ * heroOverlay は、大きな写真の上に重ねるもの（いいねのボタンなど。写真のボタンの外に置くので、押しても写真は開かない）。
+ */
+export function PhotoGallery({ images, trailing, heroOverlay }: { images: { url: string; kind?: string }[]; trailing?: ReactNode; heroOverlay?: ReactNode }) {
   const [open, setOpen] = useState<number | null>(null)
   const count = images.length
 
@@ -28,10 +31,13 @@ export function PhotoGallery({ images, trailing }: { images: { url: string; kind
   if (count === 0) return trailing ? <div className={styles.strip}>{trailing}</div> : null
   return (
     <>
-      <button type="button" className={styles.hero} aria-label={t.open(1, count)} onClick={() => setOpen(0)}>
-        <img src={images[0].url} alt="" />
-        {count > 1 && <span className={styles.count}>1 / {count}</span>}
-      </button>
+      <div className={styles.heroBox}>
+        <button type="button" className={styles.hero} aria-label={t.open(1, count)} onClick={() => setOpen(0)}>
+          <img src={images[0].url} alt="" />
+          {count > 1 && <span className={styles.count}>1 / {count}</span>}
+        </button>
+        {heroOverlay}
+      </div>
       {(count > 1 || trailing) && (
         <div className={styles.strip} data-noswipe="">
           {images.map((img, i) => (

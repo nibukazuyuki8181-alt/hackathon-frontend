@@ -67,8 +67,15 @@ describe('候補の写真の四角', () => {
     const g = candidateGroup(intent(7, { status: 'negotiating', candidates: [matchedCand(10), cand('negotiating', 11)] }), all)
     expect(g).toMatchObject({ title: '探しもの7', matched: 1, negotiating: 1 })
     expect(g!.tiles).toEqual([
-      { negotiationId: 10, kind: 'matched', name: '商品10', price: 1010, imageUrl: 'https://example.com/10.jpg', isNew: false, link: '/negotiations/10?intent=7' },
-      { negotiationId: 11, kind: 'negotiating', name: null, price: null, imageUrl: null, isNew: false, link: '/intents/7' },
+      { negotiationId: 10, kind: 'matched', name: '商品10', price: 1010, imageUrl: 'https://example.com/10.jpg', isNew: false, link: '/negotiations/10?intent=7', itemId: null, liked: false },
+      { negotiationId: 11, kind: 'negotiating', name: null, price: null, imageUrl: null, isNew: false, link: '/intents/7', itemId: null, liked: false },
+    ])
+  })
+  it('いいね: 商品の ID と、自分がいいねを付けているかを四角に渡す（古いサーバーは ID なし・いいねなし）', () => {
+    const g = candidateGroup(intent(7, { candidates: [matchedCand(10, { item_id: 40, liked: true }), { ...cand('negotiating', 11), item_id: 41, liked: false }] }), all)
+    expect(g!.tiles.map((x) => [x.itemId, x.liked])).toEqual([
+      [40, true],
+      [41, false],
     ])
   })
   it('開いたことのない、まとまった候補にだけ NEW を付ける（相談中には付けない）', () => {
