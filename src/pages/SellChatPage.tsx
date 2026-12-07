@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useReducer, useRef, useState, type ReactNode } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 import { ApiError, errorMessage } from '../api/client'
-import { createItem, getCategories, restrictionOf, type Category, type Condition, type ImageKind } from '../api/items'
+import { createItem, getCategories, restrictionOf, type Category, type Condition, type ImageKind, type SellQuestion } from '../api/items'
 import { CategorySelect } from '../components/CategorySelect'
 import { AgentSay, ChatLog, Composer, SayActions, Thinking, UserSay } from '../components/Chat'
 import chat from '../components/chat.module.css'
@@ -11,7 +11,8 @@ import ui from '../components/ui.module.css'
 import { yen } from '../lib/format'
 import { takeFiles } from '../lib/handoff'
 import { isValidPrice, parsePrice } from '../lib/price'
-import { DESCRIPTION_MAX, initialSell, listingDescription, NO_RETURN_CLAUSE, PERSONAL_INFO, sellReducer, unknownAttr, type SellAction, type SellContext, type SellState } from '../lib/sellFlow'
+import { currentQuestion, DESCRIPTION_MAX, initialSell, listingDescription, NO_RETURN_CLAUSE, PERSONAL_INFO, sellReducer, unknownAttr, type SellAction, type SellContext, type SellState } from '../lib/sellFlow'
+import { tr } from '../lib/tr'
 import { MAX_PHOTOS, useListingDraft, type Photo } from '../lib/useListingDraft'
 import { texts } from '../texts'
 import { SellConfirm } from './SellConfirm'
@@ -24,7 +25,8 @@ const COMMON_KEYS = ['damage', 'accessories']
 
 /**
  * 出品の対話。決まった手順（lib/sellFlow.ts）で進む。履歴は残さない。
- * 写真 → 読み取り中 → 読み取った項目（細かい項目は畳む）→ 足りないこと（付属品・「これ以上なら売る」金額）→「確認へ進む」→ 出品の確認
+ * 写真 → 読み取り中 → 読み取った項目（細かい項目は畳む）→ 足りないことを1つずつ聞く（傷や汚れは必須。答えが決まった問いは押すだけで答えられる）
+ * →「これ以上なら売る」金額 →「確認へ進む」→ 出品の確認
  */
 export function SellChatPage() {
   const navigate = useNavigate()
@@ -104,12 +106,16 @@ export function SellChatPage() {
   const priceOk = isValidPrice(parsePrice(form.minPrice))
   const error = state.error
   const errorText = !error ? '' : error.code === 'api' ? error.message : t.problems[error.code]
+  const question = currentQuestion(state)
+  // 聞き終えた問い（答えたもの・飛ばしたもの）。表で直して値が入った問いは、聞いていないので出さない
+  const answered = state.questions.filter((q) => q.key in state.answers && q !== question && (state.answers[q.key] === '' || form.attrs[q.key]?.value))
+  const asking = showForm && !blocked && !warnMultiple && !warnPersonal
 
   return (
     <div className={ui.page}>
       <AppHeader title={t.title} back />
       {categoryError && <InlineNotice message={categoryError} onRetry={loadCategories} />}
-      <ChatLog watch={`${state.step}/${state.read}/${draft.photos.length}/${state.restriction?.code}/${priceOk}/${errorText}`}>
+      <ChatLog watch={`${state.step}/${state.read}/${draft.photos.length}/${state.restriction?.code}/${priceOk}/${errorText}/${question?.key}/${answered.length}`}>
         {draft.photos.length === 0 && (
           <AgentSay>
             <p>{t.intro}</p>
@@ -230,19 +236,14 @@ export function SellChatPage() {
               </AgentSay>
             )}
 
-            {!warnMultiple && !warnPersonal && (
+            {asking &&
+              answered.map((q) => (
+                <QuestionAnswer key={q.key} question={q} answer={form.attrs[q.key]?.value ?? ''} />
+              ))}
+            {asking && question && <QuestionSay question={question} dispatch={dispatch} />}
+
+            {asking && !question && (
               <AgentSay>
-                {!state.edited.includes('accessories') && !form.attrs.accessories?.value ? <p>{t.askAccessories}</p> : null}
-                {(!form.attrs.accessories?.value || state.edited.includes('accessories')) && (
-                  <input
-                    className={ui.input}
-                    aria-label={texts.attributes.accessories}
-                    placeholder={t.accessoriesPlaceholder}
-                    value={form.attrs.accessories?.value ?? ''}
-                    maxLength={255}
-                    onChange={(e) => dispatch({ type: 'editAttr', key: 'accessories', value: e.target.value })}
-                  />
-                )}
                 <p>{t.askPrice}</p>
                 <label className={ui.field}>
                   <span className={ui.visuallyHidden}>{t.minPrice}</span>
@@ -260,7 +261,7 @@ export function SellChatPage() {
               </AgentSay>
             )}
 
-            {!warnMultiple && !warnPersonal && (priceOk || error) && (
+            {asking && !question && (priceOk || error) && (
               <AgentSay>
                 <div className={ui.cardOutline}>
                   <div className={chat.small}>{t.summaryLead}</div>
@@ -270,9 +271,15 @@ export function SellChatPage() {
                     <span className={ui.priceMid}>{priceOk ? yen(parsePrice(form.minPrice) ?? 0) : '—'}</span>
                   </div>
                   <div className={ui.tableRow} style={{ padding: 0, border: 'none' }}>
+                    <span className={ui.tableKey}>{texts.attributes.damage}</span>
+                    <span className={ui.tableValue} style={{ fontSize: 13 }}>
+                      {tr(form.attrs.damage?.value ?? '') || t.unconfirmed}
+                    </span>
+                  </div>
+                  <div className={ui.tableRow} style={{ padding: 0, border: 'none' }}>
                     <span className={ui.tableKey}>{texts.attributes.accessories}</span>
                     <span className={ui.tableValue} style={{ fontSize: 13 }}>
-                      {form.attrs.accessories?.value || t.unconfirmed}
+                      {tr(form.attrs.accessories?.value ?? '') || t.unconfirmed}
                     </span>
                   </div>
                   <p className={ui.note} style={{ fontSize: 12 }}>
@@ -295,12 +302,17 @@ export function SellChatPage() {
 
       {draft.photos.length > 0 && state.step !== 'photos' && (
         <Composer
-          placeholder={t.composer}
+          placeholder={question && asking ? t.answerPlaceholder : t.composer}
           label={t.composerLabel}
           maxLength={500}
           disabled={state.step !== 'details' || draft.uploading}
           left={<AddPhoto disabled={draft.photos.length >= MAX_PHOTOS} onPick={(k, f) => void draft.pick(k, f, form.description)} />}
           onSend={(text) => {
+            // 問いに答えている途中なら、書いた文をその答えにする（読み取り直さない）
+            if (question && asking) {
+              dispatch({ type: 'answer', key: question.key, value: text })
+              return
+            }
             // 書いた文は説明に足して、読み取り直す（手で直した項目はそのまま）
             const next = sellReducer(state, { type: 'addNote', text })
             dispatch({ type: 'addNote', text })
@@ -309,6 +321,50 @@ export function SellChatPage() {
         />
       )}
     </div>
+  )
+}
+
+/** 問いの文。傷や汚れ・付属品は決まった文、ほかは項目の名前から作る */
+const askText = (key: string) => (key === 'damage' ? t.askDamage : key === 'accessories' ? t.askAccessories : t.askAttr(texts.attributes[key] ?? key))
+
+/** 聞き終えた問いと、その答え（「わからない」で飛ばしたときはそう出す） */
+function QuestionAnswer({ question, answer }: { question: SellQuestion; answer: string }) {
+  return (
+    <>
+      <AgentSay>
+        <p>{askText(question.key)}</p>
+      </AgentSay>
+      <UserSay>{answer ? tr(answer) : t.skip}</UserSay>
+    </>
+  )
+}
+
+/**
+ * いま聞いている問い。選択肢があれば、押すだけで答えられるボタンを並べる（下の欄に書いても答えられる）。
+ * 必ず要る項目でなければ「わからない」で飛ばせる。
+ */
+function QuestionSay({ question, dispatch }: { question: SellQuestion; dispatch: (a: SellAction) => void }) {
+  const label = texts.attributes[question.key] ?? question.key
+  const skippable = !question.required
+  return (
+    <AgentSay>
+      <p>{askText(question.key)}</p>
+      {(question.choices.length > 0 || skippable) && (
+        <div role="group" aria-label={t.choicesLabel(label)} className={chat.choices}>
+          {question.choices.map((c) => (
+            <button key={c.value} type="button" className={chat.choice} onClick={() => dispatch({ type: 'answer', key: question.key, value: c.value, condition: c.condition })}>
+              {tr(c.value)}
+            </button>
+          ))}
+          {skippable && (
+            <button type="button" className={chat.choice} data-quiet onClick={() => dispatch({ type: 'skipQuestion', key: question.key })}>
+              {t.skip}
+            </button>
+          )}
+        </div>
+      )}
+      <p className={chat.small}>{question.choices.length > 0 ? t.otherAnswer : t.typeAnswer}</p>
+    </AgentSay>
   )
 }
 
@@ -407,7 +463,7 @@ function DetailsCard({ state, dispatch, categories, keys }: { state: SellState; 
   const [more, setMore] = useState(state.manual)
   const { form } = state
   const category = categories.find((c) => c.id === form.categoryId)
-  const others = keys.filter((k) => k !== 'accessories')
+  const others = keys.filter((k) => k !== 'accessories' && k !== 'damage')
   const toggle = (k: RowKey) => setEditing((e) => (e === k ? null : k))
 
   const row = (k: Exclude<RowKey, null>, label: string, value: string, editor: ReactNode) => (
@@ -425,7 +481,7 @@ function DetailsCard({ state, dispatch, categories, keys }: { state: SellState; 
     row(
       `attr:${key}`,
       texts.attributes[key] ?? key,
-      form.attrs[key]?.value ?? '',
+      tr(form.attrs[key]?.value ?? ''),
       <input className={ui.input} aria-label={texts.attributes[key] ?? key} value={form.attrs[key]?.value ?? ''} maxLength={255} onChange={(e) => dispatch({ type: 'editAttr', key, value: e.target.value })} />,
     )
 
@@ -449,6 +505,7 @@ function DetailsCard({ state, dispatch, categories, keys }: { state: SellState; 
           ))}
         </select>,
       )}
+      {attrRow('damage')}
       {attrRow('accessories')}
       {/* カテゴリが決まっていない・いちばん細かい分類でないときは、畳まずに出す */}
       {(more || !category?.leaf) &&

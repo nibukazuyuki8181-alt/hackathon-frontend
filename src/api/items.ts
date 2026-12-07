@@ -53,7 +53,14 @@ export type AnalyzeResult = {
   restriction?: Restriction
   /** AI が写真と入力から作った説明文（80〜200字ほど）。作れなかったときは空。古いサーバーは返さない */
   generated_description?: string
+  /** 出品の対話で聞く項目（聞く順）。傷や汚れ（必須）が分からなければ最初。古いサーバーは返さない */
+  questions?: SellQuestion[]
 }
+
+/** 押すだけで答えられる選択肢。value はそのまま項目の値にする。condition は選んだときに合わせる商品の状態（傷や汚れだけ） */
+export type SellChoice = { value: string; condition?: Condition }
+/** 出品の対話で聞く項目。required は答えないと出品できない。choices が空なら自由に書いてもらう */
+export type SellQuestion = { key: string; required: boolean; choices: SellChoice[] }
 
 export type OwnItemSummary = {
   id: number
