@@ -39,7 +39,7 @@ export function ProductFacts({ text }: { text?: string }) {
       </ul>
       {rest > 0 && (
         <button type="button" className={styles.more} aria-expanded={open} onClick={() => setOpen(!open)}>
-          {open ? t.less : t.more(rest)}
+          {open ? t.less : t.more}
         </button>
       )}
       <p className={styles.note}>{t.note}</p>
