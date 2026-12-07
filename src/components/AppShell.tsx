@@ -1,9 +1,11 @@
+import { Suspense } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router'
 import { AgentProvider } from '../agent/AgentProvider'
 import { useAgent } from '../agent/AgentContext'
 import { texts } from '../texts'
 import { turnCounts } from '../lib/agentCards'
 import { SELLS_TAB, WANTS_TAB } from '../lib/agentLinks'
+import { AgentLoading } from './agent/Agent'
 import { BotTabIcon, PersonTabIcon, SearchTabIcon, TagTabIcon } from './icons'
 import { Logo } from './Logo'
 import { ScrollArea } from './ScrollArea'
@@ -46,7 +48,10 @@ export function AppShell() {
       <div className={styles.shell} data-tabs={isTab}>
         <ScrollArea pullToRefresh>
           <main className={styles.content}>
-            <Outlet />
+            {/* タブ以外の画面は、開いたときに別のファイルから読む（App.tsx）。読んでいる間も外枠とタブは出したまま */}
+            <Suspense fallback={<AgentLoading label={texts.common.loading} />}>
+              <Outlet />
+            </Suspense>
           </main>
         </ScrollArea>
         <Nav />
