@@ -5,9 +5,9 @@ import { listMyIntents } from '../api/intents'
 import { AgentCircle, AgentLoading } from '../components/agent/Agent'
 import { StatusRow, TodoCard } from '../components/AgentList'
 import { CandidateTiles } from '../components/CandidateTiles'
-import { PlusIcon } from '../components/icons'
+import { CameraIcon, PlusIcon, SearchIcon } from '../components/icons'
 import { IntentEndedRow, IntentProgressRow } from '../components/IntentProgress'
-import { TopBar } from '../components/TopIcons'
+import { TopIcons } from '../components/TopIcons'
 import { ErrorState, InlineNotice } from '../components/ui'
 import ui from '../components/ui.module.css'
 import { sideView } from '../lib/agentCards'
@@ -41,7 +41,7 @@ function SideTab({ side }: { side: AgentSide }) {
 
   return (
     <div className={ui.page}>
-      <TabHeader title={s.title} lead={s.lead} />
+      <TabHeader side={side} title={s.title} />
       {view && <BotBubble line={sellBotLine(view)} />}
 
       {!view && (error ? <ErrorState message={error} onRetry={() => void reload()} /> : <AgentLoading label={texts.common.loading} />)}
@@ -109,7 +109,7 @@ export function WantsPage() {
 
   return (
     <div className={ui.page}>
-      <TabHeader title={s.title} lead={s.lead} />
+      <TabHeader side="buy" title={s.title} />
       {view && <BotBubble line={wantsBotLine(view)} />}
 
       {!view && (error ? <ErrorState message={error} onRetry={retry} /> : <AgentLoading label={texts.common.loading} />)}
@@ -193,17 +193,19 @@ export function WantsPage() {
 export const SellsPage = () => <SideTab side="sell" />
 
 /**
- * 探す・売るの上の部分（12/6 案A）: いちばん上の段は右のアイコンだけ。その下に大きな見出しと説明の1行を、余白をとって置く
+ * 探す・売るの上の部分（12/7 案A メルカリ型）: 大きな見出しと説明はなくし、いちばん上の1段に、入口の欄（探すは「欲しいものを伝える」、
+ * 売るは「写真から出品する」）と右のアイコンを並べる。見出しは読み上げ用に残す。
  */
-function TabHeader({ title, lead }: { title: string; lead: string }) {
+function TabHeader({ side, title }: { side: AgentSide; title: string }) {
   return (
-    <>
-      <TopBar />
-      <header className={styles.header}>
-        <h1 className={styles.h1}>{title}</h1>
-        <p className={styles.lead}>{lead}</p>
-      </header>
-    </>
+    <div className={styles.entryBar}>
+      <h1 className={ui.visuallyHidden}>{title}</h1>
+      <Link to={ADD[side]} className={styles.entry}>
+        {side === 'buy' ? <SearchIcon size={18} /> : <CameraIcon size={18} />}
+        <span>{side === 'buy' ? texts.top.want : texts.top.sell}</span>
+      </Link>
+      <TopIcons />
+    </div>
   )
 }
 

@@ -1,3 +1,36 @@
+/* 上の部分（12/7 案A メルカリ型）: 入口の欄と右のアイコンを1段に並べる */
+.entryBar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 8px 0 16px;
+}
+
+.entry {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 44px;
+  padding: 0 16px;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--color-text-faint);
+  font-size: var(--fs-md);
+  text-decoration: none;
+}
+
+.entry > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.entry:hover {
+  color: var(--color-text-sub);
+}
+
 /* 上の部分（12/6 案A）: 右のアイコンの段の下に、大きな見出しと説明の1行 */
 .header {
   padding: 20px var(--gutter) 0;
@@ -23,7 +56,7 @@
   display: flex;
   align-items: flex-end;
   gap: 12px;
-  padding: 24px var(--gutter) 0;
+  padding: 18px var(--gutter) 0;
 }
 
 .bubble {
