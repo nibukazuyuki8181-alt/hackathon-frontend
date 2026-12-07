@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { texts } from '../texts'
 import { Agent } from './agent/Agent'
 import { SendIcon } from './icons'
@@ -93,6 +93,14 @@ export function Composer({
 }) {
   const [text, setText] = useState(initialText)
   const [sending, setSending] = useState(false)
+  // 長い文は枠の幅で折り返し、行が増えたら入力欄を縦に伸ばす（伸ばすのは数行まで。それより長ければ、欄の中で送って読む）
+  const box = useRef<HTMLTextAreaElement>(null)
+  useLayoutEffect(() => {
+    const el = box.current
+    if (!el) return
+    el.style.height = 'auto'
+    el.style.height = `${el.scrollHeight}px`
+  }, [text])
   const submit = async (e: FormEvent) => {
     e.preventDefault()
     if (!text.trim() || disabled || sending) return
@@ -108,7 +116,9 @@ export function Composer({
       {above}
       <div className={styles.composerBox} data-left={!!left}>
         {left}
-        <input
+        <textarea
+          ref={box}
+          rows={1}
           className={styles.composerInput}
           aria-label={label}
           placeholder={placeholder}
@@ -120,6 +130,12 @@ export function Composer({
           autoFocus={autoFocus}
           enterKeyHint="send"
           onChange={(e) => setText(e.target.value)}
+          // Enter で送る（これまでの1行の欄と同じ）。Shift+Enter で改行。日本語の変換を確定する Enter では送らない
+          onKeyDown={(e) => {
+            if (e.key !== 'Enter' || e.shiftKey || e.nativeEvent.isComposing) return
+            e.preventDefault()
+            e.currentTarget.form?.requestSubmit()
+          }}
         />
         <button className={styles.send} aria-label={texts.home.send} disabled={disabled || sending || !text.trim()}>
           <SendIcon />
