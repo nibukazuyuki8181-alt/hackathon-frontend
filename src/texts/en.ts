@@ -110,7 +110,7 @@ export const en: Widen<typeof ja> = {
   },
 
   home: {
-    heading: 'What are you looking for?',
+    heading: 'How can I help you?',
     lead: 'Leave the searching and the selling to your agent.',
     composerLabel: 'What you want, or what you want to sell',
     composer: 'Write what you want, or what you want to sell',
