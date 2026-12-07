@@ -19,10 +19,11 @@
 }
 
 .todoPic {
+  /* 売る側の写真は、カードの中に大きめの正方形で置く（メルカリの出品中の一覧に近い形。12/7） */
   flex: none;
-  width: 56px;
-  height: 56px;
-  border-radius: 10px;
+  width: 96px;
+  height: 96px;
+  border-radius: 12px;
   background: var(--color-thumb);
   object-fit: cover;
 }
@@ -35,10 +36,10 @@
 .todoName {
   display: -webkit-box;
   overflow: hidden;
-  font-size: 16px;
+  font-size: var(--fs-base); /* 写真を大きくしたので、窮屈に見えないよう小さめに（12/7） */
   color: var(--color-name);
   font-weight: var(--fw-medium);
-  line-height: 1.4;
+  line-height: 1.45;
   overflow-wrap: anywhere;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
@@ -48,7 +49,7 @@
 .todoPrice {
   display: block;
   margin-top: 2px;
-  font-size: var(--fs-xl);
+  font-size: var(--fs-lg);
   font-weight: var(--fw-bold);
   line-height: 1.35;
 }
@@ -97,9 +98,11 @@
 }
 
 .rowPic {
+  /* 売る側の写真は、行の高さは変えずに、上下の余白にはみ出させて大きく見せる（12/7） */
   flex: none;
-  width: 44px;
-  height: 44px;
+  width: 56px;
+  height: 56px;
+  margin: -6px 0;
   border-radius: 10px;
   background: var(--color-thumb);
   object-fit: cover;
