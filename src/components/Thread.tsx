@@ -91,7 +91,6 @@ export function ThreadComposer({ thread, inline, placeholder }: { thread: Thread
           )}
         </>
       }
-      below={<p className={chat.composerNote}>{t.rule}</p>}
     />
   )
 }
