@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { useLocation } from 'react-router'
+import { refreshAll } from '../lib/refresh'
 import { texts } from '../texts'
 import styles from './ScrollArea.module.css'
 import ui from './ui.module.css'
@@ -13,7 +14,7 @@ const MAX_PULL = 96
  * （iPhone の Safari で、ページをスクロールすると下端のタップがブラウザのバーに取られ、下のタブが効かなくなるため）。
  * 画面を移ったら、スクロール位置を上に戻す。対話とメッセージは、このあとで自分で最後の発言まで下げる。
  *
- * pullToRefresh: いちばん上で下に引っぱって離すと、画面を読み直す（12/7）。
+ * pullToRefresh: いちばん上で下に引っぱって離すと、画面の中身を読み直す（12/7。ページは読み込み直さない）。
  * ページ全体はスクロールしないので、ブラウザの「引っぱって再読み込み」が効かない。その代わりをこの箱で行う。
  */
 export function ScrollArea({ children, className = '', pullToRefresh = false }: { children: ReactNode; className?: string; pullToRefresh?: boolean }) {
@@ -50,9 +51,14 @@ export function ScrollArea({ children, className = '', pullToRefresh = false }: 
       if (startY == null) return
       startY = null
       if (dist >= TRIGGER) {
+        // ページは読み込み直さず、開いている画面の中身だけを読み直す（速い。12/7）。輪は、読み直しが終わるまで（最低0.5秒）回す
         setRefreshing(true)
         setPull(TRIGGER)
-        window.location.reload()
+        dist = 0
+        void Promise.all([refreshAll(), new Promise((r) => setTimeout(r, 500))]).finally(() => {
+          setRefreshing(false)
+          setPull(0)
+        })
         return
       }
       dist = 0
