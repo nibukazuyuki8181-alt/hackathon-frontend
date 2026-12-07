@@ -1314,6 +1314,9 @@ export const en: Widen<typeof ja> = {
   },
 
   common: {
+    pullToRefresh: 'Pull down to refresh',
+    releaseToRefresh: 'Release to refresh',
+    refreshing: 'Refreshing',
     toc: 'Contents',
     loading: 'Loading',
     notFound: 'Page not found',

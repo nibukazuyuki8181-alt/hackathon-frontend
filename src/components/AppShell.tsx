@@ -44,7 +44,7 @@ export function AppShell() {
   return (
     <AgentProvider live={isLive(pathname)}>
       <div className={styles.shell} data-tabs={isTab}>
-        <ScrollArea>
+        <ScrollArea pullToRefresh>
           <main className={styles.content}>
             <Outlet />
           </main>
