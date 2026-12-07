@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { errorMessage } from '../api/client'
+import { registerReloader } from './refresh'
 import { usePolling } from './usePolling'
 
 export type Resource<T> = {
@@ -60,6 +61,9 @@ export function useResource<T>(fetcher: () => Promise<T>, deps: readonly unknown
     setState((s) => (s.data === null ? { ...s, loading: true, error: '' } : s))
     await run()
   }, [run])
+
+  // 下に引っぱって読み直すときに、この読み込みもやり直す（中身は残したまま）
+  useEffect(() => registerReloader(reload), [reload])
 
   // 最初の読み込みに失敗していても読み直しは続け、通信が戻ったら自動で表示が直るようにする
   usePolling(run, opts.pollMs ?? 0, !!opts.pollMs && (opts.active ?? true) && !state.loading)
