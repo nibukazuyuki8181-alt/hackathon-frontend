@@ -1344,6 +1344,10 @@ export const ja = {
   },
 
   common: {
+    /** 本文の上で下に引っぱって離すと、画面を読み直す（ScrollArea） */
+    pullToRefresh: '下に引っぱると、読み直します',
+    releaseToRefresh: '離すと、読み直します',
+    refreshing: '読み直しています',
     toc: '目次',
     loading: '読み込んでいます',
     notFound: 'ページが見つかりません',
