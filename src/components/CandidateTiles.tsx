@@ -2,6 +2,7 @@ import { Link } from 'react-router'
 import { yen } from '../lib/format'
 import { type CandidateGroup, groupCount } from '../lib/intentProgress'
 import { texts } from '../texts'
+import { LikeButton } from './LikeButton'
 import styles from './CandidateTiles.module.css'
 
 const t = texts.agent.tab.buy.tiles
@@ -10,6 +11,7 @@ const t = texts.agent.tab.buy.tiles
  * 探すタブの候補（12/7 案）。探しもの1つごとに、見出し（名前と件数）と、写真の四角を3列で並べる（左右の余白なし）。
  * 金額がまとまった候補は写真と金額（まだ開いていなければ「NEW」）、相談中の候補は「● 相談中」の印。
  * 相談中の商品は、金額がまとまるまで見せない（サーバーも写真を返さない）ので、写真の代わりに地の色の四角。
+ * 右上には、いいねのハート（12/7。四角のリンクの外に重ねて置く。押しても画面は移らない）。
  */
 export function CandidateTiles({ group }: { group: CandidateGroup }) {
   const c = groupCount(group)
@@ -24,7 +26,7 @@ export function CandidateTiles({ group }: { group: CandidateGroup }) {
       </div>
       <ul className={styles.grid}>
         {group.tiles.map((x) => (
-          <li key={x.negotiationId}>
+          <li key={x.negotiationId} className={styles.cell}>
             <Link
               to={x.link}
               className={styles.tile}
@@ -49,6 +51,7 @@ export function CandidateTiles({ group }: { group: CandidateGroup }) {
                 </span>
               )}
             </Link>
+            {x.itemId != null && <LikeButton itemId={x.itemId} liked={x.liked} />}
           </li>
         ))}
       </ul>

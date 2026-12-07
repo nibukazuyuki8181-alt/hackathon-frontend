@@ -70,6 +70,8 @@ export type NegotiationReview = {
   knowledge?: string
   /** 商品の説明（サーバーが返すときだけ） */
   description?: string
+  /** 自分がこの商品にいいねを付けているか（購入者が見るときだけ入る。出品者・古いサーバーはなし。12/7） */
+  liked?: boolean
 }
 
 export type Order = {
