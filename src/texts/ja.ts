@@ -545,7 +545,7 @@ export const ja = {
       badge: '公開情報',
       more: '続きを読む',
       less: '閉じる',
-      note: '製品の公開情報を AI が調べてまとめたものです。',
+      note: '※製品の公開情報を AI が調べてまとめたものです。',
     },
     title: '購入手続き',
     itemTitle: '商品の詳細',
