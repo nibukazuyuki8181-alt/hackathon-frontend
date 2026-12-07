@@ -435,3 +435,33 @@
 .composerInline > * {
   max-width: none;
 }
+
+/* 出品の対話の問いに、押すだけで答えられる選択肢（いちばん新しい問いの下にだけ出す） */
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.choice {
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 1px solid var(--color-outline);
+  border-radius: 22px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--fs-base);
+  line-height: 1.4;
+  text-align: left;
+  cursor: pointer;
+}
+
+.choice:hover {
+  border-color: var(--color-text-sub);
+}
+
+.choice[data-quiet] {
+  background: none;
+  color: var(--color-text-sub);
+}

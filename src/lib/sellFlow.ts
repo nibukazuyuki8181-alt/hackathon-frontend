@@ -1,9 +1,9 @@
 /**
  * 出品の対話の手順（決まった順に進む。自由な会話ではない）。
- * 写真 → 読み取り中 → 読み取った項目と足りないこと → 確認へ進む → 出品の確認（同意）→ 出品
+ * 写真 → 読み取り中 → 読み取った項目 → 足りないことを1つずつ聞く（傷や汚れは必須）→ 金額 → 確認へ進む → 出品の確認（同意）→ 出品
  * 純粋な処理にして、テストで確かめる（sellFlow.test.ts）。写真の送信と通信は useListingDraft と画面の側で行う。
  */
-import type { AnalyzeResult, Attribute, Condition, NegotiationStyle, Restriction } from '../api/items'
+import type { AnalyzeResult, Attribute, Condition, NegotiationStyle, Restriction, SellChoice, SellQuestion } from '../api/items'
 import type { ShippingMethod, ShippingPayer } from '../api/trade'
 import { formatPriceInput, isValidPrice, parsePrice } from './price'
 
@@ -25,7 +25,7 @@ export type SellForm = {
   shipPayer: ShippingPayer
 }
 
-export type SellProblem = 'uploading' | 'reading' | 'blocked' | 'needPhoto' | 'needName' | 'needCategory' | 'needPrice' | 'needAgree' | 'needRestrictionConfirm'
+export type SellProblem = 'uploading' | 'reading' | 'blocked' | 'needPhoto' | 'needName' | 'needCategory' | 'needDamage' | 'needPrice' | 'needAgree' | 'needRestrictionConfirm'
 export type SellError = { code: SellProblem } | { code: 'api'; message: string }
 
 export type SellState = {
@@ -45,6 +45,10 @@ export type SellState = {
   /** 「このまま続ける」を選んだ注意（'multiple' 'personal_info'） */
   accepted: string[]
   missingKeys: string[]
+  /** 対話で聞く項目（聞く順。読み取り直しても、前に聞いたものは残す） */
+  questions: SellQuestion[]
+  /** 対話で答えた項目と、その答え（'' は「わからない」で飛ばした） */
+  answers: Record<string, string>
   photoHint: string
   /** 「商品の説明」に、AI が作った文を入れた */
   listingByAi: boolean
@@ -66,6 +70,8 @@ export type SellAction =
   | { type: 'setShipping'; method: ShippingMethod; payer: ShippingPayer }
   | { type: 'editAttr'; key: string; value: string }
   | { type: 'addNote'; text: string }
+  | { type: 'answer'; key: string; value: string; condition?: Condition }
+  | { type: 'skipQuestion'; key: string }
   | { type: 'accept'; what: 'multiple' | 'personal_info' }
   | { type: 'proceed'; ctx: SellContext }
   | { type: 'back' }
@@ -78,6 +84,8 @@ export type SellAction =
 export type SellContext = { hasMainPhoto: boolean; uploading: boolean; leafCategory: boolean }
 
 export const DESCRIPTION_MAX = 2000
+/** 項目の値の最大の文字数（サーバーと同じ） */
+export const ATTR_MAX = 255
 /** 説明に「返品不可」などが書かれているときの判定の code（取引の安全のルール S8） */
 export const NO_RETURN_CLAUSE = 'no_return_clause'
 /** 個人情報が写っている写真の判定の code */
@@ -108,12 +116,63 @@ export function initialSell(init: Partial<Pick<SellForm, 'categoryId' | 'style'>
     multiple: false,
     accepted: [],
     missingKeys: [],
+    questions: [],
+    answers: {},
     photoHint: '',
     listingByAi: false,
     agreed: false,
     restrictionConfirmed: false,
     error: null,
   }
+}
+
+/** 出品に必ず要る項目（サーバーの domain.RequiredSellKeys と同じ）。値がないと先へ進めない */
+export const REQUIRED_KEYS = ['damage']
+
+const hasValue = (a: Attribute | undefined) => !!a?.value?.trim()
+
+/** 必ず要る項目のうち、まだ値がないもの */
+export const missingRequired = (attrs: Record<string, Attribute>) => REQUIRED_KEYS.filter((k) => !hasValue(attrs[k]))
+
+/**
+ * 読み取れなかったとき（手で入力する）や、questions を返さない古いサーバーのときに聞く項目。
+ * 選択肢は、サーバーの domain.AttributeChoices と同じ言葉にする（傷や汚れは商品の状態の名前と同じ）。
+ */
+export const FALLBACK_CHOICES: Record<string, SellChoice[]> = {
+  damage: [
+    { value: '目立った傷や汚れなし', condition: 'good' },
+    { value: '少し傷や汚れあり', condition: 'fair' },
+    { value: '傷や汚れあり', condition: 'poor' },
+  ],
+  accessories: [{ value: 'なし（本体のみ）' }, { value: '箱あり' }, { value: '箱・説明書あり' }, { value: '箱・説明書・ケーブルなど一式あり' }],
+}
+
+/** サーバーが聞く項目を返さなかったときの、聞く項目（値のない傷や汚れ・付属品） */
+export function fallbackQuestions(attrs: Record<string, Attribute>): SellQuestion[] {
+  return ['damage', 'accessories'].filter((k) => !hasValue(attrs[k])).map((k) => ({ key: k, required: REQUIRED_KEYS.includes(k), choices: FALLBACK_CHOICES[k] ?? [] }))
+}
+
+/** 前に聞いた項目を残して、新しく聞く項目を後ろに足す（同じ項目は1回だけ）。必ず要る項目は、サーバーの判定に関わらず必ず要るものにする */
+export function mergeQuestions(prev: readonly SellQuestion[], next: readonly SellQuestion[]): SellQuestion[] {
+  const out = [...prev]
+  for (const q of next) if (!out.some((p) => p.key === q.key)) out.push({ ...q, required: q.required || REQUIRED_KEYS.includes(q.key), choices: q.choices ?? [] })
+  return out
+}
+
+/**
+ * いま聞いている項目（なければ null）。
+ * 必ず要る項目に値がなければ、それを最初に聞く（写真から読めていた値や、答えた値を表で消したときも、もう一度聞く）。
+ * ほかは、答えていない項目のうち、まだ値のないもの（表で直して値が入ったものは聞かない）。
+ */
+export function currentQuestion(s: Pick<SellState, 'questions' | 'answers' | 'form'>): SellQuestion | null {
+  for (const k of missingRequired(s.form.attrs)) return s.questions.find((q) => q.key === k) ?? { key: k, required: true, choices: FALLBACK_CHOICES[k] ?? [] }
+  return s.questions.find((q) => !hasValue(s.form.attrs[q.key]) && !(q.key in s.answers)) ?? null
+}
+
+/** 傷や汚れの答えに合わせた商品の状態。「目立った傷や汚れなし」のとき、新品・未使用に近いはそのまま */
+export function conditionForDamage(current: Condition, picked: Condition): Condition {
+  if (picked === 'good' && (current === 'new' || current === 'like_new')) return current
+  return picked
 }
 
 /** 読み取りの結果に付いてきた、AI の説明文。なければ空（古いサーバー・作れなかったとき） */
@@ -158,6 +217,7 @@ export function sellProblem(s: SellState, ctx: SellContext): SellProblem | null 
   if (!ctx.hasMainPhoto) return 'needPhoto'
   if (!s.form.name.trim()) return 'needName'
   if (!s.form.categoryId || !ctx.leafCategory) return 'needCategory'
+  if (missingRequired(s.form.attrs).length) return 'needDamage'
   if (!isValidPrice(parsePrice(s.form.minPrice))) return 'needPrice'
   return null
 }
@@ -188,19 +248,21 @@ export function sellReducer(s: SellState, a: SellAction): SellState {
     case 'readDone': {
       if (s.step !== 'reading') return s
       const restriction = restrictionFrom(a.result)
+      const form = mergeAnalysis(s.form, s.edited, a.result)
       return {
         ...s,
         step: 'details',
         read: 'ok',
         readError: '',
         manual: false,
-        form: mergeAnalysis(s.form, s.edited, a.result),
+        form,
         restriction,
         restrictionConfirmed: false,
         multiple: !!a.result.multiple_items,
         // 写真が変わったので、前の「このまま続ける」は取り消す
         accepted: [],
         missingKeys: a.result.missing_keys ?? [],
+        questions: mergeQuestions(s.questions, a.result.questions ?? fallbackQuestions(form.attrs)),
         photoHint: a.result.photo_hint ?? '',
         listingByAi: s.listingByAi || takesGenerated(s.edited, a.result),
       }
@@ -210,7 +272,7 @@ export function sellReducer(s: SellState, a: SellAction): SellState {
       // 前に読めた内容があれば、それは残す
       return { ...s, step: 'details', read: s.read === 'ok' ? 'ok' : 'failed', readError: a.message }
     case 'chooseManual':
-      return s.read === 'failed' ? { ...s, manual: true, readError: '' } : s
+      return s.read === 'failed' ? { ...s, manual: true, readError: '', questions: mergeQuestions(s.questions, fallbackQuestions(s.form.attrs)) } : s
     case 'edit': {
       if (!editable(s)) return s
       const value = a.field === 'minPrice' ? formatPriceInput(a.value) : a.value
@@ -239,6 +301,29 @@ export function sellReducer(s: SellState, a: SellAction): SellState {
       if (!text) return s
       const description = (s.form.description ? `${s.form.description}\n${text}` : text).slice(0, DESCRIPTION_MAX)
       return { ...s, form: { ...s.form, description } }
+    }
+    case 'answer': {
+      // 対話の問いへの答え（選択肢を押した・下の欄に書いた）。出品者が答えた値として入れる
+      if (s.step !== 'details') return s
+      const value = a.value.trim().slice(0, ATTR_MAX)
+      if (!value) return s
+      const attr: Attribute = { key: a.key, value, verification_status: 'user_confirmed', source: 'user' }
+      let form: SellForm = { ...s.form, attrs: { ...s.form.attrs, [a.key]: attr } }
+      let edited = mark(s.edited, a.key)
+      if (a.condition) {
+        // 傷や汚れを選んだら、商品の状態もそろえる（読み取り直しても上書きしない）
+        form = { ...form, condition: conditionForDamage(form.condition, a.condition) }
+        edited = mark(edited, 'condition')
+      }
+      const error = s.error?.code === 'needDamage' && !missingRequired(form.attrs).length ? null : s.error
+      // 表で消したので聞き直した項目（読み取りの問いになかったもの）は、前に足して、対話の流れに残す
+      const questions = s.questions.some((q) => q.key === a.key) ? s.questions : [{ key: a.key, required: REQUIRED_KEYS.includes(a.key), choices: FALLBACK_CHOICES[a.key] ?? [] }, ...s.questions]
+      return { ...s, form, edited, questions, answers: { ...s.answers, [a.key]: value }, error }
+    }
+    case 'skipQuestion': {
+      // 「わからない」で飛ばす。必ず要る項目は飛ばせない
+      if (s.step !== 'details' || REQUIRED_KEYS.includes(a.key)) return s
+      return { ...s, answers: { ...s.answers, [a.key]: '' } }
     }
     case 'accept':
       return s.accepted.includes(a.what) ? s : { ...s, accepted: [...s.accepted, a.what] }

@@ -1,6 +1,23 @@
 import { describe, expect, it } from 'vitest'
 import type { AnalyzeResult, Restriction } from '../api/items'
-import { canSubmit, generatedDescription, initialSell, listingDescription, mergeAnalysis, sellProblem, sellReducer, type SellAction, type SellContext, type SellState } from './sellFlow'
+import {
+  canSubmit,
+  conditionForDamage,
+  currentQuestion,
+  FALLBACK_CHOICES,
+  fallbackQuestions,
+  generatedDescription,
+  initialSell,
+  listingDescription,
+  mergeAnalysis,
+  mergeQuestions,
+  missingRequired,
+  sellProblem,
+  sellReducer,
+  type SellAction,
+  type SellContext,
+  type SellState,
+} from './sellFlow'
 
 const result = (extra: Partial<AnalyzeResult> = {}): AnalyzeResult => ({
   category_id: 12,
@@ -8,6 +25,7 @@ const result = (extra: Partial<AnalyzeResult> = {}): AnalyzeResult => ({
   condition: 'good',
   attributes: [
     { key: 'model', value: 'A1651', verification_status: 'observed', source: 'photo' },
+    { key: 'damage', value: '目立った傷や汚れなし', verification_status: 'inferred', source: 'photo' },
     { key: 'accessories', value: null, verification_status: 'unknown', source: null },
   ],
   multiple_items: false,
@@ -93,8 +111,79 @@ describe('出品の対話の手順', () => {
     expect(s).toMatchObject({ step: 'details', read: 'failed', manual: false })
     s = sellReducer(s, { type: 'chooseManual' })
     expect(s.manual).toBe(true)
+    // 手で入力するときも、傷や汚れ（必須）と付属品を、選択肢つきで聞く
+    expect(s.questions.map((q) => q.key)).toEqual(['damage', 'accessories'])
+    expect(currentQuestion(s)?.choices.length).toBe(3)
     s = run(s, { type: 'edit', field: 'name', value: '文庫本セット' }, { type: 'setCategory', id: 7 }, { type: 'edit', field: 'minPrice', value: '2800' }, { type: 'proceed', ctx })
+    expect(s).toMatchObject({ step: 'details', error: { code: 'needDamage' } })
+    s = run(s, { type: 'answer', key: 'damage', value: '角に小さな折れ' }, { type: 'proceed', ctx })
     expect(s.step).toBe('confirm')
+  })
+
+  it('傷や汚れは必須。写真から読めていなければ最初に聞き、答えるまで確認へ進めない', () => {
+    const unknownDamage = { key: 'damage', value: null, verification_status: 'unknown' as const, source: null }
+    const questions = [
+      { key: 'damage', required: true, choices: [{ value: '目立った傷や汚れなし', condition: 'good' as const }, { value: '少し傷や汚れあり', condition: 'fair' as const }] },
+      { key: 'accessories', required: false, choices: [{ value: '箱あり' }] },
+      { key: 'model', required: false, choices: [] },
+    ]
+    let s = read({ attributes: [unknownDamage], questions })
+    s = sellReducer(s, { type: 'edit', field: 'minPrice', value: '5000' })
+    expect(currentQuestion(s)?.key).toBe('damage')
+    expect(sellProblem(s, ctx)).toBe('needDamage')
+    // 必須の項目は飛ばせない
+    expect(sellReducer(s, { type: 'skipQuestion', key: 'damage' })).toBe(s)
+    // 選択肢を押すと、値（出品者が答えた）と商品の状態がそろう。次の問いへ
+    s = sellReducer(s, { type: 'answer', key: 'damage', value: '少し傷や汚れあり', condition: 'fair' })
+    expect(s.form.attrs.damage).toEqual({ key: 'damage', value: '少し傷や汚れあり', verification_status: 'user_confirmed', source: 'user' })
+    expect(s.form.condition).toBe('fair')
+    expect(sellProblem(s, ctx)).toBeNull()
+    expect(currentQuestion(s)?.key).toBe('accessories')
+    // 必須でない問いは「わからない」で飛ばせる。下の欄に書いた答えも、そのまま値になる
+    s = run(s, { type: 'skipQuestion', key: 'accessories' }, { type: 'answer', key: 'model', value: ' A1651 ' })
+    expect(s.answers).toEqual({ damage: '少し傷や汚れあり', accessories: '', model: 'A1651' })
+    expect(s.form.attrs.model.value).toBe('A1651')
+    expect(currentQuestion(s)).toBeNull()
+    // 読み取り直しても、答えた値・状態は上書きせず、同じ問いを2回聞かない
+    s = run(s, { type: 'readStarted' }, { type: 'readDone', result: result({ attributes: [unknownDamage], condition: 'good', questions }) })
+    expect(s.form.attrs.damage.value).toBe('少し傷や汚れあり')
+    expect(s.form.condition).toBe('fair')
+    expect(s.questions.map((q) => q.key)).toEqual(['damage', 'accessories', 'model'])
+    expect(currentQuestion(s)).toBeNull()
+    // 表で傷や汚れを消したら、もう一度聞く
+    s = sellReducer(s, { type: 'editAttr', key: 'damage', value: '' })
+    expect(currentQuestion(s)?.key).toBe('damage')
+    expect(sellReducer(s, { type: 'proceed', ctx })).toMatchObject({ step: 'details', error: { code: 'needDamage' } })
+  })
+
+  it('写真から読めていた傷や汚れを表で消したら、選択肢つきで最初に聞く', () => {
+    let s = read({ questions: [{ key: 'accessories', required: false, choices: [] }] })
+    expect(currentQuestion(s)?.key).toBe('accessories')
+    s = sellReducer(s, { type: 'editAttr', key: 'damage', value: ' ' })
+    expect(currentQuestion(s)).toEqual({ key: 'damage', required: true, choices: FALLBACK_CHOICES.damage })
+    s = sellReducer(s, { type: 'answer', key: 'damage', value: '傷や汚れあり', condition: 'poor' })
+    expect(s.form.condition).toBe('poor')
+    expect(s.questions.map((q) => q.key)).toEqual(['damage', 'accessories'])
+    expect(currentQuestion(s)?.key).toBe('accessories')
+  })
+
+  it('questions を返さない古いサーバーでも、傷や汚れが分からなければ聞く', () => {
+    const s = read({ attributes: [{ key: 'damage', value: null, verification_status: 'unknown', source: null }] })
+    expect(s.questions.map((q) => q.key)).toEqual(['damage', 'accessories'])
+    expect(s.questions[0]).toMatchObject({ required: true, choices: FALLBACK_CHOICES.damage })
+    expect(fallbackQuestions(read().form.attrs).map((q) => q.key)).toEqual(['accessories'])
+  })
+
+  it('サーバーが必須にしていなくても、傷や汚れは必須として聞く', () => {
+    expect(mergeQuestions([], [{ key: 'damage', required: false, choices: [] }])[0].required).toBe(true)
+  })
+
+  it('「目立った傷や汚れなし」を選んでも、新品・未使用に近いはそのまま', () => {
+    expect(conditionForDamage('new', 'good')).toBe('new')
+    expect(conditionForDamage('like_new', 'good')).toBe('like_new')
+    expect(conditionForDamage('new', 'fair')).toBe('fair')
+    expect(conditionForDamage('fair', 'good')).toBe('good')
+    expect(missingRequired({ damage: { key: 'damage', value: '  ', verification_status: 'user_confirmed', source: 'user' } })).toEqual(['damage'])
   })
 
   it('前に読めていれば、読み取り直しの失敗で内容を消さない', () => {

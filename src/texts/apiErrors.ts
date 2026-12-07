@@ -13,6 +13,7 @@ export const apiErrorsEn: Record<string, string> = {
   cannot_ship: "This trade can't be shipped right now.",
   conflict: 'The item has changed. Please reopen the page.',
   conversation_closed: 'This trade has ended, so messages can no longer be sent.',
+  damage_required: 'Please tell us about any scratches or stains.',
   daily_limit: "You've reached today's limit. Please try again tomorrow.",
   description_too_long: 'Please keep the description within 2,000 characters.',
   email_not_verified: 'Your email address is not verified yet. Please open the link in the email we sent.',
