@@ -3,7 +3,7 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
-  margin: 18px var(--gutter) 0;
+  margin: 18px var(--gutter) 28px; /* 下の「出品者」の行との間をあける（12/7） */
   padding: 16px;
   border-radius: var(--radius-card);
   background: var(--color-surface);
