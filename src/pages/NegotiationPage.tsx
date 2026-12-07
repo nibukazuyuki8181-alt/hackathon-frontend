@@ -264,7 +264,7 @@ function ItemView({ n, back, intentId, reload, refreshError }: { n: Negotiation;
         </dl>
       </details>
       {conv.data && conv.data.stage !== 'closed' && (
-        <InlineThread key={conv.data.id} cid={conv.data.id} title={p.ask} partner={texts.messages.sellerName} placeholder={texts.messages.askPlaceholder} empty={p.askNone} />
+        <InlineThread key={conv.data.id} cid={conv.data.id} title={p.ask} placeholder={texts.messages.askPlaceholder} />
       )}
       {n.redo_available && <Row label={p.redo} to={`/negotiations/${n.id}/redo`} />}
       <div style={{ display: 'flex', flexDirection: 'column', gap: 4, padding: '12px var(--gutter) 8px' }}>

@@ -248,7 +248,7 @@ export function TradePage() {
 
       {/* 相手とのメッセージ（最新の数件と入力欄）。全体は、メッセージの画面で見る */}
       {/* 相手を評価したあとは、メッセージは送れないので出さない（12/7） */}
-      {trade.conversation_id > 0 && !trade.my_rating && <InlineThread key={trade.conversation_id} cid={trade.conversation_id} title={t.messagesWith(trade.role)} partner={trade.role === 'seller' ? texts.messages.buyerName : texts.messages.sellerName} />}
+      {trade.conversation_id > 0 && !trade.my_rating && <InlineThread key={trade.conversation_id} cid={trade.conversation_id} title={t.messagesWith(trade.role)} />}
 
       <Row
         label={

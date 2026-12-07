@@ -142,7 +142,24 @@
   margin: 8px var(--gutter) 16px;
   padding: 16px;
   border-radius: var(--radius-card);
-  background: var(--color-surface-low);
+  background: var(--color-surface); /* ページの地と分ける（12/7 シンプル案1） */
+}
+
+/* 「文案を出す」（12/7 シンプル案1）: 入力欄の上の左。緑の地に緑の文字 */
+.assistInline {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 14px;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+  font: inherit;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-bold);
+  cursor: pointer;
 }
 
 .inlineHead {
@@ -201,9 +218,3 @@
   vertical-align: 2px;
 }
 
-.dmNote {
-  margin: -4px 0 0;
-  font-size: var(--fs-xs);
-  line-height: 1.6;
-  color: var(--color-text-faint);
-}

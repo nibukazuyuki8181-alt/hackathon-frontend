@@ -159,6 +159,14 @@ export const PlusIcon = ({ size = 22 }: Props) => (
   </svg>
 )
 
+/** キラキラ（AI が文案を出す） */
+export const SparkIcon = ({ size = 18 }: Props) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z" />
+    <path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z" />
+  </svg>
+)
+
 export const CloseIcon = ({ size = 14 }: Props) => (
   <svg {...base(size, 2)}>
     <path d="M6 6l12 12M18 6L6 18" />

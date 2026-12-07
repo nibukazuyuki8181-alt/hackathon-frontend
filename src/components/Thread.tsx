@@ -7,7 +7,7 @@ import { useThread, type Thread } from '../lib/useThread'
 import { texts } from '../texts'
 import { Composer, Thinking } from './Chat'
 import chat from './chat.module.css'
-import { CloseIcon } from './icons'
+import { CloseIcon, SparkIcon } from './icons'
 import { InlineNotice } from './ui'
 import ui from './ui.module.css'
 import styles from './Thread.module.css'
@@ -59,8 +59,9 @@ export function ThreadComposer({ thread, inline, placeholder }: { thread: Thread
           )}
           {assist.status === 'closed' && (
             <div className={styles.assistBar}>
-              <button type="button" className={styles.assistButton} onClick={() => void thread.askAssist()}>
-                {t.assist.button}
+              <button type="button" className={inline ? styles.assistInline : styles.assistButton} onClick={() => void thread.askAssist()}>
+                {inline && <SparkIcon size={16} />}
+                {inline ? t.assist.inlineButton : t.assist.button}
               </button>
             </div>
           )}
@@ -99,24 +100,10 @@ export function ThreadComposer({ thread, inline, placeholder }: { thread: Thread
 const INLINE_MAX = 4
 
 /**
- * 取引の画面の中のメッセージ欄。最新の数件のやりとりと、入力欄（返信アシストつき）。
+ * 取引の画面・商品の詳細の中のメッセージ欄。見出しと DM の札、「すべて見る」、やりとりがあれば最新の数件、「文案を出す」、入力欄だけ（12/7 シンプル案1）。
  * 全体は、メッセージの画面で見る。
  */
-export function InlineThread({
-  cid,
-  title,
-  partner,
-  placeholder,
-  empty,
-}: {
-  cid: number
-  title: string
-  /** 相手の呼び名（「出品者」「購入者」）。DM の説明に使う */
-  partner: string
-  placeholder?: string
-  /** まだメッセージがないときの一言（なければ「まだメッセージはありません」） */
-  empty?: string
-}) {
+export function InlineThread({ cid, title, placeholder }: { cid: number; title: string; placeholder?: string }) {
   const thread = useThread(cid)
   // 終わった会話（closed）には、入力欄を出さない。読めなければ、送ったときのエラーで分かる
   const stage = useResource(() => getConversation(cid), [cid]).data?.stage
@@ -133,11 +120,9 @@ export function InlineThread({
           {msgs.length > shown.length ? t.inline.allCount(msgs.length) : t.inline.all} ›
         </Link>
       </div>
-      <p className={styles.dmNote}>{t.dmNote(partner)}</p>
       {thread.pollError && <InlineNotice message={thread.pollError} />}
       {loadError && <InlineNotice message={loadError} onRetry={thread.retryFirst} />}
       {loadError === null && <p className={styles.inlineNote}>{texts.common.loading}</p>}
-      {loadError === '' && msgs.length === 0 && <p className={styles.inlineNote}>{empty ?? t.none}</p>}
       {shown.length > 0 && (
         <ol className={styles.inlineList}>
           <MessageItems msgs={shown} />
