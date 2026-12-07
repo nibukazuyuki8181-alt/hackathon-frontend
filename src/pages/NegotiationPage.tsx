@@ -162,7 +162,8 @@ function ItemView({ n, back, intentId, reload, refreshError }: { n: Negotiation;
     if (id != null && intentId != null) navigate(candidateLink(id, intentId), { replace: true, state: { swipe: dir } })
   }
   const swipe = useSwipe((dir) => go(dir === 'left' ? nextId : prevId, dir === 'left' ? 'next' : 'prev'))
-  const came = (useLocation().state as { swipe?: 'prev' | 'next' } | null)?.swipe
+  const location = useLocation()
+  const came = (location.state as { swipe?: 'prev' | 'next' } | null)?.swipe
   useEffect(() => markCandidateSeen(n.id), [n.id])
   const { busy, error, run } = useAction()
   const [confirm, dialog] = useConfirm()
@@ -224,13 +225,29 @@ function ItemView({ n, back, intentId, reload, refreshError }: { n: Negotiation;
         </section>
       )}
 
-      <div className={ui.row} style={{ borderTop: '1px solid var(--color-line)' }}>
-        <span className={ui.rowSub}>{p.partner}</span>
-        <span style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
-          <Avatar url={r.partner.avatar_url || undefined} size={32} name={seller} />
-          <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{seller}</span>
-        </span>
-      </div>
+      {/* 出品者の名前を押すと、その人のプロフィール（評価・ひとこと）を開く（12/7）。会話がまだ読めないときは押せない行のまま */}
+      {(() => {
+        const who = (
+          <>
+            <span className={ui.rowSub}>{p.partner}</span>
+            <span style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
+              <Avatar url={r.partner.avatar_url || undefined} size={32} name={seller} />
+              <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{seller}</span>
+              {conv.data && <ChevronIcon size={16} />}
+            </span>
+          </>
+        )
+        const style = { borderTop: '1px solid var(--color-line)', color: 'var(--color-text)', textDecoration: 'none' }
+        return conv.data ? (
+          <Link to={`/messages/${conv.data.id}/partner?back=${encodeURIComponent(location.pathname + location.search)}`} className={ui.row} style={style} aria-label={p.sellerProfile(seller)}>
+            {who}
+          </Link>
+        ) : (
+          <div className={ui.row} style={style}>
+            {who}
+          </div>
+        )
+      })()}
       <details open className={ui.details} style={{ margin: '0 var(--gutter)', borderBottom: '1px solid var(--color-line)' }}>
         <summary style={{ color: 'var(--color-text)', minHeight: 52 }}>{p.details}</summary>
         <dl style={{ margin: '0 0 12px' }}>
