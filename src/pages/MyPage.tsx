@@ -6,14 +6,12 @@ import { useAuth, useMe } from '../auth/AuthContext'
 import { Avatar } from '../components/Avatar'
 import { BookIcon, ChevronIcon, DocumentIcon, GlobeIcon, HelpIcon, LogoutIcon, MailIcon, PersonIcon, ReceiptIcon, StarIcon, ThemeIcon } from '../components/icons'
 import { RatingSummary } from '../components/Stars'
-import { TopBar } from '../components/TopIcons'
 import { Switch } from '../components/ui'
 import { useConfirm } from '../components/useConfirm'
 import ui from '../components/ui.module.css'
 import { getPrefs } from '../lib/prefs'
 import { texts } from '../texts'
 import styles from './MyPage.module.css'
-import tab from './SideTabPage.module.css'
 
 const t = texts.mypage
 const LANG_NAMES = { ja: '日本語', en: 'English' } as const
@@ -51,9 +49,9 @@ export function MyPage() {
 
   return (
     <div className={ui.page}>
-      <TopBar roomy icons={false}>
-        <h1 className={tab.h1}>{t.title}</h1>
-      </TopBar>
+      <header className={styles.header}>
+        <h1 className={styles.title}>{t.title}</h1>
+      </header>
 
       <section className={styles.profile}>
         <Avatar url={me.avatar_url} size={72} name={me.display_name} />
