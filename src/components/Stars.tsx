@@ -7,26 +7,45 @@ import ui from './ui.module.css'
 
 const t = texts.rating
 
-/** 星の数を ★ で表す（読み上げでは「星4」）。付いていない星は暗い色 */
-export function Stars({ value, size = 14 }: { value: number; size?: number }) {
-  const full = Math.max(0, Math.min(5, Math.round(value)))
+/** 星1つの形（24×24） */
+const STAR = 'M12 2.2l2.95 6.2 6.8.83-5 4.7 1.28 6.73L12 17.3l-6.03 3.36 1.28-6.73-5-4.7 6.8-.83z'
+
+/** 星1つ。fill は塗る割合（0・0.5・1）。半分のときは左半分だけを金色にする */
+function Star({ size, fill }: { size: number; fill: number }) {
+  const w = 24 * fill
   return (
-    <span role="img" aria-label={t.starsLabel(value)} style={{ fontSize: size, whiteSpace: 'nowrap', color: 'var(--color-accent)' }}>
-      {'★'.repeat(full)}
-      <span style={{ color: 'var(--color-outline)' }}>{'★'.repeat(5 - full)}</span>
+    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" style={{ display: 'block', flex: 'none' }}>
+      <path d={STAR} fill="var(--color-star-empty)" />
+      {fill > 0 && (
+        <svg width={w} height={24} viewBox={`0 0 ${w} 24`} overflow="hidden">
+          <path d={STAR} fill="var(--color-star)" />
+        </svg>
+      )}
+    </svg>
+  )
+}
+
+/** 星の数を、金色の星5つで表す（0.5 きざみ。半端は星の左半分）。読み上げでは「星4.5」 */
+export function Stars({ value, size = 14, label = true }: { value: number; size?: number; label?: boolean }) {
+  const v = Math.max(0, Math.min(5, Math.round(value * 2) / 2))
+  return (
+    <span role={label ? 'img' : undefined} aria-label={label ? t.starsLabel(value) : undefined} aria-hidden={label ? undefined : true} style={{ display: 'inline-flex', alignItems: 'center', gap: Math.round(size * 0.12), verticalAlign: 'middle' }}>
+      {[0, 1, 2, 3, 4].map((i) => (
+        <Star key={i} size={size} fill={Math.max(0, Math.min(1, v - i))} />
+      ))}
     </span>
   )
 }
 
-/** 受けた評価の平均と数（「★4.8（12件）」）。評価がなければ「評価はまだありません」。項目がまだ返ってこないときも同じ */
-export function RatingSummary({ avg, count }: { avg?: number | null; count?: number | null }) {
+/** 受けた評価の平均と数（金色の星5つと件数。「★★★★☆ 11」）。評価がなければ「評価はまだありません」。項目がまだ返ってこないときも同じ */
+export function RatingSummary({ avg, count, size = 20 }: { avg?: number | null; count?: number | null; size?: number }) {
   if (!count || avg == null) return <span>{t.none}</span>
   return (
-    <span style={{ whiteSpace: 'nowrap' }}>
-      <span aria-hidden="true" style={{ color: 'var(--color-accent)' }}>
-        ★
+    <span role="img" aria-label={t.summaryLabel(avg, count)} style={{ display: 'inline-flex', alignItems: 'center', gap: 8, whiteSpace: 'nowrap' }}>
+      <Stars value={avg} size={size} label={false} />
+      <span aria-hidden="true" style={{ fontSize: Math.round(size * 0.9), lineHeight: 1 }}>
+        {count}
       </span>
-      {t.summary(avg, count)}
     </span>
   )
 }
@@ -44,9 +63,9 @@ export function StarInput({ value, onChange, disabled }: { value: number; onChan
           aria-label={t.starsLabel(n)}
           disabled={disabled}
           onClick={() => onChange(n)}
-          style={{ width: 48, height: 48, border: 'none', borderRadius: 24, background: 'none', cursor: 'pointer', fontSize: 30, lineHeight: 1, color: n <= value ? 'var(--color-accent)' : 'var(--color-outline)' }}
+          style={{ width: 48, height: 48, border: 'none', borderRadius: 24, background: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0 }}
         >
-          ★
+          <Star size={32} fill={n <= value ? 1 : 0} />
         </button>
       ))}
     </span>

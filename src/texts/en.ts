@@ -752,8 +752,8 @@ export const en: Widen<typeof ja> = {
   rating: {
     none: 'No ratings yet',
     someone: 'Trading partner',
-    summary: (avg: number, count: number) => `${avg.toFixed(1)} (${count})`,
     starsLabel: (n: number) => `${Math.round(n * 10) / 10} stars`,
+    summaryLabel: (avg: number, count: number) => `${Math.round(avg * 10) / 10} stars, ${count} ${count === 1 ? 'rating' : 'ratings'}`,
     choose: 'Rating',
     lead: 'Please rate your trading partner',
     note: 'It becomes visible to your partner once you have both rated.',

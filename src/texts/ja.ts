@@ -778,8 +778,9 @@ export const ja = {
   rating: {
     none: '評価はまだありません',
     someone: '取引の相手',
-    summary: (avg: number, count: number) => `${avg.toFixed(1)}（${count}件）`,
     starsLabel: (n: number) => `星${Math.round(n * 10) / 10}`,
+    /** 星の並びと件数の読み上げ（「星4.5、11件の評価」） */
+    summaryLabel: (avg: number, count: number) => `星${Math.round(avg * 10) / 10}、${count}件の評価`,
     choose: '評価',
     lead: '取引の相手を評価してください',
     note: 'お互いが評価し終えると、相手に見えるようになります。',

@@ -11,6 +11,8 @@
   --color-text-soft: #d4d4d4;   /* 少し控えめな本文 */
   --color-text-sub: #b3b3b3;    /* 補足 */
   --color-text-faint: #9c9c9c;  /* さらに控えめな文字（地の上で 4.5:1 以上） */
+  --color-star: #d9a032;        /* 評価の星（金色。12/7） */
+  --color-star-empty: #3d3d42;  /* 付いていない星 */
   --color-name: #8ab4f8;        /* 一覧の商品名・探しものの名前（Google のダーク画面のリンクと同じ青。12/6） */
   --color-line: #2a2a2d;        /* 細い区切り線 */
   --color-line-strong: #38383c; /* 枠 */
@@ -85,6 +87,8 @@
   --color-text-soft: #3a3a3a;
   --color-text-sub: #595959;
   --color-text-faint: #737373;  /* 白地の上で 4.5:1 以上 */
+  --color-star: #d18f00;
+  --color-star-empty: #d9d9d9;
   --color-name: #222222;        /* 白基調では、名前は本文と同じ色 */
   --color-line: #e6e6e6;
   --color-line-strong: #d0d0d0;
