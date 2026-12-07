@@ -111,10 +111,13 @@ export function IntentDetailPage() {
             <dd style={{ fontSize: 18, fontWeight: 700 }}>{yen(it.max_price)}</dd>
           </div>
         </dl>
-        <div style={{ padding: '16px 0', borderBottom: '1px solid var(--color-line)' }}>
-          <div style={{ fontSize: 14, marginBottom: 10 }}>{texts.sell.style}</div>
-          <StyleChoice value={it.negotiation_style} disabled={!editable || busy} onChange={(s) => void update({ negotiation_style: s })} />
-        </div>
+        {/* 購入したあとは、交渉の進め方は出さない（12/7） */}
+        {editable && (
+          <div style={{ padding: '16px 0', borderBottom: '1px solid var(--color-line)' }}>
+            <div style={{ fontSize: 14, marginBottom: 10 }}>{texts.sell.style}</div>
+            <StyleChoice value={it.negotiation_style} disabled={busy} onChange={(s) => void update({ negotiation_style: s })} />
+          </div>
+        )}
       </section>
 
       <section className={ui.section} style={{ gap: 10 }}>
