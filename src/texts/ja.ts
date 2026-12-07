@@ -652,6 +652,7 @@ export const ja = {
   },
 
   trade: {
+    itemDetail: '取引した商品',
     title: '取引',
     shipTitle: '発送する',
     receiveTitle: '受け取る',

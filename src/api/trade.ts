@@ -37,6 +37,8 @@ export type Trade = {
   negotiation_id: number
   conversation_id: number
   item: { id: number; name: string; image_url: string }
+  /** 取引した商品の写真（全枚数）・説明・状態・項目（12/7）。古いサーバーや、商品が消されたときは null */
+  item_detail?: { images: { kind: string; url: string }[]; description: string; condition: string; attributes: { key: string; value: string | null }[] } | null
   partner: PublicProfile
   partner_is_demo: boolean
   /** 支払いの状態（決済はモック）。取り消しが成立すると refunded */

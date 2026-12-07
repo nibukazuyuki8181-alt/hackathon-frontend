@@ -626,6 +626,7 @@ export const en: Widen<typeof ja> = {
   },
 
   trade: {
+    itemDetail: 'Item in this trade',
     title: 'Trade',
     shipTitle: 'Ship',
     receiveTitle: 'Receive',

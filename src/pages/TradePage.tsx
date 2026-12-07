@@ -7,6 +7,7 @@ import { AgentLoading } from '../components/agent/Agent'
 import { ReportProblem } from '../components/ReportProblem'
 import { PartnerBio, RatingForm, RatingSummary, Stars } from '../components/Stars'
 import { InlineThread } from '../components/Thread'
+import { PhotoGallery } from '../components/PhotoGallery'
 import { AppHeader, BottomAction, ErrorState, InlineNotice, Row, Thumb, TradeProgress } from '../components/ui'
 import { useConfirm } from '../components/useConfirm'
 import ui from '../components/ui.module.css'
@@ -125,6 +126,7 @@ export function TradePage() {
           <div className={ui.itemHeadSub}>{sub}</div>
         </div>
       </section>
+      <TradeItemDetail detail={trade.item_detail} />
 
       <section className={ui.section} style={{ paddingTop: 20 }}>
         {cancelled && (
@@ -245,7 +247,8 @@ export function TradePage() {
       </section>
 
       {/* 相手とのメッセージ（最新の数件と入力欄）。全体は、メッセージの画面で見る */}
-      {trade.conversation_id > 0 && <InlineThread key={trade.conversation_id} cid={trade.conversation_id} title={t.messagesWith(trade.role)} partner={trade.role === 'seller' ? texts.messages.buyerName : texts.messages.sellerName} />}
+      {/* 相手を評価したあとは、メッセージは送れないので出さない（12/7） */}
+      {trade.conversation_id > 0 && !trade.my_rating && <InlineThread key={trade.conversation_id} cid={trade.conversation_id} title={t.messagesWith(trade.role)} partner={trade.role === 'seller' ? texts.messages.buyerName : texts.messages.sellerName} />}
 
       <Row
         label={
@@ -389,5 +392,30 @@ function CancelForm({
         </button>
       </BottomAction>
     </form>
+  )
+}
+
+/** 取引した商品の写真・状態・説明・項目（何を買ったか・売ったかが分かるように。12/7）。データがなければ何も出さない */
+function TradeItemDetail({ detail }: { detail?: Trade['item_detail'] }) {
+  if (!detail) return null
+  const attrs = detail.attributes.filter((x) => x.value)
+  return (
+    <section className={ui.section} style={{ gap: 0, paddingTop: 8 }} aria-label={texts.trade.itemDetail}>
+      {detail.images.length > 0 && <PhotoGallery images={detail.images} />}
+      <p className={ui.note} style={{ marginTop: 12 }}>
+        {texts.conditions[detail.condition as keyof typeof texts.conditions] ?? ''}
+      </p>
+      {detail.description && <p style={{ margin: '8px 0 0', fontSize: 15, lineHeight: 1.8, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{detail.description}</p>}
+      {attrs.length > 0 && (
+        <dl style={{ margin: '12px 0 0' }}>
+          {attrs.map((x) => (
+            <div key={x.key} className={ui.tableRow}>
+              <dt>{texts.attributes[x.key] ?? x.key}</dt>
+              <dd>{x.value}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+    </section>
   )
 }
