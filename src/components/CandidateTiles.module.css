@@ -35,13 +35,13 @@
   color: var(--color-text-sub);
 }
 
-/* 写真の四角は左右の余白なし。すき間は 3px */
+/* 写真の四角は、左右に少し余白をとり、すき間は 4px（メルカリの並べ方に近づける。12/7） */
 .grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 3px;
+  gap: 4px;
   margin: 0;
-  padding: 0;
+  padding: 0 16px;
   list-style: none;
 }
 
@@ -50,6 +50,7 @@
   display: block;
   aspect-ratio: 1 / 1;
   overflow: hidden;
+  border-radius: 10px;
   background: var(--color-thumb);
 }
 
@@ -85,11 +86,11 @@
 .price,
 .talking {
   position: absolute;
-  left: 0;
-  bottom: 8px;
-  max-width: calc(100% - 8px);
-  padding: 3px 10px 3px 8px;
-  border-radius: 0 999px 999px 0;
+  left: 6px;
+  bottom: 6px;
+  max-width: calc(100% - 12px);
+  padding: 3px 10px;
+  border-radius: 999px;
   background: rgba(0, 0, 0, 0.62);
   color: #ffffff;
   font-weight: var(--fw-bold);
