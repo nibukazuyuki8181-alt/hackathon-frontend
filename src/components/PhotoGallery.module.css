@@ -1,3 +1,8 @@
+/* 大きな写真と、その上に重ねるもの（いいねのボタン） */
+.heroBox {
+  position: relative;
+}
+
 .hero {
   position: relative;
   display: block;

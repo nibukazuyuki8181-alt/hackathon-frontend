@@ -1,0 +1,134 @@
+/* いいねのボタン（12/7 案）。写真の上なので、色は地の色に関係なく決める（ハートの赤だけ固定の色） */
+.wrap {
+  position: absolute;
+  z-index: 2;
+  width: 30px;
+  height: 30px;
+}
+
+/* 押せる範囲は 44px 四方。見た目の丸（30px）は、その真ん中 */
+.button {
+  position: absolute;
+  inset: -7px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.button:focus-visible {
+  outline: none;
+}
+
+.button:focus-visible .circle {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.circle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 15px;
+  background: rgba(0, 0, 0, 0.42);
+}
+
+.circle svg {
+  fill: none;
+  stroke: #ffffff;
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.circle[data-liked] svg {
+  fill: #ff4d5e;
+  stroke: #ff4d5e;
+  animation: beat 0.32s ease-out;
+}
+
+@keyframes beat {
+  0% {
+    transform: scale(0.7);
+  }
+  60% {
+    transform: scale(1.18);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* ハートのすぐ上に出る、キャラクターの「いいね！」。1秒ほどで消える */
+.pop {
+  position: absolute;
+  right: -12px;
+  bottom: calc(100% + 12px);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px 4px 4px;
+  border-radius: 999px;
+  background: var(--color-surface);
+  border: 1px solid rgba(255, 77, 94, 0.6);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
+  color: var(--color-text);
+  font-size: 12px;
+  font-weight: var(--fw-bold);
+  line-height: 1;
+  white-space: nowrap;
+  pointer-events: none;
+  transform-origin: 85% 100%;
+  animation: pop 1.1s ease-out forwards;
+}
+
+.pop[data-side='below'] {
+  top: calc(100% + 12px);
+  bottom: auto;
+  transform-origin: 85% 0%;
+}
+
+.face {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 14px;
+  background: var(--color-bg);
+}
+
+@keyframes pop {
+  0% {
+    opacity: 0;
+    transform: translateY(6px) scale(0.6);
+  }
+  16% {
+    opacity: 1;
+    transform: translateY(0) scale(1.06);
+  }
+  26% {
+    transform: translateY(0) scale(1);
+  }
+  78% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-4px) scale(1);
+  }
+}
+
+/* 端末の「動きを減らす」設定では、動かさずに出して消すだけ */
+@media (prefers-reduced-motion: reduce) {
+  .pop,
+  .circle[data-liked] svg {
+    animation: none;
+  }
+}

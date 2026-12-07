@@ -79,6 +79,10 @@ export type CandidateTile = {
   /** まだ開いていない、金額がまとまった候補（「NEW」の印） */
   isNew: boolean
   link: string
+  /** 商品の ID（いいねに使う）。古いサーバーで返らなければ null（いいねのボタンを出さない） */
+  itemId: number | null
+  /** 自分がいいねを付けているか（サーバーの値。押した直後の値は lib/likes.ts が持つ） */
+  liked: boolean
 }
 
 /** 探しもの1つぶんの候補の四角。見出しは探しものの名前と件数 */
@@ -110,8 +114,20 @@ export function candidateGroup(intent: OwnIntent, isSeen: (negotiationId: number
         imageUrl: c.image_url,
         isNew: !isSeen(c.negotiation_id),
         link: candidateLink(c.negotiation_id, intent.id),
+        itemId: c.item_id ?? null,
+        liked: c.liked ?? false,
       }
-    return { negotiationId: c.negotiation_id, kind: 'negotiating', name: c.item_name ?? null, price: null, imageUrl: c.image_url ?? null, isNew: false, link: `/intents/${intent.id}` }
+    return {
+      negotiationId: c.negotiation_id,
+      kind: 'negotiating',
+      name: c.item_name ?? null,
+      price: null,
+      imageUrl: c.image_url ?? null,
+      isNew: false,
+      link: `/intents/${intent.id}`,
+      itemId: c.item_id ?? null,
+      liked: c.liked ?? false,
+    }
   })
   const matched = tiles.filter((x) => x.kind === 'matched').length
   return { intent, title: intentTitle(intent), matched, negotiating: tiles.length - matched, tiles }

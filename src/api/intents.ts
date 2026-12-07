@@ -28,6 +28,10 @@ export type IntentCandidate = {
   image_url: string | null
   /** 購入の期限はなくなった（12/7。いまのサーバーはいつも null）。画面には出さない */
   expires_at: string | null
+  /** 商品の ID（いいねに使う。12/7）。古いサーバーは返さない */
+  item_id?: number
+  /** 自分がこの商品にいいねを付けているか（本人だけに見える。12/7）。古いサーバーは返さない */
+  liked?: boolean
 }
 
 export type OwnIntent = {

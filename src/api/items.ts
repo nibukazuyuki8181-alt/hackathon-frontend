@@ -156,3 +156,7 @@ export async function addItemImages(id: number, imageIds: string[]) {
 }
 
 export const deleteItem = (id: number) => request<void>(`/items/${id}`, { method: 'DELETE' })
+
+/** 候補の商品へのいいね（12/7）。何度呼んでも同じ。いいねは自分にだけ見え、出品者には見えない */
+export const likeItem = (id: number) => request<{ liked: boolean }>(`/items/${id}/like`, { method: 'PUT' })
+export const unlikeItem = (id: number) => request<{ liked: boolean }>(`/items/${id}/like`, { method: 'DELETE' })

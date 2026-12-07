@@ -45,6 +45,11 @@
   list-style: none;
 }
 
+/* 四角1つ。いいねのハートと吹き出しは、四角（はみ出しを切る）の外に重ねる */
+.cell {
+  position: relative;
+}
+
 .tile {
   position: relative;
   display: block;
