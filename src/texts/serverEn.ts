@@ -157,6 +157,24 @@ export const serverEn: Record<string, string> = {
   '冬休みの勉強や受験に向けて、机まわりのものが探されています。': 'For winter break study and entrance exams, people are looking for things for their desks.',
   'デスクライト・照明': 'Desk lamps & lighting',
 
+  // 出品の対話で、押すだけで答えられる選択肢（サーバーの domain.AttributeChoices）
+  目立った傷や汚れなし: 'No noticeable scratches or stains',
+  少し傷や汚れあり: 'Some scratches or stains',
+  傷や汚れあり: 'Scratches or stains',
+  'なし（本体のみ）': 'None (item only)',
+  箱あり: 'Box included',
+  '箱・説明書あり': 'Box and manual included',
+  '箱・説明書・ケーブルなど一式あり': 'Full set (box, manual, cables, etc.)',
+  'ワイヤレス（Bluetooth）': 'Wireless (Bluetooth)',
+  有線: 'Wired',
+  あり: 'Yes',
+  なし: 'No',
+  レンズあり: 'Lens included',
+  'レンズなし（ボディのみ）': 'No lens (body only)',
+  フルサイズ: 'Full frame',
+  マイクロフォーサーズ: 'Micro Four Thirds',
+  '1インチ': '1-inch',
+
   // 相手役（テスト用アカウント）
   テスト用の売り手: 'Test seller',
   テスト用の買い手: 'Test buyer',
