@@ -628,7 +628,6 @@ export const en: Widen<typeof ja> = {
       close: 'Close suggestions',
       none: "We couldn't come up with a reply. Please try again",
     },
-    rule: "Exchanging contact details and paying outside the app aren't allowed",
     blocked: {
       contact: "Phone numbers, email addresses and social media IDs can't be sent. Your delivery address is passed to the seller automatically after purchase.",
       outside_payment: "Messages about paying outside the app can't be sent. Payment happens on the checkout screen.",
