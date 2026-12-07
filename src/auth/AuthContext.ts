@@ -8,7 +8,7 @@ import type { Me, Registration } from '../api/me'
  * - signedOut: ログインしていない
  * - needsProfile: Firebase には登録済みだが、会員の情報の登録（POST /me）が済んでいない
  * - needsVerification: 会員の情報は登録済みだが、メールアドレスの確認（届いたメールのリンク）が済んでいない
- * - ready: 使える
+ * - ready: 使える（前に開いたときの情報が残っていれば、ログインの確かめを待たずにこの状態で始め、裏で読み直す）
  * - error: サーバーに接続できないなど
  */
 export type AuthState =
@@ -16,7 +16,7 @@ export type AuthState =
   | { status: 'signedOut' }
   | { status: 'needsProfile'; firebaseUser: User }
   | { status: 'needsVerification'; firebaseUser: User }
-  | { status: 'ready'; firebaseUser: User; me: Me }
+  | { status: 'ready'; me: Me }
   | { status: 'error'; message: string }
 
 export type AuthActions = {

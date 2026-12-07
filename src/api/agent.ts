@@ -72,6 +72,25 @@ export type AgentSummary = {
   searching: AgentSearching[]
 }
 
+/**
+ * ログインの確かめ（GET /me）と同時に GET /me/agent を読み始めておく（AuthProvider が呼ぶ）。
+ * 外枠（AgentProvider）が出たときの最初の1回はこれを使い、GET /me の後にもう一度待たないようにする。
+ */
+let early: Promise<AgentSummary> | null = null
+
+export function prefetchAgent() {
+  early = getAgent()
+  // 使われずに失敗しても、画面には出さない（外枠が出たら読み直す）
+  early.catch(() => {})
+}
+
+/** 先に読み始めた分を1回だけ受け取る（なければ null） */
+export function takePrefetchedAgent(): Promise<AgentSummary> | null {
+  const p = early
+  early = null
+  return p
+}
+
 export async function getAgent(): Promise<AgentSummary> {
   const r = await request<Partial<AgentSummary> | undefined>('/me/agent')
   // 配列が null で返っても画面が落ちないようにする

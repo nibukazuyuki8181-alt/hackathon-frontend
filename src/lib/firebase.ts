@@ -3,7 +3,7 @@
  * これらは画面に組み込んで公開する前提の値で、秘密ではない。
  */
 import { initializeApp } from 'firebase/app'
-import { getAuth } from 'firebase/auth'
+import { browserLocalPersistence, browserSessionPersistence, indexedDBLocalPersistence, initializeAuth } from 'firebase/auth'
 import { lang } from '../texts'
 
 const app = initializeApp({
@@ -13,6 +13,7 @@ const app = initializeApp({
   appId: import.meta.env.VITE_FIREBASE_APP_ID,
 })
 
-export const auth = getAuth(app)
+// getAuth と同じ保存先（ログインの状態は今までどおり残る）。ポップアップでのログインは使わないので、その部品は読み込まない（最初に読むファイルを小さくする）
+export const auth = initializeAuth(app, { persistence: [indexedDBLocalPersistence, browserLocalPersistence, browserSessionPersistence] })
 // 確認メールやパスワード再設定など、Firebase から送るメールを表示の言語にする
 auth.languageCode = lang

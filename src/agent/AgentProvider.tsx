@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, type ReactNode } from 'react'
-import { getAgent } from '../api/agent'
+import { getAgent, takePrefetchedAgent } from '../api/agent'
 import { runJobs } from '../api/negotiations'
 import { useResource } from '../lib/useResource'
 import { AgentContext } from './AgentContext'
@@ -9,6 +9,7 @@ const POLL_MS = 6000
 
 /**
  * エージェントの状況を1か所で読む。通信は GET /me/agent と POST /jobs/run の2つだけ。
+ * 前に読めた中身が残っていれば、まずそれで描く（lib/cache.ts）。
  * live（bot・探す・売る・マイページ・やることリスト・お知らせ・探しものと出品の詳細を開いている間）だけ、数秒ごとに読み直す。ほかの画面では通信しない。
  */
 export function AgentProvider({ live, children }: { live: boolean; children: ReactNode }) {
@@ -23,9 +24,9 @@ export function AgentProvider({ live, children }: { live: boolean; children: Rea
           jobsBusy.current = false
         })
     }
-    return getAgent()
+    return takePrefetchedAgent() ?? getAgent()
   }, [])
-  const res = useResource(fetcher, [], { pollMs: POLL_MS, active: live })
+  const res = useResource(fetcher, [], { pollMs: POLL_MS, active: live, cacheKey: 'agent' })
 
   // ほかの画面から戻ってきたら、すぐ読み直す
   const { reload } = res

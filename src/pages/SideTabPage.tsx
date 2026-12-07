@@ -96,7 +96,7 @@ function SideTab({ side }: { side: AgentSide }) {
  */
 export function WantsPage() {
   const agent = useAgent()
-  const intents = useResource(listMyIntents, [], { pollMs: 8000 })
+  const intents = useResource(listMyIntents, [], { pollMs: 8000, cacheKey: 'intents' })
   const s = t.tab.buy
   const view = agent.data && intents.data ? wantsView(agent.data, intents.data, isCandidateSeen) : null
   const error = agent.error || intents.error
