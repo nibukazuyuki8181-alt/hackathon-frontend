@@ -44,25 +44,25 @@
 .group {
   display: flex;
   flex-direction: column;
-  padding: 8px 0;
+  padding: 4px 0;
   border-top: 1px solid var(--color-line);
 }
 
 .groupTitle {
   margin: 0;
-  padding: 12px var(--gutter) 4px;
+  padding: 10px var(--gutter) 2px;
   font-size: var(--fs-sm);
   font-weight: var(--fw-medium);
   color: var(--color-text-faint);
 }
 
-/* 1行（高めにとる） */
+/* 1行。押せる高さ（44px 以上）は保ちつつ、詰めて並べる（12/7） */
 .item {
   display: flex;
   align-items: center;
   gap: 14px;
   width: 100%;
-  min-height: 60px;
+  min-height: 48px;
   padding: 0 var(--gutter);
   border: none;
   background: none;
