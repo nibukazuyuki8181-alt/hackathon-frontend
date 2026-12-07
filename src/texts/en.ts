@@ -513,7 +513,7 @@ export const en: Widen<typeof ja> = {
     facts: {
       title: 'About this product',
       badge: 'Public info',
-      more: (n: number) => `Read more (${n} more)`,
+      more: 'Read more',
       less: 'Show less',
       note: "AI looked up and summarized public information about this product. For this item's condition (scratches, accessories), see the seller's description.",
     },
