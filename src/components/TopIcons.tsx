@@ -40,11 +40,12 @@ export function TopIcons() {
  * タブの先頭の画面（bot・探す・売る・マイページ）のいちばん上の帯。左に任意の中身、右に3つのアイコン。
  * roomy は、見出しを置く画面（探す・売る・マイページ）用に上の余白を広げる（bot は広げない）
  */
-export function TopBar({ children, roomy = false }: { children?: ReactNode; roomy?: boolean }) {
+export function TopBar({ children, roomy = false, icons = true }: { children?: ReactNode; roomy?: boolean; icons?: boolean }) {
   return (
     <div className={roomy ? styles.barRoomy : styles.bar}>
       <div className={styles.left}>{children}</div>
-      <TopIcons />
+      {/* icons=false: 右上のアイコン（やること・お知らせ・プロフィール）を出さない（マイページ。12/7） */}
+      {icons && <TopIcons />}
     </div>
   )
 }

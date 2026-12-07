@@ -51,7 +51,7 @@ export function MyPage() {
 
   return (
     <div className={ui.page}>
-      <TopBar roomy>
+      <TopBar roomy icons={false}>
         <h1 className={tab.h1}>{t.title}</h1>
       </TopBar>
 
