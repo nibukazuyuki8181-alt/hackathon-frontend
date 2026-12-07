@@ -6,6 +6,7 @@ import { getIntent } from '../api/intents'
 import { declineNegotiation, getNegotiation, listMyOrders, runJobs, type Negotiation } from '../api/negotiations'
 import { AgentCircle, AgentLoading } from '../components/agent/Agent'
 import { Avatar } from '../components/Avatar'
+import { ProductFacts } from '../components/ProductFacts'
 import { PhotoGallery } from '../components/PhotoGallery'
 import { ReportProblem } from '../components/ReportProblem'
 import { InlineThread } from '../components/Thread'
@@ -188,6 +189,8 @@ function ItemView({ n, back, intentId, reload, refreshError }: { n: Negotiation;
         </div>
         {r.description && <p style={{ margin: '16px 0 0', fontSize: 15, lineHeight: 1.8, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{r.description}</p>}
       </section>
+
+      <ProductFacts text={r.knowledge} />
 
       {r.unconfirmed.length > 0 && (
         <section className={ui.section} style={{ paddingTop: 0 }}>
