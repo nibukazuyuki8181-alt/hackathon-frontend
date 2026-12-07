@@ -510,6 +510,13 @@ export const en: Widen<typeof ja> = {
   },
 
   purchase: {
+    facts: {
+      title: 'About this product',
+      badge: 'Public info',
+      more: (n: number) => `Read more (${n} more)`,
+      less: 'Show less',
+      note: "AI looked up and summarized public information about this product. For this item's condition (scratches, accessories), see the seller's description.",
+    },
     title: 'Checkout',
     itemTitle: 'Item details',
     toCheckout: 'Proceed to checkout',
