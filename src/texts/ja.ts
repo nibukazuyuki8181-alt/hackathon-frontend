@@ -537,6 +537,7 @@ export const ja = {
   },
 
   purchase: {
+    sellerProfile: (name: string) => `出品者 ${name} さんのプロフィールを見る`,
     prevCandidate: '前の候補',
     nextCandidate: '次の候補',
     /** 候補の詳細の「この商品について」（下調べの公開情報。12/7） */

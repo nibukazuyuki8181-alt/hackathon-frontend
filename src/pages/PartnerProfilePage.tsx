@@ -1,4 +1,4 @@
-import { useParams } from 'react-router'
+import { useParams, useSearchParams } from 'react-router'
 import { getConversationPartner } from '../api/conversations'
 import { AgentLoading } from '../components/agent/Agent'
 import { Avatar } from '../components/Avatar'
@@ -21,7 +21,9 @@ export function PartnerProfilePage() {
   const cid = Number(useParams().id)
   const res = useResource(() => getConversationPartner(cid), [cid])
   const p = res.data
-  const back = `/messages/${cid}`
+  // 戻る先: 商品の詳細から開いたときはそこへ（?back=。アプリの中の道だけ受け付ける）。ほかはメッセージの画面
+  const from = useSearchParams()[0].get('back') ?? ''
+  const back = from.startsWith('/') && !from.startsWith('//') ? from : `/messages/${cid}`
 
   if (!p)
     return (

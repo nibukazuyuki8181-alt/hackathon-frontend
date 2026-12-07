@@ -517,6 +517,7 @@ export const en: Widen<typeof ja> = {
   },
 
   purchase: {
+    sellerProfile: (name: string) => `View the seller ${name}'s profile`,
     prevCandidate: 'Previous candidate',
     nextCandidate: 'Next candidate',
     facts: {
