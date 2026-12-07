@@ -1,0 +1,60 @@
+/* 候補の詳細を左右にめくる（12/7）: 画面の端に、小さくて薄い矢印。本文の邪魔にならないよう、地は半透明にする */
+.edge {
+  position: fixed;
+  top: 42%;
+  z-index: 5;
+  width: 28px;
+  height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: none;
+  background: rgba(0, 0, 0, 0.28);
+  color: rgba(255, 255, 255, 0.85);
+  cursor: pointer;
+}
+
+.edge[data-side='prev'] {
+  left: 0;
+  border-radius: 0 10px 10px 0;
+}
+
+.edge[data-side='prev'] > svg {
+  transform: rotate(180deg);
+}
+
+.edge[data-side='next'] {
+  right: 0;
+  border-radius: 10px 0 0 10px;
+}
+
+/* めくって開いたときは、来た向きから少しだけ滑り込ませる */
+.slideNext {
+  animation: slide-from-right 0.22s ease-out;
+}
+
+.slidePrev {
+  animation: slide-from-left 0.22s ease-out;
+}
+
+@keyframes slide-from-right {
+  from {
+    opacity: 0.4;
+    transform: translateX(24px);
+  }
+}
+
+@keyframes slide-from-left {
+  from {
+    opacity: 0.4;
+    transform: translateX(-24px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slideNext,
+  .slidePrev {
+    animation: none;
+  }
+}
