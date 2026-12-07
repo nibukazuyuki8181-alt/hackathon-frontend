@@ -524,7 +524,7 @@ export const en: Widen<typeof ja> = {
       badge: 'Public info',
       more: 'Read more',
       less: 'Show less',
-      note: "AI looked up and summarized public information about this product. For this item's condition (scratches, accessories), see the seller's description.",
+      note: 'AI looked up and summarized public information about this product.',
     },
     title: 'Checkout',
     itemTitle: 'Item details',
