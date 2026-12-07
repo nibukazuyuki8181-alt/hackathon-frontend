@@ -1,0 +1,78 @@
+/* 候補の詳細の「この商品について」（下調べの公開情報）。出品者の説明とは別の面に置く */
+.box {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 18px var(--gutter) 0;
+  padding: 16px;
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+}
+
+.title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: var(--fs-md);
+  font-weight: var(--fw-bold);
+  color: var(--color-text);
+}
+
+.title > svg {
+  color: var(--color-text-sub);
+}
+
+.badge {
+  padding: 2px 8px;
+  border: 1px solid var(--color-outline);
+  border-radius: var(--radius-pill);
+  font-size: var(--fs-micro);
+  font-weight: var(--fw-bold);
+  color: var(--color-text-sub);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.list > li {
+  position: relative;
+  padding-left: 1.1em;
+  font-size: var(--fs-base);
+  line-height: 1.7;
+  color: var(--color-text-soft);
+  overflow-wrap: anywhere;
+}
+
+.list > li::before {
+  content: '・';
+  position: absolute;
+  left: 0;
+  color: var(--color-text-faint);
+}
+
+.more {
+  align-self: flex-start;
+  min-height: 40px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--color-accent);
+  font: inherit;
+  font-size: var(--fs-base);
+  font-weight: var(--fw-bold);
+  cursor: pointer;
+}
+
+.note {
+  margin: 0;
+  font-size: var(--fs-xs);
+  line-height: 1.6;
+  color: var(--color-text-faint);
+}

@@ -66,6 +66,8 @@ export type NegotiationReview = {
   images: { kind: string; url: string }[]
   shipping_method: string
   shipping_payer: string
+  /** 下調べでまとめた製品・作品の公開情報（「・」の箇条書き）。特定できなければ空。古いサーバーは返さない */
+  knowledge?: string
   /** 商品の説明（サーバーが返すときだけ） */
   description?: string
 }
