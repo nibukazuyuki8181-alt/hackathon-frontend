@@ -517,6 +517,8 @@ export const en: Widen<typeof ja> = {
   },
 
   purchase: {
+    prevCandidate: 'Previous candidate',
+    nextCandidate: 'Next candidate',
     facts: {
       title: 'About this product',
       badge: 'Public info',
