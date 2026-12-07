@@ -204,7 +204,7 @@ function ItemView({ n, back, intentId, reload, refreshError }: { n: Negotiation;
           <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{seller}</span>
         </span>
       </div>
-      <details className={ui.details} style={{ margin: '0 var(--gutter)', borderBottom: '1px solid var(--color-line)' }}>
+      <details open className={ui.details} style={{ margin: '0 var(--gutter)', borderBottom: '1px solid var(--color-line)' }}>
         <summary style={{ color: 'var(--color-text)', minHeight: 52 }}>{p.details}</summary>
         <dl style={{ margin: '0 0 12px' }}>
           {attributes.map((x) => (

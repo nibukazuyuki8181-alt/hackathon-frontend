@@ -108,7 +108,7 @@ export const ja = {
   },
 
   home: {
-    heading: '何を探しますか？',
+    heading: '何をお手伝いしますか？',
     lead: '探すことも、売ることも、エージェントにまかせられます。',
     composerLabel: '欲しいもの、売りたいもの',
     composer: '欲しいもの、売りたいものを書いてください',
