@@ -137,7 +137,8 @@
 
 .composerBox {
   display: flex;
-  align-items: center;
+  /* 入力欄が複数行に伸びても、送るボタンは下の端にそろえる */
+  align-items: flex-end;
   gap: 4px;
   padding: 4px 4px 4px 16px;
   border: 1px solid var(--color-line-strong);
@@ -160,12 +161,18 @@
   flex: 1;
   min-width: 0;
   min-height: 44px;
+  max-height: 140px;
+  padding: 11px 0;
   border: none;
   outline: none;
   background: transparent;
   color: var(--color-text);
   font: inherit;
   font-size: 16px;
+  line-height: 22px;
+  resize: none;
+  overflow-y: auto;
+  overflow-wrap: anywhere;
 }
 
 .send {
