@@ -9,7 +9,7 @@ import styles from './CandidateList.module.css'
 const t = texts.want.candidates
 
 /**
- * 探しものに並んだ候補（3件まで）。金額がまとまった商品は、写真・商品名・まとまった金額を出し、押すと購入の確認を開く。
+ * 探しものに並んだ候補（9件まで）。金額がまとまった商品は、写真・商品名・まとまった金額を出し、押すと購入の確認を開く。
  * 相談中の候補は商品をまだ見せないので、件数だけを1行で出す。
  */
 export function CandidateList({ intentId, candidates }: { intentId: number; candidates: IntentCandidate[] }) {

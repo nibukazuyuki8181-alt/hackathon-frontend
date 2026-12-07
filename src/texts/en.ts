@@ -102,7 +102,7 @@ export const en: Widen<typeof ja> = {
         { title: 'Write what you want', body: 'Write something like "a charger that can power a laptop" or "a novel with a happy ending for a 13-year-old" and it becomes search conditions you can check and fix.' },
         { title: 'Set your "buy at or below" price', body: 'Neither the other person nor their side of the negotiation can see it. You will never pay more than this.' },
         { title: 'Your want goes out to find an item', body: 'When a matching item is listed, it negotiates the price for you. No browsing lists, no waiting for price drops.' },
-        { title: 'Check and buy', body: 'Up to 3 items with a settled price line up. Compare the photos, details and prices, and buy one if you like it. If someone else purchases first, it is sold out.' },
+        { title: 'Check and buy', body: 'Up to 9 items with a settled price line up. Compare the photos, details and prices, and buy one if you like it. If someone else purchases first, it is sold out.' },
         { title: 'Receive it and rate', body: 'You are notified when it ships. When it arrives, tap "Received" and rate your partner with stars.' },
       ],
     },
@@ -983,11 +983,11 @@ export const en: Widen<typeof ja> = {
       },
       {
         q: 'What happens once a price is settled?',
-        a: 'The buyer is notified, and the sale is final when the buyer checks the item details and purchases on the "Checkout" screen. The seller agreed at listing that the item sells without confirmation at or above their price, so no further approval is needed. If it is not purchased within 3 days, the item and the want automatically start looking again.',
+        a: 'The buyer is notified, and the sale is final when the buyer checks the item details and purchases on the "Checkout" screen. The seller agreed at listing that the item sells without confirmation at or above their price, so no further approval is needed. There is no purchase deadline: the candidate stays until someone else buys it first or the buyer passes on it.',
       },
       {
         q: 'What if someone else is trying to buy the same item?',
-        a: 'Negotiations run with several partners at once. A want lines up to 3 items in total (negotiating or settled), and an item negotiates with several interested buyers at the same time. The first person to purchase gets the item (a higher price does not matter). If someone else purchases first, you get a "sold out" notice and your want looks for the next item. Once you buy one, the other items lined up for the same want go away.',
+        a: 'Negotiations run with several partners at once. A want lines up to 9 items in total (negotiating or settled), and an item negotiates with several interested buyers at the same time. The first person to purchase gets the item (a higher price does not matter). If someone else purchases first, you get a "sold out" notice and your want looks for the next item. Once you buy one, the other items lined up for the same want go away.',
       },
       {
         q: 'Can the seller see the prices being negotiated?',
@@ -1031,7 +1031,7 @@ export const en: Widen<typeof ja> = {
     title: 'Terms and policies',
     terms: 'Terms of Service',
     privacy: 'Privacy Policy',
-    enacted: 'Established December 3, 2026 · Revised December 5, 2026',
+    enacted: 'Established December 3, 2026 · Revised December 7, 2026',
     termsLead:
       'These Terms of Service (the "Terms") set out the conditions for using "wanted" (the "Service"), provided by the operator of wanted (the "Operator"). Everyone who uses the Service (each a "User") uses it on the condition of agreeing to these Terms.',
     termsBody: [
@@ -1093,7 +1093,7 @@ export const en: Widen<typeof ja> = {
       },
       {
         h: 'Article 7 (Wants)',
-        p: 'Users shall register wants only for items they intend to buy. Users shall check the conditions created from the text of a want before registering, and correct them as needed. Wants for items described in "What can\'t be listed" cannot be registered. A want has at most 3 candidates at the same time. Until a trade is finalized, a User may change the conditions or price of a want, pause it, or delete it, even during a negotiation. When the conditions are changed, or the want is paused or deleted, its candidates are cancelled. When the "buy at or below" price is lowered, the candidates whose settled price exceeds it are cancelled.',
+        p: 'Users shall register wants only for items they intend to buy. Users shall check the conditions created from the text of a want before registering, and correct them as needed. Wants for items described in "What can\'t be listed" cannot be registered. A want has at most 9 candidates at the same time. Until a trade is finalized, a User may change the conditions or price of a want, pause it, or delete it, even during a negotiation. When the conditions are changed, or the want is paused or deleted, its candidates are cancelled. When the "buy at or below" price is lowered, the candidates whose settled price exceeds it are cancelled.',
       },
       {
         h: 'Article 8 (Negotiation by AI and Purchase)',
@@ -1104,7 +1104,7 @@ export const en: Widen<typeof ja> = {
           'An item that someone else purchased first is sold out, and the other negotiations for that item are cancelled. In that case, no payment arises for the Users who could not buy it. Their wants keep looking for other items.',
           'Only one item can be purchased for one want. When the buyer purchases one of the candidates, the other candidates of the same want are cancelled.',
           'Buyers shall check the photos and information of the item and the settled price before completing the purchase. A User may not cancel a purchase on the ground that it was the AI\'s judgment (except for cancellation under Article 9).',
-          'If the purchase is not completed by the deadline (for each candidate, 3 days after the price is settled), the negotiation is treated as not settled, and the item and the want keep looking for a match. Even before the deadline, the item is sold out if someone else purchases it first.',
+          'There is no purchase deadline for a candidate with a settled price. It stays a candidate until the buyer purchases it or passes on it. However, the item is sold out if someone else purchases it first.',
           'A buyer may change the terms and renegotiate once per negotiation.',
         ],
       },
@@ -1276,8 +1276,8 @@ export const en: Widen<typeof ja> = {
         list: [
           'Write what you want in the box in the bot tab and send it',
           'Check the conditions (must have / nice to have) and your "buy at or below" price, then tap "Search with these conditions"',
-          'When matching items are found, your want negotiates the price (with up to 3 at once)',
-          'Items with a settled price line up at the top of the Buy tab. Compare the photos, details and prices, and purchase one (within 3 days)',
+          'When matching items are found, your want negotiates the price (with up to 9 at once)',
+          'Items with a settled price line up at the top of the Buy tab. Compare the photos, details and prices, and purchase one (or pass if it does not fit)',
           'The first person to purchase gets the item. If someone else purchases first, it is sold out and your want looks for the next item',
           'When it arrives, check the contents, tap "Received" and rate your partner with stars',
         ],
