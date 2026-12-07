@@ -34,6 +34,8 @@ type Options = {
 
 export async function request<T>(path: string, { method = 'GET', body, signal }: Options = {}): Promise<T> {
   const headers: Record<string, string> = {}
+  // 開いた直後は、ログインの状態を端末から読み戻すまで待つ（前の情報で先に画面を描いたときも、トークンを付けて送る）
+  await auth.authStateReady()
   const token = await auth.currentUser?.getIdToken()
   if (token) headers.Authorization = `Bearer ${token}`
   const isForm = body instanceof FormData

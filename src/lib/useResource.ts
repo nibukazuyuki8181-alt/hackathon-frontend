@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { errorMessage } from '../api/client'
+import { readCache, writeCache } from './cache'
 import { registerReloader } from './refresh'
 import { usePolling } from './usePolling'
 
@@ -22,9 +23,18 @@ export type Resource<T> = {
  * - 全面のエラーは最初の読み込みだけ。読めたあとの失敗は refreshError に入れ、次に成功したら消す
  * - deps が変わったら（別の ID の画面に移ったら）中身を消して読み直す
  * - pollMs を渡すと、画面を開いている間その間隔で読み直す（active が false の間は止める）
+ * - cacheKey を渡すと、前に読めた中身（lib/cache.ts）でまず描き、読み直して差し替える。deps が [] のものだけに使う
  */
-export function useResource<T>(fetcher: () => Promise<T>, deps: readonly unknown[], opts: { pollMs?: number; active?: boolean } = {}): Resource<T> {
-  const [state, setState] = useState<{ data: T | null; loading: boolean; error: string; refreshError: string }>({ data: null, loading: true, error: '', refreshError: '' })
+export function useResource<T>(
+  fetcher: () => Promise<T>,
+  deps: readonly unknown[],
+  opts: { pollMs?: number; active?: boolean; cacheKey?: string } = {},
+): Resource<T> {
+  const [state, setState] = useState<{ data: T | null; loading: boolean; error: string; refreshError: string }>(() => {
+    const cached = opts.cacheKey ? readCache<T>(opts.cacheKey) : null
+    return { data: cached, loading: cached === null, error: '', refreshError: '' }
+  })
+  const cacheKey = useRef(opts.cacheKey)
   const saved = useRef(fetcher)
   useEffect(() => {
     saved.current = fetcher
@@ -36,7 +46,9 @@ export function useResource<T>(fetcher: () => Promise<T>, deps: readonly unknown
     const mine = gen.current
     try {
       const data = await saved.current()
-      if (mine === gen.current) setState({ data, loading: false, error: '', refreshError: '' })
+      if (mine !== gen.current) return
+      setState({ data, loading: false, error: '', refreshError: '' })
+      if (cacheKey.current) writeCache(cacheKey.current, data)
     } catch (e) {
       if (mine !== gen.current) return
       const message = errorMessage(e)

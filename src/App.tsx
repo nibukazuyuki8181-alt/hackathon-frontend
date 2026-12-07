@@ -1,3 +1,4 @@
+import { lazy, Suspense, useEffect, type ComponentType } from 'react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
 import { useAuth } from './auth/AuthContext'
 import { AuthProvider } from './auth/AuthProvider'
@@ -6,37 +7,106 @@ import { AppShell } from './components/AppShell'
 import { ScrollArea } from './components/ScrollArea'
 import { ErrorState } from './components/ui'
 import ui from './components/ui.module.css'
-import { AddressPage, PaymentPage } from './pages/AddressPaymentPages'
-import { AskPage } from './pages/AskPage'
-import { ChatPage } from './pages/ChatPage'
-import { CheckoutPage } from './pages/CheckoutPage'
 import { HomePage } from './pages/HomePage'
-import { HelpPage, HowToPage, LegalPage, PrivacyPage, PublicFrame, RestrictionsPage, SafetyPage, TermsPage } from './pages/InfoPages'
-import { IntentDetailPage } from './pages/IntentDetailPage'
-import { ItemDetailPage } from './pages/ItemDetailPage'
 import { LoginPage } from './pages/LoginPage'
 import { MyPage } from './pages/MyPage'
-import { NegotiationPage } from './pages/NegotiationPage'
-import { OrdersPage } from './pages/OrdersPage'
-import { PartnerProfilePage } from './pages/PartnerProfilePage'
-import { NotificationsPage } from './pages/NotificationsPage'
 import { NotFound } from './pages/Placeholder'
-import { ProfileEditPage } from './pages/ProfileEditPage'
-import { PurchaseDonePage } from './pages/PurchaseDonePage'
-import { RatingsPage } from './pages/RatingsPage'
-import { RedoPage } from './pages/RedoPage'
-import { SellChatPage } from './pages/SellChatPage'
 import { SellsPage, WantsPage } from './pages/SideTabPage'
-import { AccountSettingsPage, LanguageSettingsPage, ThemeSettingsPage } from './pages/SettingsPages'
-import { TodosPage } from './pages/TodosPage'
 import { TopPage } from './pages/TopPage'
-import { TradePage } from './pages/TradePage'
-import { VerifyEmailPage } from './pages/VerifyEmailPage'
-import { WantChatPage, WantEditPage } from './pages/WantChatPage'
 import { texts } from './texts'
+
+/*
+ * 開いた直後に使う画面（トップ・ログイン・4つのタブ）だけを最初のファイルに入れ、ほかの画面は開いたときに別のファイルから読む（12/7）。
+ * 最初に読むファイルを小さくして、開き直したときに早く描くため。使えるようになったら、手が空いたときに残りも先に読んでおく。
+ */
+const loaders = {
+  addressPayment: () => import('./pages/AddressPaymentPages'),
+  ask: () => import('./pages/AskPage'),
+  chat: () => import('./pages/ChatPage'),
+  checkout: () => import('./pages/CheckoutPage'),
+  info: () => import('./pages/InfoPages'),
+  intentDetail: () => import('./pages/IntentDetailPage'),
+  itemDetail: () => import('./pages/ItemDetailPage'),
+  negotiation: () => import('./pages/NegotiationPage'),
+  notifications: () => import('./pages/NotificationsPage'),
+  orders: () => import('./pages/OrdersPage'),
+  partner: () => import('./pages/PartnerProfilePage'),
+  profileEdit: () => import('./pages/ProfileEditPage'),
+  purchaseDone: () => import('./pages/PurchaseDonePage'),
+  ratings: () => import('./pages/RatingsPage'),
+  redo: () => import('./pages/RedoPage'),
+  sellChat: () => import('./pages/SellChatPage'),
+  settings: () => import('./pages/SettingsPages'),
+  todos: () => import('./pages/TodosPage'),
+  trade: () => import('./pages/TradePage'),
+  verifyEmail: () => import('./pages/VerifyEmailPage'),
+  wantChat: () => import('./pages/WantChatPage'),
+}
+
+/** ファイルの中の名前つきの画面を、開いたときに読む画面にする */
+function later<M, P extends object>(load: () => Promise<M>, pick: (m: M) => ComponentType<P>) {
+  return lazy(async () => ({ default: pick(await load()) }))
+}
+
+const AddressPage = later(loaders.addressPayment, (m) => m.AddressPage)
+const PaymentPage = later(loaders.addressPayment, (m) => m.PaymentPage)
+const AskPage = later(loaders.ask, (m) => m.AskPage)
+const ChatPage = later(loaders.chat, (m) => m.ChatPage)
+const CheckoutPage = later(loaders.checkout, (m) => m.CheckoutPage)
+const HelpPage = later(loaders.info, (m) => m.HelpPage)
+const HowToPage = later(loaders.info, (m) => m.HowToPage)
+const LegalPage = later(loaders.info, (m) => m.LegalPage)
+const PrivacyPage = later(loaders.info, (m) => m.PrivacyPage)
+const PublicFrame = later(loaders.info, (m) => m.PublicFrame)
+const RestrictionsPage = later(loaders.info, (m) => m.RestrictionsPage)
+const SafetyPage = later(loaders.info, (m) => m.SafetyPage)
+const TermsPage = later(loaders.info, (m) => m.TermsPage)
+const IntentDetailPage = later(loaders.intentDetail, (m) => m.IntentDetailPage)
+const ItemDetailPage = later(loaders.itemDetail, (m) => m.ItemDetailPage)
+const NegotiationPage = later(loaders.negotiation, (m) => m.NegotiationPage)
+const NotificationsPage = later(loaders.notifications, (m) => m.NotificationsPage)
+const OrdersPage = later(loaders.orders, (m) => m.OrdersPage)
+const PartnerProfilePage = later(loaders.partner, (m) => m.PartnerProfilePage)
+const ProfileEditPage = later(loaders.profileEdit, (m) => m.ProfileEditPage)
+const PurchaseDonePage = later(loaders.purchaseDone, (m) => m.PurchaseDonePage)
+const RatingsPage = later(loaders.ratings, (m) => m.RatingsPage)
+const RedoPage = later(loaders.redo, (m) => m.RedoPage)
+const SellChatPage = later(loaders.sellChat, (m) => m.SellChatPage)
+const AccountSettingsPage = later(loaders.settings, (m) => m.AccountSettingsPage)
+const LanguageSettingsPage = later(loaders.settings, (m) => m.LanguageSettingsPage)
+const ThemeSettingsPage = later(loaders.settings, (m) => m.ThemeSettingsPage)
+const TodosPage = later(loaders.todos, (m) => m.TodosPage)
+const TradePage = later(loaders.trade, (m) => m.TradePage)
+const VerifyEmailPage = later(loaders.verifyEmail, (m) => m.VerifyEmailPage)
+const WantChatPage = later(loaders.wantChat, (m) => m.WantChatPage)
+const WantEditPage = later(loaders.wantChat, (m) => m.WantEditPage)
+
+/** 使えるようになったら、手が空いたときに残りの画面も読んでおく（次に開く画面を待たせない） */
+function usePreloadPages(enabled: boolean) {
+  useEffect(() => {
+    if (!enabled) return
+    // 最初の画面の中身・文字の形を読むのと回線を取り合わないように、少し待ってから読む
+    const run = () => {
+      for (const load of Object.values(loaders)) void load().catch(() => {})
+    }
+    let idle = 0
+    const timer = window.setTimeout(() => {
+      if (typeof window.requestIdleCallback === 'function') idle = window.requestIdleCallback(run, { timeout: 3000 })
+      else run()
+    }, 4000)
+    return () => {
+      window.clearTimeout(timer)
+      if (idle) window.cancelIdleCallback(idle)
+    }
+  }, [enabled])
+}
+
+/** 画面のファイルを読んでいる間（読み込み中の表示と同じ） */
+const pageFallback = <AgentLoading label={texts.common.loading} />
 
 function Screens() {
   const a = useAuth()
+  usePreloadPages(a.status === 'ready')
 
   if (a.status === 'loading')
     return (
@@ -59,29 +129,33 @@ function Screens() {
   if (a.status === 'needsVerification') {
     return (
       <ScrollArea>
-        <Routes>
-          <Route path="/legal/terms" element={<PublicFrame><TermsPage /></PublicFrame>} />
-          <Route path="/legal/privacy" element={<PublicFrame><PrivacyPage /></PublicFrame>} />
-          <Route path="*" element={<VerifyEmailPage />} />
-        </Routes>
+        <Suspense fallback={pageFallback}>
+          <Routes>
+            <Route path="/legal/terms" element={<PublicFrame><TermsPage /></PublicFrame>} />
+            <Route path="/legal/privacy" element={<PublicFrame><PrivacyPage /></PublicFrame>} />
+            <Route path="*" element={<VerifyEmailPage />} />
+          </Routes>
+        </Suspense>
       </ScrollArea>
     )
   }
   if (a.status !== 'ready') {
     return (
       <ScrollArea>
-        <Routes>
-          <Route index element={<TopPage />} />
-          <Route path="/login" element={<LoginPage />} />
-          <Route path="/help" element={<PublicFrame><HelpPage /></PublicFrame>} />
-          <Route path="/help/restrictions" element={<PublicFrame><RestrictionsPage /></PublicFrame>} />
-          <Route path="/help/safety" element={<PublicFrame><SafetyPage /></PublicFrame>} />
-          <Route path="/legal" element={<PublicFrame><LegalPage base="/legal" /></PublicFrame>} />
-          <Route path="/legal/terms" element={<PublicFrame><TermsPage /></PublicFrame>} />
-          <Route path="/legal/privacy" element={<PublicFrame><PrivacyPage /></PublicFrame>} />
-          <Route path="/guide" element={<PublicFrame><HowToPage /></PublicFrame>} />
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
+        <Suspense fallback={pageFallback}>
+          <Routes>
+            <Route index element={<TopPage />} />
+            <Route path="/login" element={<LoginPage />} />
+            <Route path="/help" element={<PublicFrame><HelpPage /></PublicFrame>} />
+            <Route path="/help/restrictions" element={<PublicFrame><RestrictionsPage /></PublicFrame>} />
+            <Route path="/help/safety" element={<PublicFrame><SafetyPage /></PublicFrame>} />
+            <Route path="/legal" element={<PublicFrame><LegalPage base="/legal" /></PublicFrame>} />
+            <Route path="/legal/terms" element={<PublicFrame><TermsPage /></PublicFrame>} />
+            <Route path="/legal/privacy" element={<PublicFrame><PrivacyPage /></PublicFrame>} />
+            <Route path="/guide" element={<PublicFrame><HowToPage /></PublicFrame>} />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </Suspense>
       </ScrollArea>
     )
   }
