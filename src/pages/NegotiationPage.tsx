@@ -13,7 +13,8 @@ import { InlineThread } from '../components/Thread'
 import { Alert, AppHeader, BottomAction, ErrorState, InlineNotice, Row } from '../components/ui'
 import { useConfirm } from '../components/useConfirm'
 import ui from '../components/ui.module.css'
-import { checkoutLink, roleTab } from '../lib/agentLinks'
+import { ChevronIcon } from '../components/icons'
+import { candidateLink, checkoutLink, roleTab } from '../lib/agentLinks'
 import { yen } from '../lib/format'
 import { intentTitle } from '../lib/intentProgress'
 import { markCandidateSeen } from '../lib/seenCandidates'
@@ -21,7 +22,9 @@ import { tr } from '../lib/tr'
 import { shortName } from '../lib/botLine'
 import { usePolling } from '../lib/usePolling'
 import { useAction, useResource } from '../lib/useResource'
+import { useSwipe } from '../lib/useSwipe'
 import { texts } from '../texts'
+import styles from './NegotiationPage.module.css'
 
 const t = texts.negotiation
 const p = texts.purchase
@@ -148,7 +151,18 @@ function ItemView({ n, back, intentId, reload, refreshError }: { n: Negotiation;
   const agent = useAgent()
   const conv = useResource(async () => (await listConversations()).find((c) => c.negotiation_id === n.id) ?? null, [n.id])
   // 見送りの確認に出す、探しものの名前（読めなければ、名前なしの文にする）
-  const want = useResource(async () => (intentId ? intentTitle(await getIntent(intentId)) : null), [intentId])
+  const intent = useResource(async () => (intentId ? getIntent(intentId) : null), [intentId])
+  const want = intent.data ? intentTitle(intent.data) : null
+  // 同じ探しものの、金額がまとまったほかの候補（探すタブの写真の並びと同じ順）。左右にめくって見られるようにする（12/7）
+  const order = (intent.data?.candidates ?? []).filter((c) => c.status === 'matched').map((c) => c.negotiation_id)
+  const at = order.indexOf(n.id)
+  const prevId = at > 0 ? order[at - 1] : null
+  const nextId = at >= 0 && at < order.length - 1 ? order[at + 1] : null
+  const go = (id: number | null, dir: 'prev' | 'next') => {
+    if (id != null && intentId != null) navigate(candidateLink(id, intentId), { replace: true, state: { swipe: dir } })
+  }
+  const swipe = useSwipe((dir) => go(dir === 'left' ? nextId : prevId, dir === 'left' ? 'next' : 'prev'))
+  const came = (useLocation().state as { swipe?: 'prev' | 'next' } | null)?.swipe
   useEffect(() => markCandidateSeen(n.id), [n.id])
   const { busy, error, run } = useAction()
   const [confirm, dialog] = useConfirm()
@@ -159,7 +173,7 @@ function ItemView({ n, back, intentId, reload, refreshError }: { n: Negotiation;
 
   const decline = async () => {
     const c = p.declineConfirm
-    const message = c.body(n.item.name || texts.want.candidates.noName, want.data ? shortName(want.data, 24) : null)
+    const message = c.body(n.item.name || texts.want.candidates.noName, want ? shortName(want, 24) : null)
     if (!(await confirm(message, { title: c.title, ok: p.decline, cancel: c.cancel, danger: true, sheet: true }))) return
     const ok = await run(() => declineNegotiation(n.id))
     if (ok) {
@@ -173,9 +187,19 @@ function ItemView({ n, back, intentId, reload, refreshError }: { n: Negotiation;
   const attributes = r.attributes.filter((x) => x.value)
 
   return (
-    <div className={ui.page}>
+    <div className={`${ui.page} ${came === 'next' ? styles.slideNext : came === 'prev' ? styles.slidePrev : ''}`} {...swipe}>
       <AppHeader title={p.itemTitle} back backTo={back} />
       {refreshError && <InlineNotice message={refreshError} onRetry={() => void reload()} />}
+      {prevId != null && (
+        <button type="button" className={styles.edge} data-side="prev" aria-label={p.prevCandidate} onClick={() => go(prevId, 'prev')}>
+          <ChevronIcon size={16} />
+        </button>
+      )}
+      {nextId != null && (
+        <button type="button" className={styles.edge} data-side="next" aria-label={p.nextCandidate} onClick={() => go(nextId, 'next')}>
+          <ChevronIcon size={16} />
+        </button>
+      )}
 
       <section className={ui.section} style={{ gap: 0 }}>
         <PhotoGallery images={r.images} />

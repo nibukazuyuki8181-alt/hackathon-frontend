@@ -33,7 +33,7 @@ export function PhotoGallery({ images, trailing }: { images: { url: string; kind
         {count > 1 && <span className={styles.count}>1 / {count}</span>}
       </button>
       {(count > 1 || trailing) && (
-        <div className={styles.strip}>
+        <div className={styles.strip} data-noswipe="">
           {images.map((img, i) => (
             <button key={img.url} type="button" className={styles.thumb} aria-label={t.open(i + 1, count)} onClick={() => setOpen(i)}>
               <img src={img.url} alt="" />
@@ -43,7 +43,7 @@ export function PhotoGallery({ images, trailing }: { images: { url: string; kind
         </div>
       )}
       {open !== null && (
-        <div className={styles.overlay} role="dialog" aria-modal="true" aria-label={t.title}>
+        <div className={styles.overlay} role="dialog" aria-modal="true" aria-label={t.title} data-noswipe="">
           <div className={styles.bar}>
             <span className={styles.counter}>
               {open + 1} / {count}
