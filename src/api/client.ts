@@ -1,7 +1,7 @@
 /**
  * バックエンドの呼び出し。URL は環境変数 VITE_API_BASE_URL で切り替える。
  * ログイン中なら Firebase の IDトークンを Authorization ヘッダーに付ける。
- * API の型は、のちにバックエンドの docs/openapi.yaml から自動生成する。
+ * API の型は、バックエンドの docs/openapi.yaml に合わせて src/api/ の各ファイルに書いている。
  */
 import { dropCache } from '../lib/cache'
 import { auth } from '../lib/firebase'

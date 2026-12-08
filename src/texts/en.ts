@@ -614,8 +614,6 @@ export const en: Widen<typeof ja> = {
     open: 'Message the other person',
     inline: { all: 'View all', allCount: (n: number) => `View all (${n})` },
     dm: 'DM',
-    sellerName: 'seller',
-    buyerName: 'buyer',
     askPlaceholder: 'Write a question for the seller',
     assist: {
       inlineButton: 'Suggest a message',
@@ -666,7 +664,6 @@ export const en: Widen<typeof ja> = {
     receiveLead: 'When it arrives, check the contents and then tap "Received". That ends the trade.',
     receive: 'Received',
     receiveConfirm: 'Have you received the item? This ends the trade',
-    messageTo: (role: 'buyer' | 'seller') => (role === 'seller' ? 'Message the buyer' : 'Message the seller'),
     messagesWith: (role: 'buyer' | 'seller') => (role === 'seller' ? 'Messages with the buyer' : 'Messages with the seller'),
     deliverTo: 'Deliver to',
     waitShip: "Waiting for the seller to ship. We'll notify you when it ships.",
@@ -787,7 +784,6 @@ export const en: Widen<typeof ja> = {
     later: 'Later',
     need: 'Please choose a number of stars',
     partner: (role: 'buyer' | 'seller') => (role === 'buyer' ? 'Seller' : 'Buyer'),
-    partnerRating: (role: 'buyer' | 'seller') => (role === 'buyer' ? "Seller's rating" : "Buyer's rating"),
   },
 
   profile: {
