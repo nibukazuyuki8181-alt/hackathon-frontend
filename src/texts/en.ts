@@ -260,6 +260,7 @@ export const en: Widen<typeof ja> = {
     todos: (n: number) => (n > 0 ? `To-do list (${n})` : 'To-do list'),
     notifications: (n: number) => (n > 0 ? `Notices (${n})` : 'Notices'),
     account: 'Account',
+    arrived: (n: number) => (n === 1 ? '1 new notice' : `${n} new notices`),
   },
 
   todos: {
@@ -384,7 +385,13 @@ export const en: Widen<typeof ja> = {
     photoLimit: 'Up to 20 photos in total',
     photoUploading: 'Sending…',
     photoFailed: "Couldn't send the photo",
-    reading: 'Looking at the photos…',
+    readingSteps: [
+      { doing: 'Receiving the photos', done: 'Received the photos' },
+      { doing: 'Reading the item name', done: 'Read the item name' },
+      { doing: 'Checking condition and accessories', done: 'Checked condition and accessories' },
+      { doing: 'Drafting a description', done: 'Drafted a description' },
+    ],
+    readingSlow: 'This is taking longer than usual. Almost done.',
     readLead: "Here's what I found from the photos. Tap anything that's wrong to fix it.",
     manualLead: 'Please enter the item details.',
     name: 'Item name',

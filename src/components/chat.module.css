@@ -477,3 +477,93 @@
   background: none;
   color: var(--color-text-sub);
 }
+
+/* 写真の読み取りを待つ間の段階（12/8） */
+.steps {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.stepList {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.step {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: var(--fs-md);
+  line-height: 1.5;
+  color: var(--color-text-faint);
+}
+
+.step[data-state='done'] {
+  color: var(--color-text-sub);
+}
+
+.step[data-state='doing'] {
+  color: var(--color-text);
+  font-weight: var(--fw-bold);
+}
+
+.stepMark {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  box-sizing: border-box;
+  border-radius: 9px;
+  border: 1.5px solid var(--color-line);
+  font-size: 11px;
+  font-weight: var(--fw-bold);
+}
+
+.step[data-state='done'] .stepMark {
+  border: none;
+  background: var(--color-accent);
+  color: var(--color-on-primary);
+}
+
+.step[data-state='doing'] .stepMark {
+  border: 2px solid var(--color-accent);
+  border-right-color: transparent;
+  animation: step-spin 0.9s linear infinite;
+}
+
+@keyframes step-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .step[data-state='doing'] .stepMark {
+    animation: none;
+  }
+}
+
+.stepSlow {
+  margin: 0;
+  font-size: var(--fs-sm);
+  line-height: 1.6;
+  color: var(--color-text-sub);
+}
+
+/* 画面の読み上げにだけ、いまの段階を伝える */
+.visuallyHiddenStatus {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
