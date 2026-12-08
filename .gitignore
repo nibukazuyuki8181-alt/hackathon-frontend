@@ -179,3 +179,6 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Claude Code の作業ファイル
+.claude/
