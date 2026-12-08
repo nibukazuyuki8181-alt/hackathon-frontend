@@ -3,6 +3,7 @@
  * ログイン中なら Firebase の IDトークンを Authorization ヘッダーに付ける。
  * API の型は、のちにバックエンドの docs/openapi.yaml から自動生成する。
  */
+import { dropCache } from '../lib/cache'
 import { auth } from '../lib/firebase'
 import { lang, texts } from '../texts'
 import { apiErrorsEn } from '../texts/apiErrors'
@@ -24,6 +25,9 @@ export class ApiError extends Error {
     this.data = data
   }
 }
+
+/** 探すタブの中身（GET /me/intents）を変える操作の URL */
+const STALES_INTENTS = /^\/(intents|negotiations|orders)(\/|$)/
 
 type Options = {
   method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
@@ -61,6 +65,8 @@ export async function request<T>(path: string, { method = 'GET', body, signal }:
     const message = lang === 'en' ? (apiErrorsEn[code] ?? texts.errors.unknown) : (data?.message ?? texts.errors.unknown)
     throw new ApiError(res.status, code, message, data ?? {})
   }
+  // 探しもの・交渉・取引を変えたら、端末に残した探すタブの中身は古くなるので消す（購入・見送りのあと、買った候補が一瞬残らないように）
+  if (method !== 'GET' && STALES_INTENTS.test(path)) dropCache('intents')
   // 本文が空の成功（204 や、本文なしの 200）は undefined にする
   return parseBody(await res.text()) as T
 }
