@@ -55,6 +55,7 @@ export function TradePage() {
   const cancelled = trade.stage === 'cancelled'
   const live = trade.stage !== 'delivered' && !cancelled
   const pending = live && trade.cancel?.requested_by && !trade.cancel.cancelled_at ? trade.cancel : null
+  const shipped = !!trade.timeline.shipped
   const toShip = seller && trade.stage === 'awaiting'
   const toReceive = !seller && live && trade.stage !== 'awaiting'
   const deadlinePassed = !!trade.ship_deadline && trade.stage === 'awaiting' && new Date(trade.ship_deadline).getTime() < openedAt
@@ -132,7 +133,7 @@ export function TradePage() {
         {cancelled && (
           <div className={ui.card} role="status">
             <strong>{t.cancelled}</strong>
-            <span style={{ fontSize: 14 }}>{seller ? t.refundedSeller(yen(trade.price)) : t.refundedBuyer(yen(trade.price))}</span>
+            <span style={{ fontSize: 14 }}>{seller ? t.refundedSeller(yen(trade.price), shipped) : t.refundedBuyer(yen(trade.price))}</span>
           </div>
         )}
 
@@ -141,7 +142,7 @@ export function TradePage() {
             <strong>{t.cancelFromPartner}</strong>
             {trade.cancel_reason_code && <span style={{ fontSize: 14 }}>{t.reasonsByRole[seller ? 'buyer' : 'seller'][trade.cancel_reason_code] ?? ''}</span>}
             {pending.reason && <span style={{ fontSize: 14, whiteSpace: 'pre-wrap' }}>「{pending.reason}」</span>}
-            <span className={ui.note}>{t.cancelRespondNote(yen(trade.price), trade.role)}</span>
+            <span className={ui.note}>{t.cancelRespondNote(yen(trade.price), trade.role, shipped)}</span>
             <div className={ui.dialogActions}>
               <button type="button" className={ui.buttonOutline} disabled={busy} onClick={() => void act(() => respondCancel(trade.id, false))}>
                 {t.reject}
@@ -285,14 +286,15 @@ export function TradePage() {
         <ReportProblem targetType="order" targetId={trade.id} />
       </div>
 
-      {(toShip || (toReceive && !pending) || error) && (
+      {((toShip && !pending) || (toReceive && !pending) || error) && (
         <BottomAction>
           {error && (
             <p className={ui.error} role="alert">
               {error}
             </p>
           )}
-          {toShip && (
+          {/* 取り消しの申請が出ている間は発送できない（先に申請に答える） */}
+          {toShip && !pending && (
             <button type="button" className={ui.button} disabled={busy} onClick={() => void act(() => shipOrder(trade.id), { message: t.shipConfirm, ok: t.ship })}>
               {t.ship}
             </button>
@@ -338,7 +340,7 @@ function CancelForm({
   const codes = Object.keys(reasons) as CancelReasonCode[]
   const [code, setCode] = useState<CancelReasonCode>(codes[0])
   const [note, setNote] = useState('')
-  const lead = t.cancelLead(yen(trade.price), trade.role)
+  const lead = t.cancelLead(yen(trade.price), trade.role, !!trade.timeline.shipped)
   const submit = (e: FormEvent) => {
     e.preventDefault()
     void onSubmit(code, note.trim())

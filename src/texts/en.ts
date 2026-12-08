@@ -678,7 +678,10 @@ export const en: Widen<typeof ja> = {
     done: 'This trade is complete.',
     cancelled: 'This trade was cancelled.',
     refundedBuyer: (p: string) => `Your payment of ${p} has been refunded in full.`,
-    refundedSeller: (p: string) => `${p} was refunded to the buyer in full. Your item starts looking for a buyer again.`,
+    refundedSeller: (p: string, shipped: boolean) =>
+      shipped
+        ? `${p} was refunded to the buyer in full. Your item is paused. Once it comes back, turn on "Accept offers" on the item screen to resume.`
+        : `${p} was refunded to the buyer in full. Your item starts looking for a buyer again.`,
     info: 'Trade details',
     price: 'Item price',
     fee: (p: number) => `Selling fee (${p}%)`,
@@ -691,20 +694,32 @@ export const en: Widen<typeof ja> = {
     orderedAt: 'Purchased',
     cancelAsk: 'Cancel the trade',
     cancelStatus: (p: string, stage: string) => `${p} paid · ${stage}`,
-    cancelLead: (p: string, role: 'buyer' | 'seller') =>
+    cancelLead: (p: string, role: 'buyer' | 'seller', shipped: boolean) =>
       (role === 'buyer'
-        ? ['A cancellation takes effect when the other person agrees. When it does, ', `your ${p} is refunded in full`, '. The item starts looking for a buyer again.']
-        : ['A cancellation takes effect when the other person agrees. When it does, ', `${p} is refunded to the buyer in full`, '. The item starts looking for a buyer again.']) as readonly string[],
+        ? [
+            'A cancellation takes effect when the other person agrees, or if they do not answer within 3 days. When it does, ',
+            `your ${p} is refunded in full`,
+            shipped ? '. Arrange the return by message.' : '.',
+          ]
+        : [
+            'A cancellation takes effect when the other person agrees, or if they do not answer within 3 days. When it does, ',
+            `${p} is refunded to the buyer in full`,
+            shipped ? '. The item is paused, and you can resume it once it comes back.' : '. The item starts looking for a buyer again.',
+          ]) as readonly string[],
     reason: 'Reason',
     cancelNote: 'Message to the other person',
     optional: 'Optional',
     cancelPlaceholder: "e.g. I haven't heard about shipping for a week",
     cancelSubmit: 'Request cancellation',
     cancelClose: 'Never mind',
-    cancelMine: 'You requested a cancellation. Waiting for the other person to respond.',
+    cancelMine: 'You requested a cancellation. Waiting for the other person to respond. If they do not answer within 3 days, the cancellation takes effect.',
     cancelFromPartner: 'The other person has requested a cancellation.',
-    cancelRespondNote: (p: string, role: 'buyer' | 'seller') =>
-      role === 'buyer' ? `If you agree, your ${p} is refunded in full.` : `If you agree, ${p} is refunded to the buyer in full and the item starts looking for a buyer again.`,
+    cancelRespondNote: (p: string, role: 'buyer' | 'seller', shipped: boolean) =>
+      (role === 'buyer'
+        ? `If you agree, your ${p} is refunded in full.`
+        : shipped
+          ? `If you agree, ${p} is refunded to the buyer in full. The item stays paused until it comes back.`
+          : `If you agree, ${p} is refunded to the buyer in full and the item starts looking for a buyer again.`) + ' If you do not answer within 3 days, the cancellation takes effect.',
     approve: 'Agree and cancel',
     approveConfirm: 'Agree to the cancellation? The trade is cancelled and the payment refunded in full',
     reject: 'Decline',
@@ -964,7 +979,7 @@ export const en: Widen<typeof ja> = {
       { h: 'Payment is held', p: 'The payment is first held by the operator. It becomes the seller\'s proceeds when the buyer taps "Received". If a cancellation takes effect, the buyer is refunded in full. In this demo, no real charge, holding or refund takes place; only records are kept.' },
       { h: 'Shipping deadline', p: "The seller ships within 7 days of purchase. If it still hasn't shipped after the deadline, the buyer's cancellation request takes effect without the seller's agreement, with a full refund." },
       { h: 'Automatic completion', p: "If neither receipt is confirmed nor a cancellation requested within 9 days of the shipment notice, the trade is marked as received automatically, so the seller's proceeds aren't stuck if the buyer forgets." },
-      { h: "If it doesn't arrive or isn't as described", p: 'Before tapping "Received", you can pick a reason and request a cancellation. It takes effect when the other person agrees, with a full refund. Arrange any return by message.' },
+      { h: "If it doesn't arrive or isn't as described", p: 'Before tapping "Received", you can pick a reason and request a cancellation. It takes effect when the other person agrees, or if they do not answer within 3 days, with a full refund. Arrange any return by message.' },
       { h: "What can't be sent in messages", p: "Exchanging contact details (phone numbers, email addresses, social media IDs, URLs) and talking about payment outside the app (bank details, money transfer apps) can't be sent. Trades outside the app aren't covered by cancellation or refunds. Your delivery address is passed to the seller automatically after purchase." },
       { h: 'Reporting problems and avoiding a partner', p: 'From "Report a problem" on the message, item details and trade screens, you can pick a reason and notify the operator. If you choose "Don\'t trade with this person again", your agent won\'t pick them as a negotiation partner. They won\'t be told.' },
       { h: 'Ratings', p: "When a trade is complete, each side can rate the other with 1 to 5 stars. The trade screen and your partner's profile (opened from messages) show their average and number of ratings. A rating becomes visible once both sides have rated (or 14 days after receipt), so nobody can look at the other's rating before giving their own." },
@@ -1012,7 +1027,7 @@ export const en: Widen<typeof ja> = {
       },
       {
         q: 'Can I cancel after purchasing?',
-        a: 'You can request it from "Cancel the trade" on the trade screen. If the other person agrees, the trade is cancelled and the payment is refunded in full.',
+        a: 'You can request it from "Cancel the trade" on the trade screen. If the other person agrees, or does not answer within 3 days, the trade is cancelled and the payment is refunded in full.',
       },
       {
         q: 'How do ratings work?',
@@ -1329,7 +1344,7 @@ export const en: Widen<typeof ja> = {
         h: 'Cancellation and refunds',
         list: [
           'Even after purchase, you can request a cancellation from the trade screen',
-          'If the other person agrees, the trade is cancelled and the payment is refunded in full. The item starts looking for a buyer again',
+          'If the other person agrees, or does not answer within 3 days, the trade is cancelled and the payment is refunded in full. If it had not shipped yet, the item starts looking for a buyer again',
         ],
       },
       {
