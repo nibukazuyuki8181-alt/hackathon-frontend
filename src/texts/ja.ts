@@ -269,6 +269,7 @@ export const ja = {
     todos: (n: number) => (n > 0 ? `やることリスト（${n}件）` : 'やることリスト'),
     notifications: (n: number) => (n > 0 ? `お知らせ（${n}件）` : 'お知らせ'),
     account: 'アカウント',
+    arrived: (n: number) => `新しいお知らせ ${n}件`,
   },
 
   todos: {
@@ -400,7 +401,14 @@ export const ja = {
     photoLimit: '写真は合計20枚までです',
     photoUploading: '送信中…',
     photoFailed: '写真を送れませんでした',
-    reading: '写真を見ています…',
+    /** 読み取りを待つ間の段階（12/8）。doing は進めている間、done は済んだあと */
+    readingSteps: [
+      { doing: '写真を受け取っています', done: '写真を受け取りました' },
+      { doing: '商品名を読み取っています', done: '商品名を読み取りました' },
+      { doing: '状態と付属品を確かめています', done: '状態と付属品を確かめました' },
+      { doing: '説明文を下書きしています', done: '説明文を下書きしました' },
+    ],
+    readingSlow: 'いつもより時間がかかっています。もう少しで終わります。',
     readLead: '写真から、次のことが分かりました。違うところは押して直せます。',
     manualLead: '商品のことを入力してください。',
     name: '商品名',

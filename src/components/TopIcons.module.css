@@ -20,6 +20,7 @@
 }
 
 .icons {
+  position: relative;
   flex: none;
   display: flex;
   align-items: center;
@@ -56,4 +57,85 @@
   font-weight: var(--fw-bold);
   line-height: 16px;
   text-align: center;
+}
+
+/* 新しいお知らせが届いた間、ベルのまわりを薄く光らせる（12/8 案C） */
+.icon[data-ring] {
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-accent) 20%, transparent);
+}
+
+/* ベルから出る吹き出し。右上のアイコンの帯の下に重ね、ベルの真下に三角を向ける */
+.popArea {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 8px;
+  z-index: 20;
+}
+
+.pop {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 6px 14px 6px 7px;
+  border-radius: 14px;
+  background: var(--color-surface);
+  border: 1px solid color-mix(in srgb, var(--color-accent) 50%, transparent);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.5);
+  color: var(--color-text);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-bold);
+  white-space: nowrap;
+  text-decoration: none;
+  animation: notice-pop 4s ease-out forwards;
+}
+
+/* 三角（ベルの中心＝右から 44px のアバターと、ベルの半分 22px） */
+.pop::before {
+  content: '';
+  position: absolute;
+  top: -6px;
+  right: 53px;
+  width: 10px;
+  height: 10px;
+  background: inherit;
+  border-left: 1px solid color-mix(in srgb, var(--color-accent) 50%, transparent);
+  border-top: 1px solid color-mix(in srgb, var(--color-accent) 50%, transparent);
+  transform: rotate(45deg);
+}
+
+.popFace {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 15px;
+  background: var(--color-bg);
+}
+
+@keyframes notice-pop {
+  0% {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  8% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  88% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pop {
+    animation: none;
+  }
 }

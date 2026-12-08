@@ -3,7 +3,8 @@ import { Link, useNavigate, useSearchParams } from 'react-router'
 import { ApiError, errorMessage } from '../api/client'
 import { createItem, getCategories, restrictionOf, type Category, type Condition, type ImageKind, type SellQuestion } from '../api/items'
 import { CategorySelect } from '../components/CategorySelect'
-import { AgentSay, ChatLog, Composer, SayActions, Thinking, UserSay } from '../components/Chat'
+import { AgentSay, ChatLog, Composer, SayActions, UserSay } from '../components/Chat'
+import { ReadingSteps } from '../components/ReadingSteps'
 import chat from '../components/chat.module.css'
 import { CloseIcon, PlusIcon } from '../components/icons'
 import { Alert, AppHeader, InlineNotice } from '../components/ui'
@@ -144,7 +145,7 @@ export function SellChatPage() {
 
         {(state.step === 'reading' || (draft.uploading && state.read === 'none')) && (
           <AgentSay>
-            <Thinking>{t.reading}</Thinking>
+            <ReadingSteps uploading={draft.uploading && state.step !== 'reading'} />
           </AgentSay>
         )}
 
