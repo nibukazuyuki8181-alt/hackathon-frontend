@@ -51,6 +51,18 @@ export function writeCache(key: string, data: unknown) {
   }
 }
 
+/** 1つだけ消す（中身が変わる操作をしたあと。次に開いたとき、古い中身を出さずに読み直す） */
+export function dropCache(key: string) {
+  try {
+    const s = load()
+    if (!s || !(key in s.entries)) return
+    const { [key]: _dropped, ...entries } = s.entries
+    localStorage.setItem(KEY, JSON.stringify({ uid: s.uid, entries }))
+  } catch {
+    // 消せない環境なら、もともと残っていない
+  }
+}
+
 /** 全部消す（ログアウト・別の人のログイン） */
 export function clearCache() {
   try {

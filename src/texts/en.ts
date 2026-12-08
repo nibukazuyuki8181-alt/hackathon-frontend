@@ -501,7 +501,7 @@ export const en: Widen<typeof ja> = {
     running: { title: 'Negotiating the price', body: "We'll notify you when it's settled. It keeps going while the app is closed." },
     waitingBuyer: { title: 'A price is settled', body: "Waiting for the buyer to complete the purchase. You'll be notified when they do." },
     failed: { title: 'No price was settled', sell: 'Still looking for a buyer.', buy: 'Your want is still looking for listings.' },
-    gone: { title: 'This item can no longer be purchased', body: 'The deadline passed, someone else purchased it first, or the listing changed. Your want is still looking for listings.' },
+    gone: { title: 'This item can no longer be purchased', body: 'Someone else purchased it first, or the listing changed. Your want is still looking for listings.' },
     ended: {
       sold_out: { title: 'Sold out', body: 'Someone else purchased it first. Your want is still looking for other items.' },
       bought_other: { title: 'This item can no longer be purchased', body: 'You bought another item for this want.' },
