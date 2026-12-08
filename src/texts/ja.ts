@@ -640,8 +640,6 @@ export const ja = {
     inline: { all: 'すべて見る', allCount: (n: number) => `すべて見る（${n}件）` },
     /** 取引相手とのメッセージは DM（相手と自分だけが読める）だと分かるように */
     dm: 'DM',
-    sellerName: '出品者',
-    buyerName: '購入者',
     askPlaceholder: '出品者への質問を書く',
     assist: {
       inlineButton: '文案を出す',
@@ -692,7 +690,6 @@ export const ja = {
     receiveLead: '届いたら、中身を確かめてから「受け取った」を押してください。押すと取引が終わります。',
     receive: '受け取った',
     receiveConfirm: '商品を受け取りましたか？押すと取引が終わります',
-    messageTo: (role: 'buyer' | 'seller') => (role === 'seller' ? '購入者にメッセージ' : '出品者にメッセージ'),
     messagesWith: (role: 'buyer' | 'seller') => (role === 'seller' ? '購入者とのメッセージ' : '出品者とのメッセージ'),
     deliverTo: 'お届け先',
     waitShip: '出品者の発送を待っています。発送されたら、お知らせします。',
@@ -815,7 +812,6 @@ export const ja = {
     later: 'あとで',
     need: '星の数を選んでください',
     partner: (role: 'buyer' | 'seller') => (role === 'buyer' ? '出品者' : '購入者'),
-    partnerRating: (role: 'buyer' | 'seller') => (role === 'buyer' ? '出品者の評価' : '購入者の評価'),
   },
 
   profile: {

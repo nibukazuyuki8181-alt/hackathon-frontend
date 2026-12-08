@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { factLines } from './ProductFacts'
+import { factLines } from './factLines'
 
 describe('factLines', () => {
   it('箇条書きの印を外して、1項目ずつに分ける', () => {

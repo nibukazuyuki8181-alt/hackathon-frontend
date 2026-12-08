@@ -1,18 +1,11 @@
 import { useState } from 'react'
+import { factLines } from '../lib/factLines'
 import { texts } from '../texts'
 import { GlobeIcon } from './icons'
 import styles from './ProductFacts.module.css'
 
 /** 最初に見せる項目の数。残りは「続きを読む」で開く */
 const SHOW = 2
-
-/** 下調べの文（「・」や「- 」で始まる箇条書き）を、1項目ずつに分ける。空の行は捨てる */
-export function factLines(text: string): string[] {
-  return text
-    .split('\n')
-    .map((l) => l.replace(/^\s*(?:[・•\-*]|\d+[.)])\s*/, '').trim())
-    .filter(Boolean)
-}
 
 /**
  * 候補の詳細の「この商品について」（12/7 案B）。下調べでまとめた製品・作品の公開情報を、出品者の説明とは別の枠で出す。
