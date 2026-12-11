@@ -177,7 +177,7 @@ export const ja = {
     /** お知らせの文。sub は2行目（なければ商品の名前を出す） */
     noticeTypes: {
       message: { text: () => '新着メッセージがあります', sub: '' },
-      agreed: { text: (name: string) => `${name}の金額がまとまりました`, sub: '購入手続きをしてください。' },
+      agreed: { text: (name: string) => `${name}の金額がまとまりました`, sub: '候補に加わりました。気に入ったら購入できます。' },
       sold: { text: (name: string) => `${name}が売れました`, sub: '発送してください。' },
       purchased: { text: (name: string) => `${name}を購入しました`, sub: '発送されたら、お知らせします。' },
       shipped: { text: (name: string) => `${name}が発送されました`, sub: '届いたら、受け取りを知らせてください。' },

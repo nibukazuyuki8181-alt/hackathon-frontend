@@ -176,7 +176,7 @@ export const en: Widen<typeof ja> = {
     },
     noticeTypes: {
       message: { text: () => 'You have a new message', sub: '' },
-      agreed: { text: (name: string) => `A price is settled for ${name}`, sub: 'Please complete the purchase.' },
+      agreed: { text: (name: string) => `A price is settled for ${name}`, sub: 'Added to your candidates. You can buy it if you like it.' },
       sold: { text: (name: string) => `${name} sold`, sub: 'Please ship it.' },
       purchased: { text: (name: string) => `You bought ${name}`, sub: "We'll let you know when it ships." },
       shipped: { text: (name: string) => `${name} has shipped`, sub: 'Let us know when it arrives.' },
