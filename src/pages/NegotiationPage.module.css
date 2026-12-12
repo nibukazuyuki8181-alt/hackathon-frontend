@@ -29,6 +29,40 @@
   border-radius: 10px 0 0 10px;
 }
 
+/*
+ * PC では、画面の端ではなく本文のすぐ横に、丸いボタンとして置く（12/12）。
+ * 本文は「左メニューを除いた領域」の中央に最大 720px で置かれるので、その左右の端から 16px 外に出す。
+ */
+@media (min-width: 1024px) {
+  .edge {
+    --main-center: calc((100vw + var(--side-nav-width)) / 2);
+    top: 50%;
+    width: 44px;
+    height: 44px;
+    margin-top: -22px;
+    border: 1px solid var(--color-line-strong);
+    border-radius: 50%;
+    background: var(--color-surface);
+    color: var(--color-text);
+  }
+
+  .edge:hover {
+    background: var(--color-surface-low);
+    border-color: var(--color-outline);
+  }
+
+  .edge[data-side='prev'] {
+    left: max(calc(var(--side-nav-width) + 8px), calc(var(--main-center) - var(--content-max-wide) / 2 - 60px));
+    border-radius: 50%;
+  }
+
+  .edge[data-side='next'] {
+    right: auto;
+    left: min(calc(100vw - 60px), calc(var(--main-center) + var(--content-max-wide) / 2 + 16px));
+    border-radius: 50%;
+  }
+}
+
 /* めくって開いたときは、来た向きから少しだけ滑り込ませる */
 .slideNext {
   animation: slide-from-right 0.22s ease-out;
