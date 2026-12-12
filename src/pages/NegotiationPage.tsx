@@ -166,6 +166,23 @@ function ItemView({ n, back, intentId, reload, refreshError }: { n: Negotiation;
   const location = useLocation()
   const came = (location.state as { swipe?: 'prev' | 'next' } | null)?.swipe
   useEffect(() => markCandidateSeen(n.id), [n.id])
+  // PC では、キーボードの ← → でも候補をめくれる（12/12）。入力中や、写真・確認の画面を開いているときは何もしない
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return
+      if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.isComposing) return
+      const el = document.activeElement
+      if (el instanceof HTMLElement && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName))) return
+      if (document.querySelector('[role="dialog"], [role="alertdialog"], dialog[open]')) return
+      const next = e.key === 'ArrowRight'
+      const id = next ? nextId : prevId
+      if (id == null || intentId == null) return
+      e.preventDefault()
+      navigate(candidateLink(id, intentId), { replace: true, state: { swipe: next ? 'next' : 'prev' } })
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [prevId, nextId, intentId, navigate])
   const { busy, error, run } = useAction()
   const [confirm, dialog] = useConfirm()
   const r = n.review

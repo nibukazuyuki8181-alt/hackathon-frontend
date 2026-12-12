@@ -22,6 +22,19 @@
   object-fit: cover;
 }
 
+/* 横に広い画面では、写真が細い帯にならないよう高くする（PC でも画面の下に購入のボタンが見える高さまで） */
+@media (min-width: 600px) {
+  .hero {
+    height: 320px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .hero {
+    height: min(420px, 48vh);
+  }
+}
+
 .count {
   position: absolute;
   right: 10px;
