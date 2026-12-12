@@ -69,7 +69,7 @@ function WantChat({ existing }: { existing?: OwnIntent }) {
   const parse = async (s: WantState) => {
     try {
       const r = await parseIntent(s.text)
-      step({ type: 'parsed', conditions: r.conditions, budgetHint: r.budget_hint, restriction: r.restriction })
+      step({ type: 'parsed', conditions: r.conditions, budgetHint: r.budget_hint, restriction: r.restriction, issue: r.issue ?? null })
     } catch (e) {
       const restriction = e instanceof ApiError ? restrictionOf(e.data) : null
       if (restriction?.level === 'block') step({ type: 'parsed', conditions: s.conditions ?? emptyConditions, budgetHint: null, restriction })
@@ -123,7 +123,7 @@ function WantChat({ existing }: { existing?: OwnIntent }) {
   return (
     <div className={ui.page}>
       <AppHeader title={existing ? t.editTitle : t.title} back backTo={existing ? `/intents/${existing.id}` : '/'} />
-      <ChatLog watch={`${state.step}/${state.text.length}/${errorText}`}>
+      <ChatLog watch={`${state.step}/${state.text.length}/${errorText}/${state.issue?.said ?? ''}`}>
         {!state.text && (
           <AgentSay>
             <p>{t.intro}</p>
@@ -173,6 +173,23 @@ function WantChat({ existing }: { existing?: OwnIntent }) {
               {state.step === 'submitting' ? t.submitting : existing ? t.editSubmit : t.submit}
             </button>
           </AgentSay>
+        )}
+
+        {/* 探しものとして受け付けない文（AI への指示・無料で欲しい・あいさつ など）には、理由を返す。12/12 */}
+        {state.issue && (state.step === 'input' || state.step === 'conditions') && (
+          <>
+            <UserSay>{state.issue.said}</UserSay>
+            <AgentSay>
+              <p role="alert">{t.issues[state.issue.code] ?? t.issueFallback}</p>
+              {(state.issue.code === 'sell' || state.issue.code === 'question') && (
+                <SayActions>
+                  <Link to={state.issue.code === 'sell' ? '/sell/new' : '/ask'} className={ui.buttonOutline}>
+                    {state.issue.code === 'sell' ? t.toSell : t.toAsk}
+                  </Link>
+                </SayActions>
+              )}
+            </AgentSay>
+          </>
         )}
 
         {state.step === 'blocked' && (

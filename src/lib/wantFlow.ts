@@ -24,12 +24,17 @@ export type WantState = {
   blocked: Restriction | null
   /** 登録した探しものの ID（done のとき） */
   intentId: number | null
+  /** 最後に送った文（足した分だけ）と、送る前の文。受け付けない文だったら、送る前に戻す */
+  lastSent: string
+  prevText: string
+  /** 探しものとして受け付けない文への返事（said は、その文）。12/12 */
+  issue: { code: string; said: string } | null
 }
 
 export type WantAction =
   | { type: 'send'; text: string }
   | { type: 'retry' }
-  | { type: 'parsed'; conditions: IntentConditions; budgetHint: number | null; restriction?: Restriction | null }
+  | { type: 'parsed'; conditions: IntentConditions; budgetHint: number | null; restriction?: Restriction | null; issue?: { code: string } | null }
   | { type: 'parseFailed'; message: string }
   | { type: 'removeCriterion'; list: 'required' | 'preferred'; index: number }
   | { type: 'setPrice'; value: string }
@@ -50,6 +55,9 @@ export function initialWant(existing?: { text: string; conditions: IntentConditi
     error: null,
     blocked: null,
     intentId: null,
+    lastSent: '',
+    prevText: existing?.text ?? '',
+    issue: null,
   }
 }
 
@@ -63,13 +71,18 @@ export function wantReducer(s: WantState, a: WantAction): WantState {
       const added = a.text.trim()
       if (!added) return s.text ? s : { ...s, error: { code: 'needText' } }
       const text = (s.text ? `${s.text}\n${added}` : added).slice(0, TEXT_MAX)
-      return { ...s, step: 'parsing', text, error: null }
+      return { ...s, step: 'parsing', text, error: null, prevText: s.text, lastSent: added, issue: null }
     }
     case 'retry':
       return canSend(s) && s.text ? { ...s, step: 'parsing', error: null } : s
     case 'parsed': {
       if (s.step !== 'parsing') return s
+      // 受け付けない文: 探しものにせず、送る前の文に戻して、理由を返す（AI への指示は、取引できないものより先に伝える）
+      const issue = a.issue?.code ? { code: a.issue.code, said: s.lastSent || s.text } : null
+      const back = { ...s, step: s.conditions ? ('conditions' as const) : ('input' as const), text: s.prevText, issue, error: null }
+      if (issue?.code === 'injection') return back
       if (a.restriction?.level === 'block') return { ...s, step: 'blocked', blocked: a.restriction, error: null }
+      if (issue) return back
       const maxPrice = !s.priceEdited && a.budgetHint ? formatPriceInput(String(a.budgetHint)) : s.maxPrice
       return { ...s, step: 'conditions', conditions: a.conditions, maxPrice, error: null }
     }

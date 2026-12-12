@@ -52,7 +52,7 @@ export type OwnIntent = {
 }
 
 export const parseIntent = (text: string) =>
-  request<{ conditions: IntentConditions; budget_hint: number | null; restriction?: Restriction }>('/intents/parse', { method: 'POST', body: { text } })
+  request<{ conditions: IntentConditions; budget_hint: number | null; restriction?: Restriction; issue?: { code: string; message: string } | null }>('/intents/parse', { method: 'POST', body: { text } })
 
 export const createIntent = (body: {
   text: string
